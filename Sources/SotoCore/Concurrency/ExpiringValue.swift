@@ -35,13 +35,13 @@ actor ExpiringValue<T: Sendable> {
         /// No value is stored
         case noValue
         /// Waiting on a value to be generated
-        case waitingOnValue(Task<(T, Date), Error>)
+        case waitingOnValue(Task<(T, Date), any Error>)
         /// Is holding a value
         case withValue(T, Date)
         /// Is holding a value, and there is a task in progress to update it
-        case withValueAndWaiting(T, Date, Task<(T, Date), Error>)
+        case withValueAndWaiting(T, Date, Task<(T, Date), any Error>)
         /// Error
-        case error(Error)
+        case error(any Error)
         /// shutdown
         case shutdown
     }
@@ -68,7 +68,7 @@ actor ExpiringValue<T: Sendable> {
     }
 
     func getValue(getExpiringValue: @escaping @Sendable () async throws -> (T, Date)) async throws -> T {
-        let task: Task<(T, Date), Error>
+        let task: Task<(T, Date), any Error>
         switch self.state {
         case .noValue:
             task = try self.getValueTask(getExpiringValue)
@@ -136,7 +136,7 @@ actor ExpiringValue<T: Sendable> {
 
     /// Create task that will return a new version of the value and a date it will expire
     /// - Parameter getExpiringValue: Function return value and expiration date
-    func getValueTask(_ getExpiringValue: @escaping @Sendable () async throws -> (T, Date)) throws -> Task<(T, Date), Error> {
+    func getValueTask(_ getExpiringValue: @escaping @Sendable () async throws -> (T, Date)) throws -> Task<(T, Date), any Error> {
         try Task.checkCancellation()
         return Task {
             try await getExpiringValue()

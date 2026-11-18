@@ -119,14 +119,17 @@ final class AWSSignerTests {
         #expect(
             request.headerFields[.authorization] == requestWithWhitespace.headerFields[.authorization]
         )
-        let headersWithMultipleWhitespace = signer.signHeaders(
+        var requestWithMultipleWhitespace = HTTPRequest(
+            method: .get,
             url: URL(string: "https://sns.eu-west-1.amazonaws.com/")!,
-            method: .GET,
-            headers: ["Header1": "  value1", "Header2": "value2  ", "Header3": " \t value3 \t "],
+            headerFields: [.init("Header1")!: "  value1", .init("Header2")!: "value2  ", .init("Header3")!: " \t value3 \t "]
+        )
+        signer.signHeaders(
+            request: &requestWithMultipleWhitespace,
             date: Date(timeIntervalSinceReferenceDate: 200)
         )
         #expect(
-            headers["Authorization"].first == headersWithMultipleWhitespace["Authorization"].first
+            request.headerFields[.authorization] == requestWithMultipleWhitespace.headerFields[.authorization]
         )
     }
 

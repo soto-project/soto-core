@@ -208,7 +208,7 @@ public final class RequestEncodingContainer: Sendable {
     @inlinable
     public func encodeHeader(_ value: [some Any], key: String) {
         guard value.count > 0 else { return }
-        self.headers.replaceOrAdd(name: key, value: value.map { "\($0)" }.joined(separator: ","))
+        self.encodeHeader(value.map { "\($0)" }.joined(separator: ","), key: key)
     }
 
     /// Encode optional list into a single header as comma separated values

@@ -53,6 +53,7 @@ struct OutputPartition {
     let description: String
     let hostname: String
     let dnsSuffix: String
+    let dualStackDNSSuffix: String?
 }
 
 struct OutputEndpointVariant {
@@ -90,11 +91,13 @@ var partitions: [OutputPartition] = endpoints.partitions.map {
         .replacingOccurrences(of: "{service}", with: "\\(service)")
         .replacingOccurrences(of: "{region}", with: "\\(region)")
         .replacingOccurrences(of: "{dnsSuffix}", with: $0.dnsSuffix)
+    let dualStack = $0.defaults.variants.first { $0.tags.contains("dualstack") }
     return OutputPartition(
         name: $0.partition.filter { $0.isLetter || $0.isNumber },
         description: $0.partitionName,
         hostname: hostname,
-        dnsSuffix: $0.dnsSuffix
+        dnsSuffix: $0.dnsSuffix,
+        dualStackDNSSuffix: dualStack?.dnsSuffix
     )
 }
 

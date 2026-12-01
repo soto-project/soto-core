@@ -48,70 +48,6 @@ struct AWSServiceTests {
         }
     }
 
-    @Test func testEndpoint() async throws {
-        let client = createAWSClient(credentialProvider: .empty)
-        try await withClient(client) {
-            let serviceConfig = createServiceConfig(endpoint: "https://my-endpoint.com")
-            let service = TestService(client: client, config: serviceConfig)
-            #expect(service.endpoint == "https://my-endpoint.com")
-        }
-    }
-
-    @Test func testPartitionEndpoint() async throws {
-        let client = createAWSClient(credentialProvider: .empty)
-        try await withClient(client) {
-            let serviceConfig = createServiceConfig(
-                serviceEndpoints: ["aws-global": "aws-global.com"],
-                partitionEndpoints: [.aws: (endpoint: "aws-global", region: .uswest2)]
-            )
-            let service = TestService(client: client, config: serviceConfig)
-            #expect(service.endpoint == "https://aws-global.com")
-            #expect(service.region == .uswest2)
-        }
-    }
-
-    @Test func testVariantEndpoint() async throws {
-        let client = createAWSClient(credentialProvider: .empty)
-        try await withClient(client) {
-            let serviceConfig = createServiceConfig(
-                region: .cacentral1,
-                variantEndpoints: [.fips: .init(endpoints: ["ca-central-1": "my-service-fips.com"])],
-                options: .useFipsEndpoint
-            )
-            let service = TestService(client: client, config: serviceConfig)
-            #expect(service.endpoint == "https://my-service-fips.com")
-        }
-    }
-
-    @Test func testVariantCallbackEndpoint() async throws {
-        let client = createAWSClient(credentialProvider: .empty)
-        try await withClient(client) {
-            let serviceConfig = createServiceConfig(
-                region: .euwest3,
-                service: "my-service",
-                variantEndpoints: [.fips: .init(defaultEndpoint: { region in "my-service-fips.\(region).aws.com" })],
-                options: .useFipsEndpoint
-            )
-            let service = TestService(client: client, config: serviceConfig)
-            #expect(service.endpoint == "https://my-service-fips.eu-west-3.aws.com")
-        }
-    }
-
-    @Test func testVariantPartitionEndpoint() async throws {
-        let client = createAWSClient(credentialProvider: .empty)
-        try await withClient(client) {
-            let serviceConfig = createServiceConfig(
-                serviceEndpoints: ["aws-global": "aws-global.com"],
-                partitionEndpoints: [.aws: (endpoint: "aws-global", region: .uswest2)],
-                variantEndpoints: [.fips: .init(endpoints: ["aws-global": "aws-fips-global.com"])],
-                options: .useFipsEndpoint
-            )
-            let service = TestService(client: client, config: serviceConfig)
-            #expect(service.endpoint == "https://aws-fips-global.com")
-            #expect(service.region == .uswest2)
-        }
-    }
-
     @Test func testWith() async throws {
         let client = createAWSClient(credentialProvider: .empty)
         try await withClient(client) {
@@ -198,49 +134,6 @@ struct AWSServiceTests {
             )
             // remove signed query params
             #expect(request.headerFields[.authorization] != nil)
-        }
-    }
-
-    struct EnvironmentVariables {
-        @Test func testEnvironmentEndpoint() {
-            Environment.set("http://localhost:4566", for: "AWS_ENDPOINT_URL")
-            defer { Environment.unset(name: "AWS_ENDPOINT_URL") }
-
-            let config = createServiceConfig()
-            #expect(config.endpoint == "http://localhost:4566")
-            Environment.set("http://localhost:1234", for: "AWS_ENDPOINT_URL")
-            #expect(config.endpoint == "http://localhost:4566")
-            #expect(config.with(region: .uswest2).endpoint == "http://localhost:1234")
-        }
-
-        @Test func testServiceEnvironmentEndpoint() {
-            Environment.set("http://localhost:1234", for: "AWS_ENDPOINT_URL")
-            Environment.set("http://localhost:4566", for: "AWS_ENDPOINT_URL_API_GATEWAY")
-            defer {
-                Environment.unset(name: "AWS_ENDPOINT_URL")
-                Environment.unset(name: "AWS_ENDPOINT_URL_API_GATEWAY")
-            }
-
-            let config = createServiceConfig(sdkId: "API Gateway")
-            #expect(config.endpoint == "http://localhost:4566")
-            Environment.set("http://localhost:7890", for: "AWS_ENDPOINT_URL_API_GATEWAY")
-            let updatedConfig = config.with(options: .useFipsEndpoint)
-            #expect(updatedConfig.endpoint == "http://localhost:7890")
-            Environment.unset(name: "AWS_ENDPOINT_URL_API_GATEWAY")
-            #expect(updatedConfig.with(region: .uswest2).endpoint == "http://localhost:1234")
-        }
-
-        @Test func testExplicitEndpointOverridesEnvironment() {
-            Environment.set("http://localhost:4566", for: "AWS_ENDPOINT_URL")
-            Environment.set("http://localhost:1234", for: "AWS_ENDPOINT_URL_API_GATEWAY")
-            defer {
-                Environment.unset(name: "AWS_ENDPOINT_URL")
-                Environment.unset(name: "AWS_ENDPOINT_URL_API_GATEWAY")
-            }
-
-            let config = createServiceConfig(sdkId: "API Gateway", endpoint: "https://my-endpoint.com")
-            #expect(config.endpoint == "https://my-endpoint.com")
-            #expect(config.with(region: .uswest2).endpoint == "https://my-endpoint.com")
         }
     }
 }

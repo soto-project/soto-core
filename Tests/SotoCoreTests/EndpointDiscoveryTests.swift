@@ -39,12 +39,11 @@ struct EndpointDiscoveryTests {
             self.client = client
             self.config = .init(
                 region: .euwest1,
-                partition: .aws,
                 serviceName: "Test",
                 serviceIdentifier: "test",
                 serviceProtocol: .restjson,
                 apiVersion: "2021-08-08",
-                endpoint: endpoint
+                endpointProvider: StandardEndpointProvider()
             )
             self.endpointStorage = AWSEndpointStorage()
         }

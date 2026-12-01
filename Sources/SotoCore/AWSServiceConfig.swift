@@ -51,11 +51,7 @@ public final class AWSServiceConfig {
     /// options
     public let options: Options
     /// values used to create endpoint
-    private let providedEndpoint: String?
-    private let sdkId: String?
-    private let serviceEndpoints: [String: String]
-    private let partitionEndpoints: [AWSPartition: (endpoint: String, region: Region)]
-    private let variantEndpoints: [EndpointVariantType: EndpointVariant]
+    public let endpointProvider: any EndpointProvider
 
     /// Create a ServiceConfig object
     ///
@@ -79,9 +75,8 @@ public final class AWSServiceConfig {
     ///   - timeout: Time out value for HTTP requests
     ///   - byteBufferAllocator: byte buffer allocator used throughout AWSClient
     ///   - options: options used by client when processing requests
-    public init(
+    public init<each Providers: EndpointProvider>(
         region: Region?,
-        partition: AWSPartition,
         amzTarget: String? = nil,
         serviceName: String,
         sdkId: String? = nil,
@@ -89,10 +84,7 @@ public final class AWSServiceConfig {
         signingName: String? = nil,
         serviceProtocol: ServiceProtocol,
         apiVersion: String,
-        endpoint: String? = nil,
-        serviceEndpoints: [String: String] = [:],
-        partitionEndpoints: [AWSPartition: (endpoint: String, region: Region)] = [:],
-        variantEndpoints: [EndpointVariantType: EndpointVariant] = [:],
+        endpointProvider: (repeat each Providers),
         errorType: (any (AWSErrorType & Decodable).Type)? = nil,
         xmlNamespace: String? = nil,
         middleware: (any AWSMiddlewareProtocol)? = nil,
@@ -100,12 +92,8 @@ public final class AWSServiceConfig {
         byteBufferAllocator: ByteBufferAllocator = ByteBufferAllocator(),
         options: Options = []
     ) {
-        var partition = partition
         if let region {
             self.region = region
-            partition = region.partition
-        } else if let partitionEndpoint = partitionEndpoints[partition] {
-            self.region = partitionEndpoint.region
         } else if let defaultRegion = Environment["AWS_DEFAULT_REGION"] {
             self.region = Region(rawValue: defaultRegion)
         } else {
@@ -124,72 +112,17 @@ public final class AWSServiceConfig {
         self.timeout = timeout ?? .seconds(20)
         self.byteBufferAllocator = byteBufferAllocator
         self.options = options
-
-        self.providedEndpoint = endpoint
-        self.sdkId = sdkId
-        self.serviceEndpoints = serviceEndpoints
-        self.partitionEndpoints = partitionEndpoints
-        self.variantEndpoints = variantEndpoints
-
-        self.endpoint = Self.getEndpoint(
-            endpoint: endpoint,
-            sdkId: sdkId,
-            region: self.region,
-            serviceIdentifier: serviceIdentifier,
-            options: options,
-            serviceEndpoints: serviceEndpoints,
-            partitionEndpoints: partitionEndpoints,
-            variantEndpoints: variantEndpoints
-        )
-    }
-
-    /// Calculate endpoint
-    private static func getEndpoint(
-        endpoint: String?,
-        sdkId: String?,
-        region: Region,
-        serviceIdentifier: String,
-        options: Options,
-        serviceEndpoints: [String: String],
-        partitionEndpoints: [AWSPartition: (endpoint: String, region: Region)],
-        variantEndpoints: [EndpointVariantType: EndpointVariant]
-    ) -> String {
-        if let endpoint {
-            return endpoint
+        self.endpointProvider = MultipleEndpointProvider(repeat each endpointProvider)
+        guard
+            let endpoint = self.endpointProvider.getEndpoint(
+                region: self.region,
+                service: self.serviceIdentifier,
+                variant: self.options.endpointVariant
+            )
+        else {
+            fatalError("Cannot create service \(self.serviceIdentifier) for region \(self.region) and options: \(self.options.endpointVariant)")
         }
-        if let sdkId {
-            let normalizedSdkId = sdkId.replacing(" ", with: "_").uppercased()
-            if let endpoint = Environment["AWS_ENDPOINT_URL_\(normalizedSdkId)"] {
-                return endpoint
-            }
-        }
-        if let endpoint = Environment["AWS_ENDPOINT_URL"] {
-            return endpoint
-        }
-
-        let serviceHost: String
-        if let variantEndpoints = variantEndpoints[options.endpointVariant] {
-            if let endpoint = variantEndpoints.endpoints[region.rawValue] {
-                serviceHost = endpoint
-            } else if let partitionEndpoint = partitionEndpoints[region.partition],
-                let endpoint = variantEndpoints.endpoints[partitionEndpoint.endpoint]
-            {
-                serviceHost = endpoint
-            } else if let host = variantEndpoints.defaultEndpoint?(region.rawValue) {
-                serviceHost = host
-            } else {
-                preconditionFailure("\(options.endpointVariant) endpoint for \(serviceIdentifier) in \(region) does not exist")
-            }
-        } else if let serviceEndpoint = serviceEndpoints[region.rawValue] {
-            serviceHost = serviceEndpoint
-        } else if let partitionEndpoint = partitionEndpoints[region.partition],
-            let globalEndpoint = serviceEndpoints[partitionEndpoint.endpoint]
-        {
-            serviceHost = globalEndpoint
-        } else {
-            serviceHost = region.partition.defaultEndpoint(region: region, service: serviceIdentifier)
-        }
-        return "https://\(serviceHost)"
+        self.endpoint = endpoint
     }
 
     /// Return new version of serviceConfig with a modified parameters
@@ -203,6 +136,8 @@ public final class AWSServiceConfig {
     /// Service config parameters you can patch
     public struct Patch {
         let region: Region?
+        let serviceIdentifier: String?
+        let signingName: String?
         let endpoint: String?
         let middleware: (any AWSMiddlewareProtocol)?
         let timeout: Duration?
@@ -211,6 +146,8 @@ public final class AWSServiceConfig {
 
         init(
             region: Region? = nil,
+            serviceIdentifier: String? = nil,
+            signingName: String? = nil,
             endpoint: String? = nil,
             middleware: (any AWSMiddlewareProtocol)? = nil,
             timeout: Duration? = nil,
@@ -218,6 +155,8 @@ public final class AWSServiceConfig {
             options: AWSServiceConfig.Options? = nil
         ) {
             self.region = region
+            self.serviceIdentifier = serviceIdentifier
+            self.signingName = signingName
             self.endpoint = endpoint
             self.middleware = middleware
             self.timeout = timeout
@@ -236,6 +175,8 @@ public final class AWSServiceConfig {
     /// - Returns: New version of the service
     public func with(
         region: Region? = nil,
+        serviceIdentifier: String? = nil,
+        signingName: String? = nil,
         middleware: (any AWSMiddlewareProtocol)? = nil,
         timeout: Duration? = nil,
         byteBufferAllocator: ByteBufferAllocator? = nil,
@@ -244,6 +185,8 @@ public final class AWSServiceConfig {
         self.with(
             patch: .init(
                 region: region,
+                serviceIdentifier: serviceIdentifier,
+                signingName: signingName,
                 middleware: middleware,
                 timeout: timeout,
                 byteBufferAllocator: byteBufferAllocator,
@@ -293,28 +236,6 @@ public final class AWSServiceConfig {
         public static let useDualStackEndpoint = Options(rawValue: 1 << 1)
     }
 
-    /// Details about endpoint variants eg fips, dualstack
-    public struct EndpointVariant {
-        public typealias EndpointCallback = @Sendable (String) -> String
-
-        let defaultEndpoint: EndpointCallback?
-        let endpoints: [String: String]
-
-        public init(defaultEndpoint: EndpointCallback? = nil, endpoints: [String: String] = [:]) {
-            self.defaultEndpoint = defaultEndpoint
-            self.endpoints = endpoints
-        }
-
-        func getEndpoint(region: String) -> String? {
-            if let endpoint = self.endpoints[region] {
-                return endpoint
-            } else if let endpointCallback = self.defaultEndpoint {
-                return endpointCallback(region)
-            }
-            return nil
-        }
-    }
-
     private init(
         service: AWSServiceConfig,
         with patch: Patch
@@ -323,22 +244,21 @@ public final class AWSServiceConfig {
         self.options = patch.options ?? service.options
         self.serviceIdentifier = service.serviceIdentifier
         self.signingName = service.signingName
+        self.endpointProvider = service.endpointProvider
 
         if let endpoint = patch.endpoint {
             self.endpoint = endpoint
-        } else if patch.options != nil || patch.region != nil {
-            self.endpoint =
-                patch.endpoint
-                ?? Self.getEndpoint(
-                    endpoint: service.providedEndpoint,
-                    sdkId: service.sdkId,
+        } else if patch.options != nil || patch.region != nil || patch.serviceIdentifier != nil {
+            guard
+                let endpoint = self.endpointProvider.getEndpoint(
                     region: self.region,
-                    serviceIdentifier: self.serviceIdentifier,
-                    options: self.options,
-                    serviceEndpoints: service.serviceEndpoints,
-                    partitionEndpoints: service.partitionEndpoints,
-                    variantEndpoints: service.variantEndpoints
+                    service: self.serviceIdentifier,
+                    variant: self.options.endpointVariant
                 )
+            else {
+                fatalError("Cannot create service \(self.serviceIdentifier) for region \(self.region) and options: \(self.options.endpointVariant)")
+            }
+            self.endpoint = endpoint
         } else {
             self.endpoint = service.endpoint
         }
@@ -347,11 +267,6 @@ public final class AWSServiceConfig {
         self.serviceName = service.serviceName
         self.serviceProtocol = service.serviceProtocol
         self.apiVersion = service.apiVersion
-        self.providedEndpoint = service.providedEndpoint
-        self.sdkId = service.sdkId
-        self.serviceEndpoints = service.serviceEndpoints
-        self.partitionEndpoints = service.partitionEndpoints
-        self.variantEndpoints = service.variantEndpoints
         self.errorType = service.errorType
         self.xmlNamespace = service.xmlNamespace
         self.timeout = patch.timeout ?? service.timeout
@@ -371,4 +286,3 @@ public final class AWSServiceConfig {
 
 extension AWSServiceConfig: Sendable {}
 extension AWSServiceConfig.Options: Sendable {}
-extension AWSServiceConfig.EndpointVariant: Sendable {}

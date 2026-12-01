@@ -56,19 +56,15 @@ public func createAWSClient(
     )
 }
 
-public func createServiceConfig(
+public func createServiceConfig<each Provider: EndpointProvider>(
     region: Region? = nil,
-    partition: AWSPartition = .aws,
     amzTarget: String? = nil,
     service: String = "test",
     sdkId: String? = nil,
     signingName: String? = nil,
     serviceProtocol: ServiceProtocol = .restjson,
     apiVersion: String = "01-01-2001",
-    endpoint: String? = nil,
-    serviceEndpoints: [String: String] = [:],
-    partitionEndpoints: [AWSPartition: (endpoint: String, region: Region)] = [:],
-    variantEndpoints: [EndpointVariantType: AWSServiceConfig.EndpointVariant] = [:],
+    endpointProvider: (repeat each Provider),
     errorType: (any (AWSErrorType & Decodable).Type)? = nil,
     xmlNamespace: String? = nil,
     middlewares: AWSMiddlewareProtocol? = nil,
@@ -77,7 +73,6 @@ public func createServiceConfig(
 ) -> AWSServiceConfig {
     AWSServiceConfig(
         region: region,
-        partition: partition,
         amzTarget: amzTarget,
         serviceName: service,
         sdkId: sdkId,
@@ -85,10 +80,39 @@ public func createServiceConfig(
         signingName: signingName,
         serviceProtocol: serviceProtocol,
         apiVersion: apiVersion,
-        endpoint: endpoint,
-        serviceEndpoints: serviceEndpoints,
-        partitionEndpoints: partitionEndpoints,
-        variantEndpoints: variantEndpoints,
+        endpointProvider: (repeat each endpointProvider),
+        errorType: errorType,
+        xmlNamespace: xmlNamespace,
+        middleware: middlewares,
+        timeout: timeout,
+        options: options
+    )
+}
+
+public func createServiceConfig(
+    region: Region? = nil,
+    amzTarget: String? = nil,
+    service: String = "test",
+    sdkId: String? = nil,
+    signingName: String? = nil,
+    serviceProtocol: ServiceProtocol = .restjson,
+    apiVersion: String = "01-01-2001",
+    errorType: (any (AWSErrorType & Decodable).Type)? = nil,
+    xmlNamespace: String? = nil,
+    middlewares: AWSMiddlewareProtocol? = nil,
+    timeout: Duration? = nil,
+    options: AWSServiceConfig.Options = []
+) -> AWSServiceConfig {
+    AWSServiceConfig(
+        region: region,
+        amzTarget: amzTarget,
+        serviceName: service,
+        sdkId: sdkId,
+        serviceIdentifier: service,
+        signingName: signingName,
+        serviceProtocol: serviceProtocol,
+        apiVersion: apiVersion,
+        endpointProvider: StandardEndpointProvider(),
         errorType: errorType,
         xmlNamespace: xmlNamespace,
         middleware: middlewares,

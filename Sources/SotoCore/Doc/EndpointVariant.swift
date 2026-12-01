@@ -12,39 +12,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-public protocol EndpointProvider {
-    func getEndpoint(region: String, partition: AWSPartition, service: String, variant: EndpointVariantType) -> String?
-}
-
-struct StandardEndpointProvider: EndpointProvider {
-    func getEndpoint(region: String, partition: AWSPartition, service: String, variant: EndpointVariantType) -> String? {
-        guard let dnsSuffix = variant.contains(.dualstack) ? partition.dualStackDNSSuffix : partition.dnsSuffix else { return nil }
-        if variant.contains(.fips) {
-            return "\(service)-fips.\(region).\(dnsSuffix)"
-        } else {
-            return "\(service).\(region).\(dnsSuffix)"
-        }
-    }
-}
-
-struct StaticEndpointProvider: EndpointProvider {
-    let endpoints: [EndpointVariantType: [String: String]]
-
-    func getEndpoint(region: String, partition: AWSPartition, service: String, variant: EndpointVariantType) -> String? {
-        endpoints[variant]?[region]
-    }
-}
-
-struct PartitionEndpointProvider<Provider: EndpointProvider>: EndpointProvider {
-    let provider: Provider
-    let partitionRegionMap: [AWSPartition: String]
-
-    func getEndpoint(region: String, partition: AWSPartition, service: String, variant: EndpointVariantType) -> String? {
-        guard let region = partitionRegionMap[partition] else { return nil }
-        return provider.getEndpoint(region: region, partition: partition, service: service, variant: variant)
-    }
-}
-
 /// Endpoint variant types
 public struct EndpointVariantType: OptionSet, Hashable {
     public typealias RawValue = Int

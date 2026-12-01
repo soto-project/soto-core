@@ -34,16 +34,12 @@ actor ExpiringValue<T: Sendable> {
     enum State {
         /// No value is stored
         case noValue
-        /// Initial call waiting on a value to be generated. Cannot use `waitingOnValue`` in
-        /// initial call as it means we would have to setup it up before all stored properties
-        /// have been initialized
-        case initialWaitingOnValue(Task<(T, Date), Error>)
         /// Waiting on a value to be generated
-        case waitingOnValue(Task<T, Error>)
+        case waitingOnValue(Task<(T, Date), Error>)
         /// Is holding a value
         case withValue(T, Date)
         /// Is holding a value, and there is a task in progress to update it
-        case withValueAndWaiting(T, Date, Task<T, Error>)
+        case withValueAndWaiting(T, Date, Task<(T, Date), Error>)
         /// Error
         case error(Error)
         /// shutdown
@@ -68,33 +64,15 @@ actor ExpiringValue<T: Sendable> {
         let task = Task {
             try await getExpiringValue()
         }
-        self.state = .initialWaitingOnValue(task)
+        self.state = .waitingOnValue(task)
     }
 
     func getValue(getExpiringValue: @escaping @Sendable () async throws -> (T, Date)) async throws -> T {
-        let task: Task<T, Error>
+        let task: Task<(T, Date), Error>
         switch self.state {
         case .noValue:
             task = try self.getValueTask(getExpiringValue)
             self.state = .waitingOnValue(task)
-
-        case .initialWaitingOnValue(let task):
-            return try await withTaskCancellationHandler {
-                let result = await task.result
-                if case .shutdown = self.state {
-                    throw ExpiringValueError.shutdown
-                }
-                switch result {
-                case .success(let result):
-                    self.state = .withValue(result.0, result.1)
-                    return result.0
-                case .failure(let error):
-                    self.state = .error(error)
-                    throw error
-                }
-            } onCancel: {
-                task.cancel()
-            }
 
         case .waitingOnValue(let waitingOnTask):
             task = waitingOnTask
@@ -133,12 +111,15 @@ actor ExpiringValue<T: Sendable> {
 
         return try await withTaskCancellationHandler {
             let result = await task.result
-            if case .shutdown = self.state {
-                throw ExpiringValueError.shutdown
-            }
             switch result {
-            case .success(let value):
-                return value
+            case .success(let result):
+                switch self.state {
+                case .withValueAndWaiting, .waitingOnValue:
+                    self.state = .withValue(result.0, result.1)
+                default:
+                    break
+                }
+                return result.0
             case .failure(let error):
                 self.state = .error(error)
                 throw error
@@ -150,25 +131,16 @@ actor ExpiringValue<T: Sendable> {
 
     /// Create task that will return a new version of the value and a date it will expire
     /// - Parameter getExpiringValue: Function return value and expiration date
-    func getValueTask(_ getExpiringValue: @escaping @Sendable () async throws -> (T, Date)) throws -> Task<T, Error> {
+    func getValueTask(_ getExpiringValue: @escaping @Sendable () async throws -> (T, Date)) throws -> Task<(T, Date), Error> {
         try Task.checkCancellation()
         return Task {
-            let (value, expires) = try await getExpiringValue()
-            if case .shutdown = self.state {
-                throw ExpiringValueError.shutdown
-            }
-            self.state = .withValue(value, expires)
-            return value
+            try await getExpiringValue()
         }
     }
 
     /// Shutdown and wait for outstanding task to finish
     func shutdown() async {
         switch self.state {
-        case .initialWaitingOnValue(let task):
-            self.state = .shutdown
-            task.cancel()
-            _ = await task.result
         case .waitingOnValue(let task), .withValueAndWaiting(_, _, let task):
             self.state = .shutdown
             task.cancel()

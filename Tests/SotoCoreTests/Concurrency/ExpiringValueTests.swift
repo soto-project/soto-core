@@ -129,4 +129,25 @@ final class ExpiringValueTests {
         let expiringValue2 = ExpiringValue<Int>(0, expires: Date() + 5, threshold: 2)
         await expiringValue2.shutdown()
     }
+
+    /// getValue throws after shutdown, even if the outstanding closure ignores cancellation
+    @Test func testGetValueAfterShutdownWithUncancellableTask() async throws {
+        let started = AsyncStream.makeStream(of: Void.self)
+        let expiringValue = ExpiringValue<Int>(0, expires: Date() - 1)
+        let getValueTask = Task {
+            try await expiringValue.getValue {
+                started.continuation.yield()
+                // swallow the cancellation error so the closure still returns a value
+                try? await Task.sleep(for: .milliseconds(200))
+                return (5, Date() + 60)
+            }
+        }
+        var iterator = started.stream.makeAsyncIterator()
+        await iterator.next()
+        await expiringValue.shutdown()
+        _ = try? await getValueTask.value
+        await #expect(throws: ExpiringValueError.shutdown) {
+            try await expiringValue.getValue { (0, Date() + 60) }
+        }
+    }
 }

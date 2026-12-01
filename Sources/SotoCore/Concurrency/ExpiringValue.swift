@@ -80,7 +80,11 @@ actor ExpiringValue<T: Sendable> {
 
         case .initialWaitingOnValue(let task):
             return try await withTaskCancellationHandler {
-                switch await task.result {
+                let result = await task.result
+                if case .shutdown = self.state {
+                    throw ExpiringValueError.shutdown
+                }
+                switch result {
                 case .success(let result):
                     self.state = .withValue(result.0, result.1)
                     return result.0
@@ -128,7 +132,11 @@ actor ExpiringValue<T: Sendable> {
         }
 
         return try await withTaskCancellationHandler {
-            switch await task.result {
+            let result = await task.result
+            if case .shutdown = self.state {
+                throw ExpiringValueError.shutdown
+            }
+            switch result {
             case .success(let value):
                 return value
             case .failure(let error):
@@ -146,6 +154,9 @@ actor ExpiringValue<T: Sendable> {
         try Task.checkCancellation()
         return Task {
             let (value, expires) = try await getExpiringValue()
+            if case .shutdown = self.state {
+                throw ExpiringValueError.shutdown
+            }
             self.state = .withValue(value, expires)
             return value
         }

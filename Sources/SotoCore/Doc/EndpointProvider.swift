@@ -91,6 +91,7 @@ extension EndpointProvider where Self == StandardEndpointProvider {
     }
 }
 
+/// Get endpoint from the environment
 public struct EnvironmentEndpointProvider: EndpointProvider {
     let serviceEnvironmentVar: String?
 
@@ -116,6 +117,7 @@ extension EndpointProvider where Self == EnvironmentEndpointProvider {
     }
 }
 
+/// Get endpoint from a statically defined value
 public struct StaticEndpointProvider: EndpointProvider {
     let endpoint: String
 
@@ -134,8 +136,9 @@ extension EndpointProvider where Self == StaticEndpointProvider {
     }
 }
 
-/// Combines multiple endpoint providers in a variadic list. The first provider to return
-/// an endpoint or different region is the one that is chosen
+/// Internally used by AWSServiceConfig . This combines multiple endpoint providers in a variadic list.
+///
+/// The first provider to return an endpoint or different region is the one that is chosen
 struct MultipleEndpointProvider<each Providers: EndpointProvider>: EndpointProvider {
     let providers: (repeat each Providers)
 
@@ -153,6 +156,7 @@ struct MultipleEndpointProvider<each Providers: EndpointProvider>: EndpointProvi
     }
 }
 
+/// Endpoint provider using the decision making process that we have previously used
 public struct ClassicEndpointProvider: EndpointProvider {
     /// Details about endpoint variants eg fips, dualstack
     public struct EndpointVariant: Sendable {

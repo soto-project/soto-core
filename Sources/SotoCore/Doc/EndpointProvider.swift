@@ -12,21 +12,89 @@
 //
 //===----------------------------------------------------------------------===//
 
+/// Type that provides an endpoint and signing region given a region, service and endpoint type
 public protocol EndpointProvider: Sendable {
+    /// Return endpoint for given region, service and endpoint variant
     func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> String?
+    /// Return the signing region for given region and endpoint variant
+    func getSigningRegion(region: Region, variant: EndpointVariantType) -> Region
 }
 
+extension EndpointProvider {
+    /// By default the signing region is the same as the region provided
+    public func getSigningRegion(region: Region, variant: EndpointVariantType) -> Region { region }
+}
+
+/// Standard endpoint provider
+///
+/// See https://smithy.io/2.0/aws/aws-endpoints-region.html#aws-endpoints-standardregionalendpoints-trait
 public struct StandardEndpointProvider: EndpointProvider {
-    public init() {}
+    public struct PartitionSpecialCase: Sendable {
+        public init(endpoint: EndpointPattern, dualStack: Bool = false, fips: Bool = false) {
+            self.endpoint = endpoint
+            self.dualStack = dualStack
+            self.fips = fips
+        }
+        let endpoint: EndpointPattern
+        let dualStack: Bool
+        let fips: Bool
+    }
+    public struct RegionSpecialCase: Sendable {
+        public init(endpoint: EndpointPattern, dualStack: Bool = false, fips: Bool = false, signingRegion: Region? = nil) {
+            self.endpoint = endpoint
+            self.dualStack = dualStack
+            self.fips = fips
+            self.signingRegion = signingRegion
+        }
+        let endpoint: EndpointPattern
+        let dualStack: Bool
+        let fips: Bool
+        let signingRegion: Region?
+    }
+
+    let partitionSpecialCases: [AWSPartition: [PartitionSpecialCase]]
+    let regionSpecialCases: [Region: [RegionSpecialCase]]
+
+    public init(partitionSpecialCases: [AWSPartition: [PartitionSpecialCase]] = [:], regionSpecialCases: [Region: [RegionSpecialCase]] = [:]) {
+        self.partitionSpecialCases = partitionSpecialCases
+        self.regionSpecialCases = regionSpecialCases
+    }
 
     public func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> String? {
         let partition = region.partition
+        // if there is a special case for this partition
+        if let partitionSpecialCases = self.partitionSpecialCases[partition] {
+            for p in partitionSpecialCases {
+                if p.dualStack == variant.contains(.dualstack) && p.fips == variant.contains(.fips) {
+                    return p.endpoint.getEndpoint(region: region, service: service)
+                }
+            }
+        }
+        // if there is a special case for this region
+        if let regionSpecialCases = self.regionSpecialCases[region] {
+            for r in regionSpecialCases {
+                if r.dualStack == variant.contains(.dualstack) && r.fips == variant.contains(.fips) {
+                    return r.endpoint.getEndpoint(region: region, service: service)
+                }
+            }
+        }
         guard let dnsSuffix = variant.contains(.dualstack) ? partition.dualStackDNSSuffix : partition.dnsSuffix else { return nil }
         if variant.contains(.fips) {
             return "https://\(service)-fips.\(region).\(dnsSuffix)"
         } else {
             return "https://\(service).\(region).\(dnsSuffix)"
         }
+    }
+
+    public func getSigningRegion(region: Region, variant: EndpointVariantType) -> Region {
+        if let regionSpecialCases = self.regionSpecialCases[region] {
+            for r in regionSpecialCases {
+                if let region = r.signingRegion, r.dualStack == variant.contains(.dualstack) && r.fips == variant.contains(.fips) {
+                    return region
+                }
+            }
+        }
+        return region
     }
 }
 
@@ -93,6 +161,16 @@ struct MultipleEndpointProvider<each Providers: EndpointProvider>: EndpointProvi
             }
         }
         return nil
+    }
+
+    func getSigningRegion(region: Region, variant: EndpointVariantType) -> Region {
+        for provider in repeat each providers {
+            let signingRegion = provider.getSigningRegion(region: region, variant: variant)
+            if region != signingRegion {
+                return signingRegion
+            }
+        }
+        return region
     }
 }
 

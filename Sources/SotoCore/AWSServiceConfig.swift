@@ -92,14 +92,6 @@ public final class AWSServiceConfig {
         byteBufferAllocator: ByteBufferAllocator = ByteBufferAllocator(),
         options: Options = []
     ) {
-        if let region {
-            self.region = region
-        } else if let defaultRegion = Environment["AWS_DEFAULT_REGION"] {
-            self.region = Region(rawValue: defaultRegion)
-        } else {
-            self.region = .useast1
-        }
-
         self.serviceName = serviceName
         self.serviceIdentifier = serviceIdentifier
         self.apiVersion = apiVersion
@@ -111,18 +103,28 @@ public final class AWSServiceConfig {
         self.middleware = middleware
         self.timeout = timeout ?? .seconds(20)
         self.byteBufferAllocator = byteBufferAllocator
-        self.options = options
         self.endpointProvider = MultipleEndpointProvider(repeat each endpointProvider)
+        self.options = options
+
+        let providedRegion =
+            if let region {
+                region
+            } else if let defaultRegion = Environment["AWS_DEFAULT_REGION"] {
+                Region(rawValue: defaultRegion)
+            } else {
+                Region.useast1
+            }
         guard
             let endpoint = self.endpointProvider.getEndpoint(
-                region: self.region,
+                region: providedRegion,
                 service: self.serviceIdentifier,
                 variant: self.options.endpointVariant
             )
         else {
-            fatalError("Cannot create service \(self.serviceIdentifier) for region \(self.region) and options: \(self.options.endpointVariant)")
+            fatalError("Cannot create service \(self.serviceIdentifier) for region \(providedRegion) and options: \(self.options.endpointVariant)")
         }
         self.endpoint = endpoint
+        self.region = self.endpointProvider.getSigningRegion(region: providedRegion, variant: self.options.endpointVariant)
     }
 
     /// Return new version of serviceConfig with a modified parameters

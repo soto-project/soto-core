@@ -178,6 +178,20 @@ struct EndpointProviderTests {
         }
     }
 
+    @Test func dualStackOnly() async throws {
+        let client = createAWSClient(credentialProvider: .empty)
+        try await withClient(client) {
+            let serviceConfig = createServiceConfig(
+                region: .uswest2,
+                service: "test",
+                endpointProvider: DualStackOnlyEndpointProvider(.standard()),
+                options: .useFipsEndpoint
+            )
+            let service = TestService(client: client, config: serviceConfig)
+            #expect(service.endpoint == "https://test-fips.us-west-2.api.aws")
+        }
+    }
+
     @Suite(.serialized)
     struct EnvironmentProvider {
         @Test func testEnvironmentEndpoint() {

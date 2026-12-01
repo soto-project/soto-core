@@ -86,8 +86,11 @@ public struct StandardEndpointProvider: EndpointProvider {
 }
 
 extension EndpointProvider where Self == StandardEndpointProvider {
-    public static func standard() -> Self {
-        StandardEndpointProvider()
+    public static func standard(
+        partitionSpecialCases: [AWSPartition: [StandardEndpointProvider.PartitionSpecialCase]] = [:],
+        regionSpecialCases: [Region: [StandardEndpointProvider.RegionSpecialCase]] = [:]
+    ) -> Self {
+        StandardEndpointProvider(partitionSpecialCases: partitionSpecialCases, regionSpecialCases: regionSpecialCases)
     }
 }
 
@@ -133,6 +136,20 @@ public struct StaticEndpointProvider: EndpointProvider {
 extension EndpointProvider where Self == StaticEndpointProvider {
     public static func `static`(_ endpoint: String) -> Self {
         StaticEndpointProvider(endpoint)
+    }
+}
+
+/// Endpoint provider that always supplies a dual stack endpoint
+/// See https://smithy.io/2.0/aws/aws-endpoints-region.html#aws-endpoints-dualstackonlyendpoints-trait
+public struct DualStackOnlyEndpointProvider<Base: EndpointProvider>: EndpointProvider {
+    let base: Base
+
+    public init(_ base: Base) {
+        self.base = base
+    }
+
+    public func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> (String, Region)? {
+        base.getEndpoint(region: region, service: service, variant: variant.union(.dualstack))
     }
 }
 

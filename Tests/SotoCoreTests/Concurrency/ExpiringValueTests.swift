@@ -39,6 +39,29 @@ final class ExpiringValueTests {
         #expect(value == 1)
     }
 
+    /// Test an expiration value gets updated
+    @Test func testExpirationIsUpdated() async throws {
+        let expiringValue = ExpiringValue<Int>(0, expires: Date() + 0.1, threshold: 0.001)
+        var value = try await expiringValue.getValue {
+            (1, Date() + 0.1)
+        }
+        #expect(value == 0)
+        // sleep for half a second so value expires
+        try await Task.sleep(for: .milliseconds(500))
+        let newExpiration = Date() + 0.1
+        value = try await expiringValue.getValue {
+            (2, newExpiration)
+        }
+        #expect(value == 2)
+        let expiringValueState = await expiringValue.state
+        guard case .withValue(let value, let expiration) = expiringValueState else {
+            Issue.record()
+            return
+        }
+        #expect(value == 2)
+        #expect(expiration == newExpiration)
+    }
+
     /// Test when a value is just about to expire it returns current value and kicks off
     /// new task to get new value
     @Test func testJustAboutToExpireValue() async throws {

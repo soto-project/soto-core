@@ -25,6 +25,7 @@ public struct EndpointPattern: ExpressibleByStringLiteral, Sendable {
     }
 
     /// Get endpoint given region and service
+    @usableFromInline
     func getEndpoint(region: Region, service: String) -> String? {
         var string = ""
         var index = pattern.startIndex

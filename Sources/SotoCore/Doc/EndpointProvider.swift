@@ -33,8 +33,11 @@ public struct StandardEndpointProvider: EndpointProvider {
             self.dualStack = dualStack
             self.fips = fips
         }
+        @usableFromInline
         let endpoint: EndpointPattern
+        @usableFromInline
         let dualStack: Bool
+        @usableFromInline
         let fips: Bool
     }
     public struct RegionSpecialCase: Sendable {
@@ -44,13 +47,19 @@ public struct StandardEndpointProvider: EndpointProvider {
             self.fips = fips
             self.signingRegion = signingRegion
         }
+        @usableFromInline
         let endpoint: EndpointPattern
+        @usableFromInline
         let dualStack: Bool
+        @usableFromInline
         let fips: Bool
+        @usableFromInline
         let signingRegion: Region?
     }
 
+    @usableFromInline
     let partitionSpecialCases: [AWSPartition: [PartitionSpecialCase]]
+    @usableFromInline
     let regionSpecialCases: [Region: [RegionSpecialCase]]
 
     public init(partitionSpecialCases: [AWSPartition: [PartitionSpecialCase]] = [:], regionSpecialCases: [Region: [RegionSpecialCase]] = [:]) {
@@ -58,6 +67,7 @@ public struct StandardEndpointProvider: EndpointProvider {
         self.regionSpecialCases = regionSpecialCases
     }
 
+    @inlinable
     public func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> (String, Region)? {
         let partition = region.partition
         // if there is a special case for this partition
@@ -96,11 +106,14 @@ extension EndpointProvider where Self == StandardEndpointProvider {
 
 /// Get endpoint from the environment
 public struct EnvironmentEndpointProvider: EndpointProvider {
+    @usableFromInline
     let serviceEnvironmentVar: String?
 
     public init(sdkID: String?) {
         self.serviceEnvironmentVar = sdkID.map { "AWS_ENDPOINT_URL_\($0.replacing(" ", with: "_").uppercased())" }
     }
+
+    @inlinable
     public func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> (String, Region)? {
         if let serviceEnvironmentVar {
             if let endpoint = Environment[serviceEnvironmentVar] {
@@ -122,12 +135,14 @@ extension EndpointProvider where Self == EnvironmentEndpointProvider {
 
 /// Get endpoint from a statically defined value
 public struct StaticEndpointProvider: EndpointProvider {
+    @usableFromInline
     let endpoint: String
 
     public init(_ endpoint: String) {
         self.endpoint = endpoint
     }
 
+    @inlinable
     public func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> (String, Region)? {
         (self.endpoint, region)
     }
@@ -142,12 +157,14 @@ extension EndpointProvider where Self == StaticEndpointProvider {
 /// Endpoint provider that always supplies a dual stack endpoint
 /// See https://smithy.io/2.0/aws/aws-endpoints-region.html#aws-endpoints-dualstackonlyendpoints-trait
 public struct DualStackOnlyEndpointProvider<Base: EndpointProvider>: EndpointProvider {
+    @usableFromInline
     let base: Base
 
     public init(_ base: Base) {
         self.base = base
     }
 
+    @inlinable
     public func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> (String, Region)? {
         base.getEndpoint(region: region, service: service, variant: variant.union(.dualstack))
     }
@@ -179,7 +196,9 @@ public struct ClassicEndpointProvider: EndpointProvider {
     public struct EndpointVariant: Sendable {
         public typealias EndpointCallback = @Sendable (String) -> String
 
+        @usableFromInline
         let defaultEndpoint: EndpointCallback?
+        @usableFromInline
         let endpoints: [String: String]
 
         public init(defaultEndpoint: EndpointCallback? = nil, endpoints: [String: String] = [:]) {
@@ -207,10 +226,14 @@ public struct ClassicEndpointProvider: EndpointProvider {
         self.variantEndpoints = variantEndpoints
     }
 
+    @usableFromInline
     let serviceEndpoints: [String: String]
+    @usableFromInline
     let partitionEndpoints: [AWSPartition: (endpoint: String, region: Region)]
+    @usableFromInline
     let variantEndpoints: [EndpointVariantType: EndpointVariant]
 
+    @inlinable
     public func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> (String, Region)? {
         if let variantEndpoints = variantEndpoints[variant] {
             if let endpoint = variantEndpoints.endpoints[region.rawValue] {

@@ -115,7 +115,7 @@ public final class AWSServiceConfig {
                 Region.useast1
             }
         guard
-            let endpoint = self.endpointProvider.getEndpoint(
+            let (endpoint, region) = self.endpointProvider.getEndpoint(
                 region: providedRegion,
                 service: self.serviceIdentifier,
                 variant: self.options.endpointVariant
@@ -124,7 +124,7 @@ public final class AWSServiceConfig {
             fatalError("Cannot create service \(self.serviceIdentifier) for region \(providedRegion) and options: \(self.options.endpointVariant)")
         }
         self.endpoint = endpoint
-        self.region = self.endpointProvider.getSigningRegion(region: providedRegion, variant: self.options.endpointVariant)
+        self.region = region
     }
 
     /// Return new version of serviceConfig with a modified parameters
@@ -242,7 +242,7 @@ public final class AWSServiceConfig {
         service: AWSServiceConfig,
         with patch: Patch
     ) {
-        self.region = patch.region ?? service.region
+        let providedRegion = patch.region ?? service.region
         self.options = patch.options ?? service.options
         self.serviceIdentifier = service.serviceIdentifier
         self.signingName = service.signingName
@@ -250,19 +250,24 @@ public final class AWSServiceConfig {
 
         if let endpoint = patch.endpoint {
             self.endpoint = endpoint
+            self.region = providedRegion
         } else if patch.options != nil || patch.region != nil || patch.serviceIdentifier != nil {
             guard
-                let endpoint = self.endpointProvider.getEndpoint(
-                    region: self.region,
+                let (endpoint, region) = self.endpointProvider.getEndpoint(
+                    region: providedRegion,
                     service: self.serviceIdentifier,
                     variant: self.options.endpointVariant
                 )
             else {
-                fatalError("Cannot create service \(self.serviceIdentifier) for region \(self.region) and options: \(self.options.endpointVariant)")
+                fatalError(
+                    "Cannot create service \(self.serviceIdentifier) for region \(providedRegion) and options: \(self.options.endpointVariant)"
+                )
             }
             self.endpoint = endpoint
+            self.region = region
         } else {
             self.endpoint = service.endpoint
+            self.region = providedRegion
         }
 
         self.amzTarget = service.amzTarget

@@ -15,9 +15,7 @@
 /// Type that provides an endpoint and signing region given a region, service and endpoint type
 public protocol EndpointProvider: Sendable {
     /// Return endpoint for given region, service and endpoint variant
-    func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> String?
-    /// Return the signing region for given region and endpoint variant
-    func getSigningRegion(region: Region, variant: EndpointVariantType) -> Region
+    func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> (String, Region)?
 }
 
 extension EndpointProvider {
@@ -60,13 +58,13 @@ public struct StandardEndpointProvider: EndpointProvider {
         self.regionSpecialCases = regionSpecialCases
     }
 
-    public func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> String? {
+    public func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> (String, Region)? {
         let partition = region.partition
         // if there is a special case for this partition
         if let partitionSpecialCases = self.partitionSpecialCases[partition] {
             for p in partitionSpecialCases {
                 if p.dualStack == variant.contains(.dualstack) && p.fips == variant.contains(.fips) {
-                    return p.endpoint.getEndpoint(region: region, service: service)
+                    return p.endpoint.getEndpoint(region: region, service: service).map { ($0, region) }
                 }
             }
         }
@@ -74,27 +72,16 @@ public struct StandardEndpointProvider: EndpointProvider {
         if let regionSpecialCases = self.regionSpecialCases[region] {
             for r in regionSpecialCases {
                 if r.dualStack == variant.contains(.dualstack) && r.fips == variant.contains(.fips) {
-                    return r.endpoint.getEndpoint(region: region, service: service)
+                    return r.endpoint.getEndpoint(region: region, service: service).map { ($0, r.signingRegion ?? region) }
                 }
             }
         }
         guard let dnsSuffix = variant.contains(.dualstack) ? partition.dualStackDNSSuffix : partition.dnsSuffix else { return nil }
         if variant.contains(.fips) {
-            return "https://\(service)-fips.\(region).\(dnsSuffix)"
+            return ("https://\(service)-fips.\(region).\(dnsSuffix)", region)
         } else {
-            return "https://\(service).\(region).\(dnsSuffix)"
+            return ("https://\(service).\(region).\(dnsSuffix)", region)
         }
-    }
-
-    public func getSigningRegion(region: Region, variant: EndpointVariantType) -> Region {
-        if let regionSpecialCases = self.regionSpecialCases[region] {
-            for r in regionSpecialCases {
-                if let region = r.signingRegion, r.dualStack == variant.contains(.dualstack) && r.fips == variant.contains(.fips) {
-                    return region
-                }
-            }
-        }
-        return region
     }
 }
 
@@ -110,14 +97,14 @@ public struct EnvironmentEndpointProvider: EndpointProvider {
     public init(sdkID: String?) {
         self.serviceEnvironmentVar = sdkID.map { "AWS_ENDPOINT_URL_\($0.replacing(" ", with: "_").uppercased())" }
     }
-    public func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> String? {
+    public func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> (String, Region)? {
         if let serviceEnvironmentVar {
             if let endpoint = Environment[serviceEnvironmentVar] {
-                return endpoint
+                return (endpoint, region)
             }
         }
         if let endpoint = Environment["AWS_ENDPOINT_URL"] {
-            return endpoint
+            return (endpoint, region)
         }
         return nil
     }
@@ -136,8 +123,8 @@ public struct StaticEndpointProvider: EndpointProvider {
         self.endpoint = endpoint
     }
 
-    public func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> String? {
-        self.endpoint
+    public func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> (String, Region)? {
+        (self.endpoint, region)
     }
 }
 
@@ -147,6 +134,8 @@ extension EndpointProvider where Self == StaticEndpointProvider {
     }
 }
 
+/// Combines multiple endpoint providers in a variadic list. The first provider to return
+/// an endpoint or different region is the one that is chosen
 struct MultipleEndpointProvider<each Providers: EndpointProvider>: EndpointProvider {
     let providers: (repeat each Providers)
 
@@ -154,23 +143,13 @@ struct MultipleEndpointProvider<each Providers: EndpointProvider>: EndpointProvi
         self.providers = (repeat each providers)
     }
 
-    func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> String? {
+    func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> (String, Region)? {
         for provider in repeat each providers {
             if let endpoint = provider.getEndpoint(region: region, service: service, variant: variant) {
                 return endpoint
             }
         }
         return nil
-    }
-
-    func getSigningRegion(region: Region, variant: EndpointVariantType) -> Region {
-        for provider in repeat each providers {
-            let signingRegion = provider.getSigningRegion(region: region, variant: variant)
-            if region != signingRegion {
-                return signingRegion
-            }
-        }
-        return region
     }
 }
 
@@ -211,30 +190,29 @@ public struct ClassicEndpointProvider: EndpointProvider {
     let partitionEndpoints: [AWSPartition: (endpoint: String, region: Region)]
     let variantEndpoints: [EndpointVariantType: EndpointVariant]
 
-    public func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> String? {
-        let serviceHost: String
+    public func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> (String, Region)? {
         if let variantEndpoints = variantEndpoints[variant] {
             if let endpoint = variantEndpoints.endpoints[region.rawValue] {
-                serviceHost = endpoint
+                return ("https://\(endpoint)", region)
             } else if let partitionEndpoint = partitionEndpoints[region.partition],
                 let endpoint = variantEndpoints.endpoints[partitionEndpoint.endpoint]
             {
-                serviceHost = endpoint
+                return ("https://\(endpoint)", region)
             } else if let host = variantEndpoints.defaultEndpoint?(region.rawValue) {
-                serviceHost = host
+                return ("https://\(host)", region)
             } else {
                 return nil
             }
         } else if let serviceEndpoint = serviceEndpoints[region.rawValue] {
-            serviceHost = serviceEndpoint
-        } else if let partitionEndpoint = partitionEndpoints[region.partition],
-            let globalEndpoint = serviceEndpoints[partitionEndpoint.endpoint]
-        {
-            serviceHost = globalEndpoint
-        } else {
-            serviceHost = region.partition.defaultEndpoint(region: region, service: service)
+            return ("https://\(serviceEndpoint)", region)
+        } else if let partitionEndpoint = partitionEndpoints[region.partition] {
+            if let globalEndpoint = serviceEndpoints[partitionEndpoint.endpoint] {
+                return ("https://\(globalEndpoint)", partitionEndpoint.region)
+            } else {
+                return nil
+            }
         }
-        return "https://\(serviceHost)"
+        return nil
     }
 }
 

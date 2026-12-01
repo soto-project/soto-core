@@ -101,7 +101,7 @@ extension AWSHTTPRequest {
         }
 
         // set x-amz-target header
-        if let target = configuration.amzTarget, case .json = configuration.serviceProtocol {
+        if let target = configuration.serviceShapeName, case .json = configuration.serviceProtocol {
             headers[.xAmzTarget] = "\(target).\(operationName)"
         }
 
@@ -207,7 +207,7 @@ extension AWSHTTPRequest {
         )
 
         // set x-amz-target header
-        if let target = configuration.amzTarget, case .json = configuration.serviceProtocol {
+        if let target = configuration.serviceShapeName, case .json = configuration.serviceProtocol {
             requestEncoderContainer.headers[.xAmzTarget] = "\(target).\(operationName)"
         }
 
@@ -225,11 +225,11 @@ extension AWSHTTPRequest {
     }
 
     /// Request path. RPC v2 appends `/service/{service}/operation/{operation}` to the path, where the
-    /// service is the Smithy service shape name that is held in `amzTarget`.
+    /// service is the Smithy service shape name that is held in `serviceShapeName`.
     private static func requestPath(_ path: String, operation: String, configuration: AWSServiceConfig) -> String {
         guard case .rpcv2Cbor = configuration.serviceProtocol else { return path }
-        guard let service = configuration.amzTarget else {
-            preconditionFailure("An RPC v2 service needs its service shape name in amzTarget")
+        guard let service = configuration.serviceShapeName else {
+            preconditionFailure("An RPC v2 service needs its service shape name in serviceShapeName")
         }
         let prefix = path.hasSuffix("/") ? String(path.dropLast()) : path
         return "\(prefix)/service/\(service)/operation/\(operation)"

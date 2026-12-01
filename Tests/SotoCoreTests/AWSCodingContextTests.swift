@@ -75,7 +75,7 @@ struct AWSCodingContextTests {
     }
 
     static func summary(_ serviceProtocol: ServiceProtocol) throws -> Summary {
-        let config = createServiceConfig(region: .useast1, amzTarget: "TestService", service: "test", serviceProtocol: serviceProtocol)
+        let config = createServiceConfig(region: .useast1, serviceShapeName: "TestService", service: "test", serviceProtocol: serviceProtocol)
         let request = try AWSHTTPRequest(
             operation: "Op",
             path: "/thing",
@@ -202,7 +202,12 @@ struct AWSCodingContextTests {
                 group.addTask {
                     // alternate between a JSON and a CBOR request
                     let serviceProtocol: ServiceProtocol = index % 2 == 0 ? .restjson : Self.cbor
-                    let config = createServiceConfig(region: .useast1, amzTarget: "TestService", service: "test", serviceProtocol: serviceProtocol)
+                    let config = createServiceConfig(
+                        region: .useast1,
+                        serviceShapeName: "TestService",
+                        service: "test",
+                        serviceProtocol: serviceProtocol
+                    )
                     let request = try AWSHTTPRequest(
                         operation: "Op",
                         path: "/thing",

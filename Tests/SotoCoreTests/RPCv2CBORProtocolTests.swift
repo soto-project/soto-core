@@ -135,18 +135,18 @@ struct RPCv2CBORProtocolTests {
 
     static let serviceProtocol = ServiceProtocol.rpcv2Cbor
 
-    /// Service configuration of an RPC v2 service. The service shape name is held in `amzTarget`.
+    /// Service configuration of an RPC v2 service. The service shape name is held in `serviceShapeName`.
     static func config(path: String? = nil, endpoint: String? = nil) -> AWSServiceConfig {
         if let endpoint {
             return createServiceConfig(
                 region: .useast1,
-                amzTarget: "TestService",
+                serviceShapeName: "TestService",
                 service: "test",
                 serviceProtocol: Self.serviceProtocol,
                 endpoint: endpoint
             )
         }
-        return createServiceConfig(region: .useast1, amzTarget: "TestService", service: "test", serviceProtocol: Self.serviceProtocol)
+        return createServiceConfig(region: .useast1, serviceShapeName: "TestService", service: "test", serviceProtocol: Self.serviceProtocol)
     }
 
     static func cborBody<T: Encodable>(_ value: T) throws -> AWSHTTPBody {
@@ -398,7 +398,7 @@ struct RPCv2CBORProtocolTests {
     @Test func existingProtocolsUnchanged() throws {
         let input = Input(name: "a", count: 1)
 
-        let json = createServiceConfig(region: .useast1, amzTarget: "Target", service: "test", serviceProtocol: .json(version: "1.1"))
+        let json = createServiceConfig(region: .useast1, serviceShapeName: "Target", service: "test", serviceProtocol: .json(version: "1.1"))
         let jsonRequest = try AWSHTTPRequest(operation: "Op", path: "/", method: .post, input: input, configuration: json)
         #expect(jsonRequest.headers[.xAmzTarget] == "Target.Op")
         #expect(jsonRequest.headers[.contentType] == "application/x-amz-json-1.1")

@@ -24,8 +24,8 @@ import Foundation
 public final class AWSServiceConfig {
     /// Region where service is running
     public let region: Region
-    /// The destination service of the request. Added as a header value, along with the operation name
-    public let amzTarget: String?
+    /// Smithy service shape name. awsJson sends it with the operation name in the "x-amz-target" header, RPC v2 puts it in the request path
+    public let serviceShapeName: String?
     /// Name of service
     public let serviceName: String
     /// Identifier of service. Used in ARN and as endpoint prefix
@@ -62,7 +62,7 @@ public final class AWSServiceConfig {
     /// - Parameters:
     ///   - region: Region of server you want to communicate with
     ///   - partition: Amazon endpoint partition. This is ignored if region is set. If no region is set then this is used along side partitionEndpoints to calculate endpoint
-    ///   - amzTarget: "x-amz-target" header value
+    ///   - serviceShapeName: Smithy service shape name. awsJson sends it in the "x-amz-target" header, RPC v2 puts it in the request path
     ///   - serviceName: Name of service
     ///   - sdkId: AWS SDK ID used for service-specific endpoint environment overrides
     ///   - serviceIdentifier: Identifier of service. Used in ARN and endpoint
@@ -82,7 +82,7 @@ public final class AWSServiceConfig {
     public init(
         region: Region?,
         partition: AWSPartition,
-        amzTarget: String? = nil,
+        serviceShapeName: String? = nil,
         serviceName: String,
         sdkId: String? = nil,
         serviceIdentifier: String,
@@ -116,7 +116,7 @@ public final class AWSServiceConfig {
         self.serviceIdentifier = serviceIdentifier
         self.apiVersion = apiVersion
         self.signingName = signingName ?? serviceIdentifier
-        self.amzTarget = amzTarget
+        self.serviceShapeName = serviceShapeName
         self.serviceProtocol = serviceProtocol
         self.errorType = errorType
         self.xmlNamespace = xmlNamespace
@@ -343,7 +343,7 @@ public final class AWSServiceConfig {
             self.endpoint = service.endpoint
         }
 
-        self.amzTarget = service.amzTarget
+        self.serviceShapeName = service.serviceShapeName
         self.serviceName = service.serviceName
         self.serviceProtocol = service.serviceProtocol
         self.apiVersion = service.apiVersion

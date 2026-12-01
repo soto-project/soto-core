@@ -59,7 +59,7 @@ public func createAWSClient(
 public func createServiceConfig(
     region: Region? = nil,
     partition: AWSPartition = .aws,
-    amzTarget: String? = nil,
+    serviceShapeName: String? = nil,
     service: String = "test",
     sdkId: String? = nil,
     signingName: String? = nil,
@@ -78,7 +78,7 @@ public func createServiceConfig(
     AWSServiceConfig(
         region: region,
         partition: partition,
-        amzTarget: amzTarget,
+        serviceShapeName: serviceShapeName,
         serviceName: service,
         sdkId: sdkId,
         serviceIdentifier: service,

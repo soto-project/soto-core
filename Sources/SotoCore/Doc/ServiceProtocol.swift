@@ -21,7 +21,7 @@ public enum ServiceProtocol {
     case query
     case ec2
     /// Smithy RPC v2 with CBOR payloads. The request path holds the Smithy service shape name, which is
-    /// the `amzTarget` of the service configuration.
+    /// the `serviceShapeName` of the service configuration.
     case rpcv2Cbor
 }
 

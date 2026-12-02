@@ -57,18 +57,13 @@ public final class AWSServiceConfig {
     ///
     /// - Parameters:
     ///   - region: Region of server you want to communicate with
-    ///   - partition: Amazon endpoint partition. This is ignored if region is set. If no region is set then this is used along side partitionEndpoints to calculate endpoint
     ///   - amzTarget: "x-amz-target" header value
     ///   - serviceName: Name of service
-    ///   - sdkId: AWS SDK ID used for service-specific endpoint environment overrides
     ///   - serviceIdentifier: Identifier of service. Used in ARN and endpoint
     ///   - signingName: Name that all AWS requests are signed with
     ///   - serviceProtocol: protocol of service (.json, .xml, .query etc)
     ///   - apiVersion: "Version" header value
-    ///   - endpoint: Custom endpoint URL to use instead of environment overrides or standard AWS servers
-    ///   - serviceEndpoints: Dictionary of endpoints to URLs
-    ///   - partitionEndpoints: Default endpoint to use, if no region endpoint is supplied
-    ///   - variantEndpoints: Variant endpoints (FIPS, dualstack)
+    ///   - endpointProviders: Endpoint provider list
     ///   - errorType: Error type that the client can throw
     ///   - xmlNamespace: XML Namespace to be applied to request objects
     ///   - middleware: Chain of middleware to apply to requests and responses
@@ -79,7 +74,6 @@ public final class AWSServiceConfig {
         region: Region?,
         amzTarget: String? = nil,
         serviceName: String,
-        sdkId: String? = nil,
         serviceIdentifier: String,
         signingName: String? = nil,
         serviceProtocol: ServiceProtocol,

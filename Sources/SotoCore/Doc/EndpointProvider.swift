@@ -173,14 +173,14 @@ public struct DualStackOnlyEndpointProvider<Base: EndpointProvider>: EndpointPro
 /// Internally used by AWSServiceConfig . This combines multiple endpoint providers in a variadic list.
 ///
 /// The first provider to return an endpoint or different region is the one that is chosen
-struct MultipleEndpointProvider<each Providers: EndpointProvider>: EndpointProvider {
+public struct EndpointProviderList<each Providers: EndpointProvider>: EndpointProvider {
     let providers: (repeat each Providers)
 
-    init(_ providers: repeat each Providers) {
+    public init(_ providers: repeat each Providers) {
         self.providers = (repeat each providers)
     }
 
-    func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> (String, Region)? {
+    public func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> (String, Region)? {
         for provider in repeat each providers {
             if let endpoint = provider.getEndpoint(region: region, service: service, variant: variant) {
                 return endpoint

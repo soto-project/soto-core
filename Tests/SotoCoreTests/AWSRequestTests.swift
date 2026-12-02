@@ -50,9 +50,11 @@ class AWSRequestTests {
     @Test func testPartitionEndpoints() {
         let config = createServiceConfig(
             region: .euwest1,
-            endpointProvider: ClassicEndpointProvider(
-                serviceEndpoints: ["aws-global": "service.aws.amazon.com"],
-                partitionEndpoints: [.aws: (endpoint: "aws-global", region: .euwest1)]
+            endpointProviders: .init(
+                .classic(
+                    serviceEndpoints: ["aws-global": "service.aws.amazon.com"],
+                    partitionEndpoints: [.aws: (endpoint: "aws-global", region: .euwest1)]
+                )
             )
         )
 
@@ -632,7 +634,7 @@ class AWSRequestTests {
             private enum CodingKeys: CodingKey {}
         }
         let input = Input(path: "Test me/once+?")
-        let config = createServiceConfig(endpointProvider: StaticEndpointProvider("https://test.com"))
+        let config = createServiceConfig(endpointProviders: .init(.static("https://test.com")))
         var request: AWSHTTPRequest?
         #expect(throws: Never.self) {
             request = try AWSHTTPRequest(operation: "Test", path: "/{path+}", method: .get, input: input, configuration: config)
@@ -656,7 +658,7 @@ class AWSRequestTests {
             private enum CodingKeys: CodingKey {}
         }
         let input = Input(items: ["orange", "apple"])
-        let config = createServiceConfig(endpointProvider: StaticEndpointProvider("https://test.com"))
+        let config = createServiceConfig(endpointProviders: .init(.static("https://test.com")))
         var request: AWSHTTPRequest?
         #expect(throws: Never.self) { request = try AWSHTTPRequest(operation: "Test", path: "/", method: .get, input: input, configuration: config) }
         #expect(request?.request.url == URL(string: "https://test.com/?item=apple&item=orange")!)
@@ -678,7 +680,7 @@ class AWSRequestTests {
             private enum CodingKeys: CodingKey {}
         }
         let input = Input(date: Date(timeIntervalSince1970: 10_000_000), values: [1])
-        let config = createServiceConfig(endpointProvider: StaticEndpointProvider("https://test.com"))
+        let config = createServiceConfig(endpointProviders: .init(.static("https://test.com")))
         var request: AWSHTTPRequest?
         #expect(throws: Never.self) { request = try AWSHTTPRequest(operation: "Test", path: "/", method: .get, input: input, configuration: config) }
         #expect(request?.request.url?.absoluteString == "https://test.com/?date=Sun%2C%2026%20Apr%201970%2017%3A46%3A40%20GMT")
@@ -688,7 +690,7 @@ class AWSRequestTests {
     @Test func testHostPrefix() throws {
         struct Input: AWSEncodableShape {}
         let input = Input()
-        let config = createServiceConfig(serviceProtocol: .json(version: "1.0"), endpointProvider: StaticEndpointProvider("https://test.com"))
+        let config = createServiceConfig(serviceProtocol: .json(version: "1.0"), endpointProviders: .init(.static("https://test.com")))
         let request = try AWSHTTPRequest(
             operation: "Test",
             path: "/",
@@ -703,7 +705,7 @@ class AWSRequestTests {
     /// Test host prefix without input
     @Test func testHostPrefixWithoutInput() throws {
         struct Input: AWSEncodableShape {}
-        let config = createServiceConfig(serviceProtocol: .json(version: "1.0"), endpointProvider: StaticEndpointProvider("https://test.com"))
+        let config = createServiceConfig(serviceProtocol: .json(version: "1.0"), endpointProviders: .init(.static("https://test.com")))
         let request = try AWSHTTPRequest(
             operation: "Test",
             path: "/",
@@ -727,7 +729,7 @@ class AWSRequestTests {
             private enum CodingKeys: CodingKey {}
         }
         let input = Input(accountId: "12345678")
-        let config = createServiceConfig(serviceProtocol: .json(version: "1.0"), endpointProvider: StaticEndpointProvider("https://test.com"))
+        let config = createServiceConfig(serviceProtocol: .json(version: "1.0"), endpointProviders: .init(.static("https://test.com")))
         let request = try AWSHTTPRequest(
             operation: "Test",
             path: "/",

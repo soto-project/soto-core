@@ -64,7 +64,7 @@ public func createServiceConfig<each Provider: EndpointProvider>(
     signingName: String? = nil,
     serviceProtocol: ServiceProtocol = .restjson,
     apiVersion: String = "01-01-2001",
-    endpointProvider: (repeat each Provider),
+    endpointProviders: EndpointProviderList<repeat each Provider> = .init(.standard()),
     errorType: (any (AWSErrorType & Decodable).Type)? = nil,
     xmlNamespace: String? = nil,
     middlewares: AWSMiddlewareProtocol? = nil,
@@ -80,39 +80,7 @@ public func createServiceConfig<each Provider: EndpointProvider>(
         signingName: signingName,
         serviceProtocol: serviceProtocol,
         apiVersion: apiVersion,
-        endpointProvider: (repeat each endpointProvider),
-        errorType: errorType,
-        xmlNamespace: xmlNamespace,
-        middleware: middlewares,
-        timeout: timeout,
-        options: options
-    )
-}
-
-public func createServiceConfig(
-    region: Region? = nil,
-    amzTarget: String? = nil,
-    service: String = "test",
-    sdkId: String? = nil,
-    signingName: String? = nil,
-    serviceProtocol: ServiceProtocol = .restjson,
-    apiVersion: String = "01-01-2001",
-    errorType: (any (AWSErrorType & Decodable).Type)? = nil,
-    xmlNamespace: String? = nil,
-    middlewares: AWSMiddlewareProtocol? = nil,
-    timeout: Duration? = nil,
-    options: AWSServiceConfig.Options = []
-) -> AWSServiceConfig {
-    AWSServiceConfig(
-        region: region,
-        amzTarget: amzTarget,
-        serviceName: service,
-        sdkId: sdkId,
-        serviceIdentifier: service,
-        signingName: signingName,
-        serviceProtocol: serviceProtocol,
-        apiVersion: apiVersion,
-        endpointProvider: StandardEndpointProvider(),
+        endpointProviders: endpointProviders,
         errorType: errorType,
         xmlNamespace: xmlNamespace,
         middleware: middlewares,

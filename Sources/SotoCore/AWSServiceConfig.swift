@@ -84,7 +84,7 @@ public final class AWSServiceConfig {
         signingName: String? = nil,
         serviceProtocol: ServiceProtocol,
         apiVersion: String,
-        endpointProvider: (repeat each Providers),
+        endpointProviders: EndpointProviderList<repeat each Providers>,
         errorType: (any (AWSErrorType & Decodable).Type)? = nil,
         xmlNamespace: String? = nil,
         middleware: (any AWSMiddlewareProtocol)? = nil,
@@ -103,7 +103,7 @@ public final class AWSServiceConfig {
         self.middleware = middleware
         self.timeout = timeout ?? .seconds(20)
         self.byteBufferAllocator = byteBufferAllocator
-        self.endpointProvider = MultipleEndpointProvider(repeat each endpointProvider)
+        self.endpointProvider = endpointProviders
         self.options = options
 
         let providedRegion =

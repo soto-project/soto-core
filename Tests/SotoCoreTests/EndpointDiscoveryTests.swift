@@ -43,7 +43,7 @@ struct EndpointDiscoveryTests {
                 serviceIdentifier: "test",
                 serviceProtocol: .restjson,
                 apiVersion: "2021-08-08",
-                endpointProvider: StandardEndpointProvider()
+                endpointProviders: .init(.standard())
             )
             self.endpointStorage = AWSEndpointStorage()
         }

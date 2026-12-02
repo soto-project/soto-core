@@ -38,7 +38,7 @@ struct EndpointProviderTests {
     @Test func staticEndpoint() async throws {
         let client = createAWSClient(credentialProvider: .empty)
         try await withClient(client) {
-            let serviceConfig = createServiceConfig(endpointProvider: StaticEndpointProvider("https://my-endpoint.com"))
+            let serviceConfig = createServiceConfig(endpointProviders: .init(.static("https://my-endpoint.com")))
             let service = TestService(client: client, config: serviceConfig)
             #expect(service.endpoint == "https://my-endpoint.com")
         }
@@ -72,7 +72,7 @@ struct EndpointProviderTests {
     ) async throws {
         let client = createAWSClient(credentialProvider: .empty)
         try await withClient(client) {
-            let serviceConfig = createServiceConfig(region: region, service: service, endpointProvider: StandardEndpointProvider(), options: options)
+            let serviceConfig = createServiceConfig(region: region, service: service, endpointProviders: .init(.standard()), options: options)
             let service = TestService(client: client, config: serviceConfig)
             #expect(service.endpoint == endpoint)
         }
@@ -85,9 +85,12 @@ struct EndpointProviderTests {
             let serviceConfig = createServiceConfig(
                 region: .useast2,
                 service: "s3",
-                endpointProvider: StandardEndpointProvider(partitionSpecialCases: [
-                    .aws: [.init(endpoint: "https://{service}-custom.{region}.{dnsSuffix}")]
-                ]),
+                endpointProviders:
+                    .init(
+                        .standard(partitionSpecialCases: [
+                            .aws: [.init(endpoint: .init("https://{service}-custom.{region}.{dnsSuffix}"))]
+                        ])
+                    ),
                 options: []
             )
             let service = TestService(client: client, config: serviceConfig)
@@ -102,9 +105,12 @@ struct EndpointProviderTests {
             let serviceConfig = createServiceConfig(
                 region: .useast2,
                 service: "s3",
-                endpointProvider: StandardEndpointProvider(regionSpecialCases: [
-                    .useast2: [.init(endpoint: "https://{service}-custom.us-east-1.{dnsSuffix}", signingRegion: .useast1)]
-                ]),
+                endpointProviders:
+                    .init(
+                        .standard(regionSpecialCases: [
+                            .useast2: [.init(endpoint: .init("https://{service}-custom.us-east-1.{dnsSuffix}"), signingRegion: .useast1)]
+                        ])
+                    ),
                 options: []
             )
             let service = TestService(client: client, config: serviceConfig)
@@ -118,9 +124,11 @@ struct EndpointProviderTests {
         try await withClient(client) {
             let serviceConfig = createServiceConfig(
                 region: .uswest2,
-                endpointProvider: ClassicEndpointProvider(
-                    serviceEndpoints: ["aws-global": "aws-global.com"],
-                    partitionEndpoints: [.aws: (endpoint: "aws-global", region: .uswest2)]
+                endpointProviders: .init(
+                    .classic(
+                        serviceEndpoints: ["aws-global": "aws-global.com"],
+                        partitionEndpoints: [.aws: (endpoint: "aws-global", region: .uswest2)]
+                    )
                 )
             )
             let service = TestService(client: client, config: serviceConfig)
@@ -134,8 +142,10 @@ struct EndpointProviderTests {
         try await withClient(client) {
             let serviceConfig = createServiceConfig(
                 region: .cacentral1,
-                endpointProvider: ClassicEndpointProvider(
-                    variantEndpoints: [.fips: .init(endpoints: ["ca-central-1": "my-service-fips.com"])]
+                endpointProviders: .init(
+                    .classic(
+                        variantEndpoints: [.fips: .init(endpoints: ["ca-central-1": "my-service-fips.com"])]
+                    )
                 ),
                 options: .useFipsEndpoint
             )
@@ -150,9 +160,12 @@ struct EndpointProviderTests {
             let serviceConfig = createServiceConfig(
                 region: .euwest3,
                 service: "my-service",
-                endpointProvider: ClassicEndpointProvider(
-                    variantEndpoints: [.fips: .init(defaultEndpoint: { region in "my-service-fips.\(region).aws.com" })]
-                ),
+                endpointProviders:
+                    .init(
+                        ClassicEndpointProvider(
+                            variantEndpoints: [.fips: .init(defaultEndpoint: { "my-service-fips.\($0).aws.com" })]
+                        )
+                    ),
                 options: .useFipsEndpoint
             )
             let service = TestService(client: client, config: serviceConfig)
@@ -165,10 +178,12 @@ struct EndpointProviderTests {
         try await withClient(client) {
             let serviceConfig = createServiceConfig(
                 region: .uswest2,
-                endpointProvider: ClassicEndpointProvider(
-                    serviceEndpoints: ["aws-global": "aws-global.com"],
-                    partitionEndpoints: [.aws: (endpoint: "aws-global", region: .uswest2)],
-                    variantEndpoints: [.fips: .init(endpoints: ["aws-global": "aws-fips-global.com"])]
+                endpointProviders: .init(
+                    .classic(
+                        serviceEndpoints: ["aws-global": "aws-global.com"],
+                        partitionEndpoints: [.aws: (endpoint: "aws-global", region: .uswest2)],
+                        variantEndpoints: [.fips: .init(endpoints: ["aws-global": "aws-fips-global.com"])]
+                    )
                 ),
                 options: .useFipsEndpoint
             )
@@ -184,7 +199,7 @@ struct EndpointProviderTests {
             let serviceConfig = createServiceConfig(
                 region: .uswest2,
                 service: "test",
-                endpointProvider: DualStackOnlyEndpointProvider(.standard()),
+                endpointProviders: .init(DualStackOnlyEndpointProvider(.standard())),
                 options: .useFipsEndpoint
             )
             let service = TestService(client: client, config: serviceConfig)
@@ -198,7 +213,7 @@ struct EndpointProviderTests {
             Environment.set("http://localhost:4566", for: "AWS_ENDPOINT_URL")
             defer { Environment.unset(name: "AWS_ENDPOINT_URL") }
 
-            let config = createServiceConfig(endpointProvider: EnvironmentEndpointProvider(sdkID: nil))
+            let config = createServiceConfig(endpointProviders: .init(.environment(sdkID: nil)))
             #expect(config.endpoint == "http://localhost:4566")
             Environment.set("http://localhost:1234", for: "AWS_ENDPOINT_URL")
             #expect(config.endpoint == "http://localhost:4566")
@@ -213,7 +228,7 @@ struct EndpointProviderTests {
                 Environment.unset(name: "AWS_ENDPOINT_URL_API_GATEWAY")
             }
 
-            let config = createServiceConfig(endpointProvider: EnvironmentEndpointProvider(sdkID: "API Gateway"))
+            let config = createServiceConfig(endpointProviders: .init(.environment(sdkID: "API Gateway")))
             #expect(config.endpoint == "http://localhost:4566")
             Environment.set("http://localhost:7890", for: "AWS_ENDPOINT_URL_API_GATEWAY")
             let updatedConfig = config.with(options: .useFipsEndpoint)

@@ -21,6 +21,8 @@ If you are running your code as an AWS ECS container task, you can [setup an IAM
 
 If you are running your code on an AWS EC2 instance, you can [setup an IAM role](https://docs.aws.amazon.com/codedeploy/latest/userguide/getting-started-create-iam-instance-profile.html) as the server's Instance Profile to automatically grant credentials via the metadata service.
 
+By default Soto contacts the metadata service over IPv4. To use the IPv6 endpoint, set the environment variable `AWS_EC2_METADATA_SERVICE_ENDPOINT_MODE` to `IPv6` (the instance must have the IPv6 endpoint enabled). To use any other address, set `AWS_EC2_METADATA_SERVICE_ENDPOINT` to a URL such as `http://[fd00:ec2::254]`. The endpoint variable takes precedence over the mode.
+
 ### Load Credentials from shared credential file.
 
 You can [set shared credentials](https://docs.aws.amazon.com/ses/latest/DeveloperGuide/create-shared-credentials-file.html) in the home directory for the user running the app, in the file `~/.aws/credentials`.

@@ -238,8 +238,8 @@ public final class AWSServiceConfig {
     ) {
         let providedRegion = patch.region ?? service.region
         self.options = patch.options ?? service.options
-        self.serviceIdentifier = service.serviceIdentifier
-        self.signingName = service.signingName
+        self.serviceIdentifier = patch.serviceIdentifier ?? service.serviceIdentifier
+        self.signingName = patch.signingName ?? service.signingName
         self.endpointProvider = service.endpointProvider
 
         if let endpoint = patch.endpoint {

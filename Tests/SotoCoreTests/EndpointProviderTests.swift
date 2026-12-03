@@ -56,6 +56,15 @@ struct EndpointProviderTests {
         #expect(endpoint == result)
     }
 
+    #if DEBUG
+    @Test
+    func invalidEndpointPattern() async {
+        await #expect(processExitsWith: .signal(5)) {
+            _ = EndpointPattern("https://{service}.{region}.{dnsSuffix")
+        }
+    }
+    #endif
+
     @Test(arguments: [
         (Region.useast2, "s3", AWSServiceConfig.Options(), "https://s3.us-east-2.amazonaws.com"),
         (.euwest1, "api-gateway", .init(), "https://api-gateway.eu-west-1.amazonaws.com"),
@@ -194,6 +203,7 @@ struct EndpointProviderTests {
     }
 
     @Test func dualStackOnly() async throws {
+        0
         let client = createAWSClient(credentialProvider: .empty)
         try await withClient(client) {
             let serviceConfig = createServiceConfig(

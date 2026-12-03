@@ -99,6 +99,20 @@ struct AWSServiceTests {
         }
     }
 
+    @Test func testWithServiceIdentifier() async throws {
+        let config = createServiceConfig(service: "foo")
+        let config2 = config.with(serviceIdentifier: "bar")
+        #expect(config.serviceIdentifier == "foo")
+        #expect(config2.serviceIdentifier == "bar")
+    }
+
+    @Test func testWithSigningName() async throws {
+        let config = createServiceConfig(service: "foo")
+        let config2 = config.with(signingName: "bar")
+        #expect(config.signingName == "foo")
+        #expect(config2.signingName == "bar")
+    }
+
     @Test func testSignURL() async throws {
         let client = createAWSClient(credentialProvider: .static(accessKeyId: "foo", secretAccessKey: "bar"))
         try await withClient(client) {

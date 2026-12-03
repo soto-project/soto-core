@@ -18,10 +18,23 @@ public struct EndpointPattern: ExpressibleByStringLiteral, Sendable {
 
     public init(_ pattern: String) {
         self.pattern = pattern
+        #if DEBUG
+        var index = pattern.startIndex
+        while index != pattern.endIndex {
+            let c = pattern[index]
+            if c == "{" {
+                guard let endIndex = pattern[index...].firstIndex(of: "}") else {
+                    fatalError("Invalid endpoint pattern: \(pattern)")
+                }
+                index = endIndex
+            }
+            index = pattern.index(after: index)
+        }
+        #endif
     }
 
     public init(stringLiteral value: String) {
-        self.pattern = value
+        self = .init(value)
     }
 
     /// Get endpoint given region and service

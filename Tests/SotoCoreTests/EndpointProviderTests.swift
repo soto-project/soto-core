@@ -154,6 +154,41 @@ struct EndpointProviderTests {
         }
     }
 
+    @Test func classicFallback() async throws {
+        let client = createAWSClient(credentialProvider: .empty)
+        try await withClient(client) {
+            let serviceConfig = createServiceConfig(
+                region: .uswest2,
+                service: "test",
+                endpointProviders: .init(
+                    ClassicEndpointProvider(serviceEndpoints: ["us-east-1": "test.us-east-1.com"])
+                )
+            )
+            let service = TestService(client: client, config: serviceConfig)
+            #expect(service.endpoint == "https://test.us-west-2.amazonaws.com")
+            #expect(service.region == .uswest2)
+        }
+    }
+
+    #if !os(Android)
+    @Test func classicVariantNoFallback() async throws {
+        await #expect(processExitsWith: .failure) {
+            _ = createServiceConfig(
+                region: .uswest2,
+                service: "test",
+                endpointProviders: .init(
+                    ClassicEndpointProvider(
+                        serviceEndpoints: ["us-east-1": "test.us-east-1.com"],
+                        variantEndpoints: [.fips: .init(endpoints: ["us-east-1": "https://test-fips.us-west-2.amazonaws.com"])]
+                    )
+                ),
+                options: .useFipsEndpoint
+            )
+        }
+    }
+
+    #endif
+
     @Test func classicVariantEndpoint() async throws {
         let client = createAWSClient(credentialProvider: .empty)
         try await withClient(client) {

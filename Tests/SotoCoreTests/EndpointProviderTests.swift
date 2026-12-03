@@ -154,6 +154,22 @@ struct EndpointProviderTests {
         }
     }
 
+    @Test func classicFallback() async throws {
+        let client = createAWSClient(credentialProvider: .empty)
+        try await withClient(client) {
+            let serviceConfig = createServiceConfig(
+                region: .uswest2,
+                service: "test",
+                endpointProviders: .init(
+                    ClassicEndpointProvider(serviceEndpoints: ["us-east-1": "test.us-east-1.com"])
+                )
+            )
+            let service = TestService(client: client, config: serviceConfig)
+            #expect(service.endpoint == "https://test.us-west-2.amazonaws.com")
+            #expect(service.region == .uswest2)
+        }
+    }
+
     @Test func classicVariantEndpoint() async throws {
         let client = createAWSClient(credentialProvider: .empty)
         try await withClient(client) {

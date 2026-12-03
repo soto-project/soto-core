@@ -58,7 +58,7 @@ public func createAWSClient(
 
 public func createServiceConfig<each Provider: EndpointProvider>(
     region: Region? = nil,
-    amzTarget: String? = nil,
+    serviceShapeName: String? = nil,
     service: String = "test",
     signingName: String? = nil,
     serviceProtocol: ServiceProtocol = .restjson,
@@ -72,7 +72,7 @@ public func createServiceConfig<each Provider: EndpointProvider>(
 ) -> AWSServiceConfig {
     AWSServiceConfig(
         region: region,
-        amzTarget: amzTarget,
+        serviceShapeName: serviceShapeName,
         serviceName: service,
         serviceIdentifier: service,
         signingName: signingName,

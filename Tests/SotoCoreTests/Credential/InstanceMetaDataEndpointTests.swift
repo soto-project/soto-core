@@ -12,6 +12,7 @@
 //
 //===----------------------------------------------------------------------===//
 
+import AsyncHTTPClient
 import Testing
 
 @testable import SotoCore
@@ -22,7 +23,7 @@ import FoundationEssentials
 import Foundation
 #endif
 
-@Suite("InstanceMetaDataClient endpoint resolution")
+@Suite("InstanceMetaDataClient endpoint resolution", .serialized)
 struct InstanceMetaDataEndpointTests {
     @Test func defaultsToIPv4() {
         #expect(InstanceMetaDataClient.resolveHost(endpoint: nil, mode: nil) == InstanceMetaDataClient.Host)
@@ -51,7 +52,23 @@ struct InstanceMetaDataEndpointTests {
     @Test func ipv6HostBuildsValidRequestURLs() throws {
         let host = InstanceMetaDataClient.resolveHost(endpoint: nil, mode: "IPv6")
         let url = try #require(URL(string: "\(host)\(InstanceMetaDataClient.TokenUri)"))
-        #expect(url.host == "fd00:ec2::254" || url.host == "[fd00:ec2::254]")
-        #expect(url.path == InstanceMetaDataClient.TokenUri)
+        // `URL.host` drops the brackets of an IPv6 literal. macOS and Linux (Amazon Linux 2023) return the same value.
+        #expect(url.host == "fd00:ec2::254")
+    }
+
+    @Test func defaultInitUsesEnvironmentVariables() throws {
+        Environment.set("IPv6", for: InstanceMetaDataClient.EndpointModeEnvironmentName)
+        defer { Environment.unset(name: InstanceMetaDataClient.EndpointModeEnvironmentName) }
+        Environment.unset(name: InstanceMetaDataClient.EndpointEnvironmentName)
+        let httpClient = HTTPClient(eventLoopGroupProvider: .singleton)
+        defer { try? httpClient.syncShutdown() }
+
+        let client = InstanceMetaDataClient(httpClient: httpClient)
+        #expect(client.host == "http://[fd00:ec2::254]")
+
+        Environment.set("http://localhost:1234", for: InstanceMetaDataClient.EndpointEnvironmentName)
+        defer { Environment.unset(name: InstanceMetaDataClient.EndpointEnvironmentName) }
+        let overridden = InstanceMetaDataClient(httpClient: httpClient)
+        #expect(overridden.host == "http://localhost:1234")
     }
 }

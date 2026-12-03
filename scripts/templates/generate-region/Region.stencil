@@ -23,7 +23,7 @@ public struct Region: Sendable, RawRepresentable, Equatable, Hashable {
     }
 
 {%for region in regions %}
-    // {{region.description}}
+    /// {{region.name}}
     public static var {{region.enum}}: Region { .init(rawValue: "{{region.name}}") }
 {%endfor %}
     // other region
@@ -51,7 +51,6 @@ extension Region: Codable {}
 @nonexhaustive
 public enum AWSPartition: String, Sendable {
 {%for partition in partitions %}
-    /// {{partition.description}}
     case {{partition.name}}
 {%endfor %}
 }
@@ -65,6 +64,14 @@ extension AWSPartition {
         }
     }
 
+    public var globalRegion: Region {
+        switch self {
+{%for partition in partitions %}
+        case .{{partition.name}}: return .{{partition.globalRegion}}
+{%endfor %}
+        }
+    }
+
     public var dualStackDNSSuffix: String? {
         switch self {
 {%for partition in partitions %}
@@ -73,14 +80,6 @@ extension AWSPartition {
 {%else %}
         case .{{partition.name}}: return nil
 {%endif %}
-{%endfor %}
-        }
-    }
-
-    public func defaultEndpoint(region: Region, service: String) -> String {
-        switch self {
-{%for partition in partitions %}
-        case .{{partition.name}}: return "{{partition.hostname}}"
 {%endfor %}
         }
     }

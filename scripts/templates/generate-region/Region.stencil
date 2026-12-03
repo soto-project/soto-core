@@ -56,18 +56,18 @@ public enum AWSPartition: String, Sendable {
 }
 
 extension AWSPartition {
-    public var dnsSuffix: String {
-        switch self {
-{%for partition in partitions %}
-        case .{{partition.name}}: return "{{partition.dnsSuffix}}"
-{%endfor %}
-        }
-    }
-
     public var globalRegion: Region {
         switch self {
 {%for partition in partitions %}
         case .{{partition.name}}: return .{{partition.globalRegion}}
+{%endfor %}
+        }
+    }
+
+    public var dnsSuffix: String {
+        switch self {
+{%for partition in partitions %}
+        case .{{partition.name}}: return "{{partition.dnsSuffix}}"
 {%endfor %}
         }
     }

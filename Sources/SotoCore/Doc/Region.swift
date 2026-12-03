@@ -185,18 +185,6 @@ public enum AWSPartition: String, Sendable {
 }
 
 extension AWSPartition {
-    public var dnsSuffix: String {
-        switch self {
-        case .aws: return "amazonaws.com"
-        case .awsusgov: return "amazonaws.com"
-        case .awscn: return "amazonaws.com.cn"
-        case .awsiso: return "c2s.ic.gov"
-        case .awsisob: return "sc2s.sgov.gov"
-        case .awsisof: return "csp.hci.ic.gov"
-        case .awseusc: return "amazonaws.eu"
-        }
-    }
-
     public var globalRegion: Region {
         switch self {
         case .aws: return .useast1
@@ -206,6 +194,18 @@ extension AWSPartition {
         case .awsisob: return .usisobeast1
         case .awsisof: return .usisofsouth1
         case .awseusc: return .euscdeeast1
+        }
+    }
+
+    public var dnsSuffix: String {
+        switch self {
+        case .aws: return "amazonaws.com"
+        case .awsusgov: return "amazonaws.com"
+        case .awscn: return "amazonaws.com.cn"
+        case .awsiso: return "c2s.ic.gov"
+        case .awsisob: return "sc2s.sgov.gov"
+        case .awsisof: return "csp.hci.ic.gov"
+        case .awseusc: return "amazonaws.eu"
         }
     }
 

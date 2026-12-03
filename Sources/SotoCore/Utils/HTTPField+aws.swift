@@ -85,4 +85,18 @@ extension HTTPField.Name {
         .init("x-amz-checksum-sha256")!
     }
 
+    @inlinable
+    package static var xAmzChecksumXXHASH64: Self {
+        .init("x-amz-checksum-xxhash64")!
+    }
+
+    @inlinable
+    package static var xAmzChecksumXXHASH3: Self {
+        .init("x-amz-checksum-xxhash3")!
+    }
+
+    @inlinable
+    package static var xAmzChecksumXXHASH128: Self {
+        .init("x-amz-checksum-xxhash128")!
+    }
 }

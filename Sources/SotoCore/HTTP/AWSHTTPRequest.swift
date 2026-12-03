@@ -293,6 +293,12 @@ extension AWSHTTPRequest {
             checksum = self.calculateChecksum(buffer, function: SHA512.self)
         case .md5, .defaultMD5:
             checksum = self.calculateChecksum(buffer, function: Insecure.MD5.self)
+        case .xxhash64:
+            checksum = buffer.withUnsafeReadableBytes { Self.base64(XXHash.bigEndianBytes(XXHash.xxh64($0))) }
+        case .xxhash3:
+            checksum = buffer.withUnsafeReadableBytes { Self.base64(XXHash.bigEndianBytes(XXHash.xxh3($0))) }
+        case .xxhash128:
+            checksum = buffer.withUnsafeReadableBytes { Self.base64(XXHash.xxh128($0).canonicalBytes) }
         }
         if let checksum {
             headers[checksumHeader] = checksum
@@ -334,6 +340,10 @@ extension AWSHTTPRequest {
         )
     }
 
+    private static func base64(_ bytes: [UInt8]) -> String {
+        Data(bytes).base64EncodedString()
+    }
+
     private static func calculateChecksum<H: HashFunction>(_ byteBuffer: ByteBuffer, function: H.Type) -> String? {
         // if request has a body, calculate the MD5 for that body
         let byteBufferView = byteBuffer.readableBytesView
@@ -349,6 +359,9 @@ extension AWSHTTPRequest {
         case sha256 = "SHA256"
         case sha512 = "SHA512"
         case md5 = "MD5"
+        case xxhash64 = "XXHASH64"
+        case xxhash3 = "XXHASH3"
+        case xxhash128 = "XXHASH128"
         case defaultMD5 = "_default_md5_"
     }
 
@@ -361,6 +374,9 @@ extension AWSHTTPRequest {
         .sha256: .init("x-amz-checksum-sha256")!,
         .sha512: .init("x-amz-checksum-sha512")!,
         .md5: .init("x-amz-checksum-md5")!,
+        .xxhash64: .xAmzChecksumXXHASH64,
+        .xxhash3: .xAmzChecksumXXHASH3,
+        .xxhash128: .xAmzChecksumXXHASH128,
         // default to content-md5 header if no algorithm header is found and a checksum is required
         .defaultMD5: .init("content-md5")!,
     ]

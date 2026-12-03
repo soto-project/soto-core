@@ -24,8 +24,8 @@ import Foundation
 public final class AWSServiceConfig {
     /// Region where service is running
     public let region: Region
-    /// The destination service of the request. Added as a header value, along with the operation name
-    public let amzTarget: String?
+    /// Smithy service shape name. awsJson sends it with the operation name in the "x-amz-target" header, RPC v2 puts it in the request path
+    public let serviceShapeName: String?
     /// Name of service
     public let serviceName: String
     /// Identifier of service. Used in ARN and as endpoint prefix
@@ -57,7 +57,7 @@ public final class AWSServiceConfig {
     ///
     /// - Parameters:
     ///   - region: Region of server you want to communicate with
-    ///   - amzTarget: "x-amz-target" header value
+    ///   - serviceShapeName: Smithy service shape name. awsJson sends it in the "x-amz-target" header, RPC v2 puts it in the request path
     ///   - serviceName: Name of service
     ///   - serviceIdentifier: Identifier of service. Used in ARN and endpoint
     ///   - signingName: Name that all AWS requests are signed with
@@ -72,7 +72,7 @@ public final class AWSServiceConfig {
     ///   - options: options used by client when processing requests
     public init<each Providers: EndpointProvider>(
         region: Region?,
-        amzTarget: String? = nil,
+        serviceShapeName: String? = nil,
         serviceName: String,
         serviceIdentifier: String,
         signingName: String? = nil,
@@ -90,7 +90,7 @@ public final class AWSServiceConfig {
         self.serviceIdentifier = serviceIdentifier
         self.apiVersion = apiVersion
         self.signingName = signingName ?? serviceIdentifier
-        self.amzTarget = amzTarget
+        self.serviceShapeName = serviceShapeName
         self.serviceProtocol = serviceProtocol
         self.errorType = errorType
         self.xmlNamespace = xmlNamespace
@@ -264,7 +264,7 @@ public final class AWSServiceConfig {
             self.region = providedRegion
         }
 
-        self.amzTarget = service.amzTarget
+        self.serviceShapeName = service.serviceShapeName
         self.serviceName = service.serviceName
         self.serviceProtocol = service.serviceProtocol
         self.apiVersion = service.apiVersion

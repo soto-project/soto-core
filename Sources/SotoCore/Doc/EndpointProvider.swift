@@ -243,10 +243,8 @@ public struct ClassicEndpointProvider: EndpointProvider {
         } else if let partitionEndpoint = partitionEndpoints[region.partition] {
             if let globalEndpoint = serviceEndpoints[partitionEndpoint.endpoint] {
                 return ("https://\(globalEndpoint)", partitionEndpoint.region)
-            } else {
-                return nil
             }
         }
-        return nil
+        return StandardEndpointProvider().getEndpoint(region: region, service: service, variant: variant)
     }
 }

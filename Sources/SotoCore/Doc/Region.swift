@@ -22,97 +22,97 @@ public struct Region: Sendable, RawRepresentable, Equatable, Hashable {
         self.rawValue = rawValue
     }
 
-    // Africa (Cape Town)
+    /// Africa (Cape Town)
     public static var afsouth1: Region { .init(rawValue: "af-south-1") }
-    // Asia Pacific (Hong Kong)
+    /// Asia Pacific (Hong Kong)
     public static var apeast1: Region { .init(rawValue: "ap-east-1") }
-    // Asia Pacific (Taipei)
+    /// Asia Pacific (Taipei)
     public static var apeast2: Region { .init(rawValue: "ap-east-2") }
-    // Asia Pacific (Tokyo)
+    /// Asia Pacific (Tokyo)
     public static var apnortheast1: Region { .init(rawValue: "ap-northeast-1") }
-    // Asia Pacific (Seoul)
+    /// Asia Pacific (Seoul)
     public static var apnortheast2: Region { .init(rawValue: "ap-northeast-2") }
-    // Asia Pacific (Osaka)
+    /// Asia Pacific (Osaka)
     public static var apnortheast3: Region { .init(rawValue: "ap-northeast-3") }
-    // Asia Pacific (Mumbai)
+    /// Asia Pacific (Mumbai)
     public static var apsouth1: Region { .init(rawValue: "ap-south-1") }
-    // Asia Pacific (Hyderabad)
+    /// Asia Pacific (Hyderabad)
     public static var apsouth2: Region { .init(rawValue: "ap-south-2") }
-    // Asia Pacific (Singapore)
+    /// Asia Pacific (Singapore)
     public static var apsoutheast1: Region { .init(rawValue: "ap-southeast-1") }
-    // Asia Pacific (Sydney)
+    /// Asia Pacific (Sydney)
     public static var apsoutheast2: Region { .init(rawValue: "ap-southeast-2") }
-    // Asia Pacific (Jakarta)
+    /// Asia Pacific (Jakarta)
     public static var apsoutheast3: Region { .init(rawValue: "ap-southeast-3") }
-    // Asia Pacific (Melbourne)
+    /// Asia Pacific (Melbourne)
     public static var apsoutheast4: Region { .init(rawValue: "ap-southeast-4") }
-    // Asia Pacific (Malaysia)
+    /// Asia Pacific (Malaysia)
     public static var apsoutheast5: Region { .init(rawValue: "ap-southeast-5") }
-    // Asia Pacific (New Zealand)
+    /// Asia Pacific (New Zealand)
     public static var apsoutheast6: Region { .init(rawValue: "ap-southeast-6") }
-    // Asia Pacific (Thailand)
+    /// Asia Pacific (Thailand)
     public static var apsoutheast7: Region { .init(rawValue: "ap-southeast-7") }
-    // Canada (Central)
+    /// Canada (Central)
     public static var cacentral1: Region { .init(rawValue: "ca-central-1") }
-    // Canada West (Calgary)
+    /// Canada West (Calgary)
     public static var cawest1: Region { .init(rawValue: "ca-west-1") }
-    // China (Beijing)
+    /// China (Beijing)
     public static var cnnorth1: Region { .init(rawValue: "cn-north-1") }
-    // China (Ningxia)
+    /// China (Ningxia)
     public static var cnnorthwest1: Region { .init(rawValue: "cn-northwest-1") }
-    // Europe (Frankfurt)
+    /// Europe (Frankfurt)
     public static var eucentral1: Region { .init(rawValue: "eu-central-1") }
-    // Europe (Zurich)
+    /// Europe (Zurich)
     public static var eucentral2: Region { .init(rawValue: "eu-central-2") }
-    // EU ISOE West
+    /// EU ISOE West
     public static var euisoewest1: Region { .init(rawValue: "eu-isoe-west-1") }
-    // Europe (Stockholm)
+    /// Europe (Stockholm)
     public static var eunorth1: Region { .init(rawValue: "eu-north-1") }
-    // Europe (Milan)
+    /// Europe (Milan)
     public static var eusouth1: Region { .init(rawValue: "eu-south-1") }
-    // Europe (Spain)
+    /// Europe (Spain)
     public static var eusouth2: Region { .init(rawValue: "eu-south-2") }
-    // Europe (Ireland)
+    /// Europe (Ireland)
     public static var euwest1: Region { .init(rawValue: "eu-west-1") }
-    // Europe (London)
+    /// Europe (London)
     public static var euwest2: Region { .init(rawValue: "eu-west-2") }
-    // Europe (Paris)
+    /// Europe (Paris)
     public static var euwest3: Region { .init(rawValue: "eu-west-3") }
-    // AWS European Sovereign Cloud (Germany)
+    /// AWS European Sovereign Cloud (Germany)
     public static var euscdeeast1: Region { .init(rawValue: "eusc-de-east-1") }
-    // Israel (Tel Aviv)
+    /// Israel (Tel Aviv)
     public static var ilcentral1: Region { .init(rawValue: "il-central-1") }
-    // Middle East (UAE)
+    /// Middle East (UAE)
     public static var mecentral1: Region { .init(rawValue: "me-central-1") }
-    // Middle East (Bahrain)
+    /// Middle East (Bahrain)
     public static var mesouth1: Region { .init(rawValue: "me-south-1") }
-    // Mexico (Central)
+    /// Mexico (Central)
     public static var mxcentral1: Region { .init(rawValue: "mx-central-1") }
-    // South America (Sao Paulo)
+    /// South America (Sao Paulo)
     public static var saeast1: Region { .init(rawValue: "sa-east-1") }
-    // US East (N. Virginia)
+    /// US East (N. Virginia)
     public static var useast1: Region { .init(rawValue: "us-east-1") }
-    // US East (Ohio)
+    /// US East (Ohio)
     public static var useast2: Region { .init(rawValue: "us-east-2") }
-    // AWS GovCloud (US-East)
+    /// AWS GovCloud (US-East)
     public static var usgoveast1: Region { .init(rawValue: "us-gov-east-1") }
-    // AWS GovCloud (US-West)
+    /// AWS GovCloud (US-West)
     public static var usgovwest1: Region { .init(rawValue: "us-gov-west-1") }
-    // US ISO East
+    /// US ISO East
     public static var usisoeast1: Region { .init(rawValue: "us-iso-east-1") }
-    // US ISO WEST
+    /// US ISO WEST
     public static var usisowest1: Region { .init(rawValue: "us-iso-west-1") }
-    // US ISOB East (Ohio)
+    /// US ISOB East (Ohio)
     public static var usisobeast1: Region { .init(rawValue: "us-isob-east-1") }
-    // US ISOB West
+    /// US ISOB West
     public static var usisobwest1: Region { .init(rawValue: "us-isob-west-1") }
-    // US ISOF EAST
+    /// US ISOF EAST
     public static var usisofeast1: Region { .init(rawValue: "us-isof-east-1") }
-    // US ISOF SOUTH
+    /// US ISOF SOUTH
     public static var usisofsouth1: Region { .init(rawValue: "us-isof-south-1") }
-    // US West (N. California)
+    /// US West (N. California)
     public static var uswest1: Region { .init(rawValue: "us-west-1") }
-    // US West (Oregon)
+    /// US West (Oregon)
     public static var uswest2: Region { .init(rawValue: "us-west-2") }
     // other region
     public static func other(_ name: String) -> Region { .init(rawValue: name) }
@@ -181,30 +181,35 @@ extension Region: Codable {}
 /// Enumeration for all AWS partitions
 @nonexhaustive
 public enum AWSPartition: String, Sendable {
-    /// AWS Standard
     case aws
-    /// AWS China
-    case awscn
-    /// AWS GovCloud (US)
     case awsusgov
-    /// AWS ISO (US)
+    case awscn
     case awsiso
-    /// AWS ISOB (US)
     case awsisob
-    /// AWS ISOE (Europe)
     case awsisoe
-    /// AWS ISOF
     case awsisof
-    /// AWS EUSC
     case awseusc
 }
 
 extension AWSPartition {
+    public var globalRegion: Region {
+        switch self {
+        case .aws: return .useast1
+        case .awsusgov: return .usgovwest1
+        case .awscn: return .cnnorthwest1
+        case .awsiso: return .usisoeast1
+        case .awsisob: return .usisobeast1
+        case .awsisoe: return .euisoewest1
+        case .awsisof: return .usisofsouth1
+        case .awseusc: return .euscdeeast1
+        }
+    }
+
     public var dnsSuffix: String {
         switch self {
         case .aws: return "amazonaws.com"
-        case .awscn: return "amazonaws.com.cn"
         case .awsusgov: return "amazonaws.com"
+        case .awscn: return "amazonaws.com.cn"
         case .awsiso: return "c2s.ic.gov"
         case .awsisob: return "sc2s.sgov.gov"
         case .awsisoe: return "cloud.adc-e.uk"
@@ -216,26 +221,13 @@ extension AWSPartition {
     public var dualStackDNSSuffix: String? {
         switch self {
         case .aws: return "api.aws"
-        case .awscn: return "api.amazonwebservices.com.cn"
         case .awsusgov: return "api.aws"
-        case .awsiso: return nil
-        case .awsisob: return nil
-        case .awsisoe: return nil
-        case .awsisof: return nil
+        case .awscn: return "api.amazonwebservices.com.cn"
+        case .awsiso: return "api.aws.ic.gov"
+        case .awsisob: return "api.aws.scloud"
+        case .awsisoe: return "api.cloud-aws.adc-e.uk"
+        case .awsisof: return "api.aws.hci.ic.gov"
         case .awseusc: return "api.amazonwebservices.eu"
-        }
-    }
-
-    public func defaultEndpoint(region: Region, service: String) -> String {
-        switch self {
-        case .aws: return "\(service).\(region).amazonaws.com"
-        case .awscn: return "\(service).\(region).amazonaws.com.cn"
-        case .awsusgov: return "\(service).\(region).amazonaws.com"
-        case .awsiso: return "\(service).\(region).c2s.ic.gov"
-        case .awsisob: return "\(service).\(region).sc2s.sgov.gov"
-        case .awsisoe: return "\(service).\(region).cloud.adc-e.uk"
-        case .awsisof: return "\(service).\(region).csp.hci.ic.gov"
-        case .awseusc: return "\(service).\(region).amazonaws.eu"
         }
     }
 }

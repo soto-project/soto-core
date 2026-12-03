@@ -14,6 +14,7 @@
 
 import Algorithms
 import AsyncHTTPClient
+internal import CBOR
 public import HTTPTypes
 import Logging
 import NIOCore
@@ -72,7 +73,9 @@ public struct AWSHTTPResponse: Sendable {
                 return try jsonDecoder.decode(Output.self, from: payloadData)
 
             case .rpcv2Cbor:
-                return try RPCv2CBOR.decode(Output.self, from: payload)
+                // a missing body decodes as an empty map
+                let bytes: [UInt8] = payload.map { Array($0.readableBytesView) } ?? []
+                return try CBORDecoder().decode(Output.self, from: bytes.isEmpty ? [0xA0] : bytes)
 
             case .restxml, .query, .ec2:
                 var xmlElement: XML.Element
@@ -152,7 +155,7 @@ public struct AWSHTTPResponse: Sendable {
                     return try JSONDecoder().decode(AWSError.self, from: buffer)
 
                 case .rpcv2Cbor:
-                    return try RPCv2CBOR.decode(AWSError.self, from: buffer)
+                    return try CBORDecoder().decode(AWSError.self, from: Array(buffer.readableBytesView))
 
                 case .restxml:
                     let xmlDocument = try XML.Document(buffer: buffer)

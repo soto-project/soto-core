@@ -281,14 +281,13 @@ struct RPCv2CBORProtocolTests {
             let at: Date
             let blob: Data
         }
-        let buffer = try RPCv2CBOR.encode(
-            Timed(at: Date(timeIntervalSince1970: 1_363_896_240), blob: Data([1, 2, 3])),
-            allocator: .init()
+        let buffer = try CBOREncoder().encode(
+            Timed(at: Date(timeIntervalSince1970: 1_363_896_240), blob: Data([1, 2, 3]))
         )
         let expected: [UInt8] =
             [0xA2] + [0x62, 0x61, 0x74] + [0xC1, 0x1A, 0x51, 0x4B, 0x67, 0xB0]
             + [0x64, 0x62, 0x6C, 0x6F, 0x62] + [0x43, 0x01, 0x02, 0x03]
-        #expect(Array(buffer.readableBytesView) == expected)
+        #expect(Array(buffer) == expected)
     }
 
     // exit tests are not available on every platform the package builds for

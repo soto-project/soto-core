@@ -12,6 +12,7 @@
 //
 //===----------------------------------------------------------------------===//
 
+internal import CBOR
 import Crypto
 public import HTTPTypes
 import NIOCore
@@ -162,7 +163,7 @@ extension AWSHTTPRequest {
             case .rpcv2Cbor:
                 // RPC v2 ignores HTTP binding traits: the whole shape is sent in the body. Generated shapes
                 // never write to headers, query, path or a raw body, so a shape that does is a programmer error.
-                let body = AWSHTTPBody(buffer: try RPCv2CBOR.encode(input, allocator: configuration.byteBufferAllocator))
+                let body = AWSHTTPBody(buffer: configuration.byteBufferAllocator.buffer(bytes: try CBOREncoder().encode(input)))
                 precondition(
                     requestEncoderContainer.usesNoHTTPBindings(path: path),
                     "\(Input.self) writes to the headers, query, path or body of an RPC v2 request, which only has a body"

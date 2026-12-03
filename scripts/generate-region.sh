@@ -17,7 +17,42 @@ struct OutputPartition {
     let dnsSuffix: String
     let dualStackDNSSuffix: String?
     let globalRegion: String
-    let regions: [OutputRegionDesc]
+}
+
+struct Endpoints: Decodable {
+    struct CredentialScope: Decodable {
+        var region: String?
+        var service: String?
+    }
+
+    struct EndpointVariant: Decodable {
+        var dnsSuffix: String?
+        var hostname: String?
+        var tags: Set<String>
+    }
+
+    struct Defaults: Decodable {
+        var credentialScope: CredentialScope?
+        var hostname: String
+        var protocols: [String]?
+        var signatureVersions: [String]?
+        var variants: [EndpointVariant]
+    }
+
+    struct RegionDesc: Decodable {
+        var description: String
+    }
+
+    struct Partition: Decodable {
+        var defaults: Defaults
+        var dnsSuffix: String
+        var partition: String
+        var partitionName: String
+        var regionRegex: String
+        var regions: [String: RegionDesc]
+    }
+
+    var partitions: [Partition]
 }
 
 struct Partitions: Decodable {
@@ -51,6 +86,22 @@ func loadPartitions(url: String) throws -> Partitions? {
     return nil
 }
 
+/// Load Endpoints from URL
+/// - Parameter url: url of endpoints file
+/// - Returns: Endpoints
+func loadEndpoints(url: String) throws -> Endpoints? {
+    let httpClient = HTTPClient(eventLoopGroupProvider: .createNew)
+    defer {
+        try? httpClient.syncShutdown()
+    }
+    let response = try httpClient.get(url: url, deadline: .now() + .seconds(10)).wait()
+    if let body = response.body {
+        let endpoints = try JSONDecoder().decode(Endpoints.self, from: body)
+        return endpoints
+    }
+    return nil
+}
+
 print("Loading Partitions")
 
 guard
@@ -60,29 +111,36 @@ guard
     )
 else { exit(-1) }
 
+print("Loading Endpoints")
+guard
+    let endpoints = try loadEndpoints(
+        url:
+            "https://raw.githubusercontent.com/aws/aws-sdk-go-v2/master/codegen/smithy-aws-go-codegen/src/main/resources/software/amazon/smithy/aws/go/codegen/endpoints.json"
+    )
+else { exit(-1) }
+
+let outputRegions = endpoints.partitions.flatMap { partition in
+    partition.regions.keys.map { region in
+        OutputRegionDesc(
+            enum: region.filter { $0.isLetter || $0.isNumber },
+            name: region,
+            description: partition.regions[region]?.description,
+            partition: partition.partition.filter { $0.isLetter || $0.isNumber }
+        )
+    }
+}
+
 let outputPartitions = partitions.partitions.compactMap { partition -> OutputPartition? in
     // if partition global region doesn't exist in it region list don't include the partition
-    guard partition.regions.keys.contains(where: { $0.contains(partition.outputs.implicitGlobalRegion) }) else { return nil }
+    guard outputRegions.contains(where: { $0.name.contains(partition.outputs.implicitGlobalRegion) }) else { return nil }
     
     return OutputPartition(
         name: partition.id.filter { $0.isLetter || $0.isNumber },
         dnsSuffix: partition.outputs.dnsSuffix,
         dualStackDNSSuffix: partition.outputs.dualStackDnsSuffix,
-        globalRegion: partition.outputs.implicitGlobalRegion.filter { $0.isLetter || $0.isNumber },
-        regions: partition.regions.keys.map { region in
-            OutputRegionDesc(
-                enum: region.filter { $0.isLetter || $0.isNumber }, 
-                name: region, 
-                description: nil,
-                partition: partition.id.filter { $0.isLetter || $0.isNumber }
-            )
-        }.filter {
-            // filter out global region names
-            !$0.name.contains("global")
-        }
+        globalRegion: partition.outputs.implicitGlobalRegion.filter { $0.isLetter || $0.isNumber }
     )
 }
-let outputRegions = outputPartitions.flatMap { $0.regions }
 
 print("Loading templates")
 let fsLoader = FileSystemLoader(paths: ["./scripts/templates/generate-region"])

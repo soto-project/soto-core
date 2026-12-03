@@ -23,7 +23,7 @@ public struct Region: Sendable, RawRepresentable, Equatable, Hashable {
     }
 
 {%for region in regions %}
-    /// {{region.name}}
+    /// {{region.description}}
     public static var {{region.enum}}: Region { .init(rawValue: "{{region.name}}") }
 {%endfor %}
     // other region

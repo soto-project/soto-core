@@ -121,7 +121,12 @@ actor ExpiringValue<T: Sendable> {
                 }
                 return result.0
             case .failure(let error):
-                self.state = .error(error)
+                switch self.state {
+                case .withValueAndWaiting, .waitingOnValue:
+                    self.state = .error(error)
+                default:
+                    break
+                }
                 throw error
             }
         } onCancel: {

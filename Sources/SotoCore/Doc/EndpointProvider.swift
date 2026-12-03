@@ -235,6 +235,8 @@ public struct ClassicEndpointProvider: EndpointProvider {
                 return ("https://\(endpoint)", region)
             } else if let host = variantEndpoints.defaultEndpoint?(region.rawValue) {
                 return ("https://\(host)", region)
+            } else {
+                return nil
             }
         } else if let serviceEndpoint = serviceEndpoints[region.rawValue] {
             return ("https://\(serviceEndpoint)", region)

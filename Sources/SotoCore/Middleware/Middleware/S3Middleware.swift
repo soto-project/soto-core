@@ -178,21 +178,7 @@ public struct S3Middleware: AWSMiddlewareProtocol {
         request.request.url = try Self.updateRequestURL(url, host: urlHost, path: path)
 
         var context = context
-        context.serviceConfig = AWSServiceConfig(
-            region: region,
-            partition: region.partition,
-            serviceName: "S3",
-            serviceIdentifier: serviceIdentifier,
-            signingName: service,
-            serviceProtocol: context.serviceConfig.serviceProtocol,
-            apiVersion: context.serviceConfig.apiVersion,
-            errorType: context.serviceConfig.errorType,
-            xmlNamespace: context.serviceConfig.xmlNamespace,
-            middleware: context.serviceConfig.middleware,
-            timeout: context.serviceConfig.timeout,
-            byteBufferAllocator: context.serviceConfig.byteBufferAllocator,
-            options: context.serviceConfig.options
-        )
+        context.serviceConfig = context.serviceConfig.with(region: region, serviceIdentifier: serviceIdentifier, signingName: service)
         return try await next(request, context)
     }
 
@@ -226,21 +212,7 @@ public struct S3Middleware: AWSMiddlewareProtocol {
         var request = request
         request.request.url = try Self.updateRequestURL(url, host: urlHost, path: path)
         var context = context
-        context.serviceConfig = AWSServiceConfig(
-            region: context.serviceConfig.region,
-            partition: context.serviceConfig.region.partition,
-            serviceName: "S3",
-            serviceIdentifier: "s3",
-            signingName: "s3express",
-            serviceProtocol: context.serviceConfig.serviceProtocol,
-            apiVersion: context.serviceConfig.apiVersion,
-            errorType: context.serviceConfig.errorType,
-            xmlNamespace: context.serviceConfig.xmlNamespace,
-            middleware: context.serviceConfig.middleware,
-            timeout: context.serviceConfig.timeout,
-            byteBufferAllocator: context.serviceConfig.byteBufferAllocator,
-            options: context.serviceConfig.options
-        )
+        context.serviceConfig = context.serviceConfig.with(serviceIdentifier: "s3express")
         return try await next(request, context)
     }
 

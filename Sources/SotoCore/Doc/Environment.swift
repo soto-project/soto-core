@@ -24,7 +24,9 @@ import Android
 #error("Unsupported platform")
 #endif
 
+@usableFromInline
 enum Environment {
+    @usableFromInline
     static subscript(_ name: String) -> String? {
         guard let value = getenv(name) else {
             return nil

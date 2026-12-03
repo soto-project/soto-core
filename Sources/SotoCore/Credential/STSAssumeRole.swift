@@ -180,7 +180,7 @@ struct STSAssumeRoleCredentialProvider: CredentialProviderWithClient {
             serviceIdentifier: "sts",
             serviceProtocol: .query,
             apiVersion: "2011-06-15",
-            endpointProviders: .init(.environment(sdkID: "STS"), .standard()),
+            endpointProviders: .init(.environment(sdkID: "STS"), StandardEndpointProvider()),
             errorType: nil
         )
     }
@@ -219,7 +219,7 @@ struct STSAssumeRoleCredentialProvider: CredentialProviderWithClient {
                 serviceIdentifier: "sts",
                 serviceProtocol: .query,
                 apiVersion: "2011-06-15",
-                endpointProviders: .init(.environment(sdkID: "STS"), .standard()),
+                endpointProviders: .init(.environment(sdkID: "STS"), StandardEndpointProvider()),
                 errorType: nil
             )
         }

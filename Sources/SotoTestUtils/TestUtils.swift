@@ -63,7 +63,7 @@ public func createServiceConfig<each Provider: EndpointProvider>(
     signingName: String? = nil,
     serviceProtocol: ServiceProtocol = .restjson,
     apiVersion: String = "01-01-2001",
-    endpointProviders: EndpointProviderList<repeat each Provider> = .init(.standard()),
+    endpointProviders: EndpointProviderList<repeat each Provider> = .init(StandardEndpointProvider()),
     errorType: (any (AWSErrorType & Decodable).Type)? = nil,
     xmlNamespace: String? = nil,
     middlewares: AWSMiddlewareProtocol? = nil,

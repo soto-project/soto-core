@@ -51,7 +51,7 @@ class AWSRequestTests {
         let config = createServiceConfig(
             region: .euwest1,
             endpointProviders: .init(
-                .classic(
+                ClassicEndpointProvider(
                     serviceEndpoints: ["aws-global": "service.aws.amazon.com"],
                     partitionEndpoints: [.aws: (endpoint: "aws-global", region: .euwest1)]
                 )

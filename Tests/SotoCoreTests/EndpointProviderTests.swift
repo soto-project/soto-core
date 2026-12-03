@@ -81,7 +81,12 @@ struct EndpointProviderTests {
     ) async throws {
         let client = createAWSClient(credentialProvider: .empty)
         try await withClient(client) {
-            let serviceConfig = createServiceConfig(region: region, service: service, endpointProviders: .init(.standard()), options: options)
+            let serviceConfig = createServiceConfig(
+                region: region,
+                service: service,
+                endpointProviders: .init(StandardEndpointProvider()),
+                options: options
+            )
             let service = TestService(client: client, config: serviceConfig)
             #expect(service.endpoint == endpoint)
         }
@@ -96,7 +101,7 @@ struct EndpointProviderTests {
                 service: "s3",
                 endpointProviders:
                     .init(
-                        .standard(partitionSpecialCases: [
+                        StandardEndpointProvider(partitionSpecialCases: [
                             .aws: [.init(endpoint: .init("https://{service}-custom.{region}.{dnsSuffix}"))]
                         ])
                     ),
@@ -116,7 +121,7 @@ struct EndpointProviderTests {
                 service: "s3",
                 endpointProviders:
                     .init(
-                        .standard(regionSpecialCases: [
+                        StandardEndpointProvider(regionSpecialCases: [
                             .useast2: [.init(endpoint: .init("https://{service}-custom.us-east-1.{dnsSuffix}"), signingRegion: .useast1)]
                         ])
                     ),
@@ -134,7 +139,7 @@ struct EndpointProviderTests {
             let serviceConfig = createServiceConfig(
                 region: .uswest2,
                 endpointProviders: .init(
-                    .classic(
+                    ClassicEndpointProvider(
                         serviceEndpoints: ["aws-global": "aws-global.com"],
                         partitionEndpoints: [.aws: (endpoint: "aws-global", region: .uswest2)]
                     )
@@ -152,7 +157,7 @@ struct EndpointProviderTests {
             let serviceConfig = createServiceConfig(
                 region: .cacentral1,
                 endpointProviders: .init(
-                    .classic(
+                    ClassicEndpointProvider(
                         variantEndpoints: [.fips: .init(endpoints: ["ca-central-1": "my-service-fips.com"])]
                     )
                 ),
@@ -188,7 +193,7 @@ struct EndpointProviderTests {
             let serviceConfig = createServiceConfig(
                 region: .uswest2,
                 endpointProviders: .init(
-                    .classic(
+                    ClassicEndpointProvider(
                         serviceEndpoints: ["aws-global": "aws-global.com"],
                         partitionEndpoints: [.aws: (endpoint: "aws-global", region: .uswest2)],
                         variantEndpoints: [.fips: .init(endpoints: ["aws-global": "aws-fips-global.com"])]
@@ -203,13 +208,12 @@ struct EndpointProviderTests {
     }
 
     @Test func dualStackOnly() async throws {
-        0
         let client = createAWSClient(credentialProvider: .empty)
         try await withClient(client) {
             let serviceConfig = createServiceConfig(
                 region: .uswest2,
                 service: "test",
-                endpointProviders: .init(DualStackOnlyEndpointProvider(.standard())),
+                endpointProviders: .init(DualStackOnlyEndpointProvider(StandardEndpointProvider())),
                 options: .useFipsEndpoint
             )
             let service = TestService(client: client, config: serviceConfig)

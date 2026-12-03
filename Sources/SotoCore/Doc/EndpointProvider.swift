@@ -95,15 +95,6 @@ public struct StandardEndpointProvider: EndpointProvider {
     }
 }
 
-extension EndpointProvider where Self == StandardEndpointProvider {
-    public static func standard(
-        partitionSpecialCases: [AWSPartition: [StandardEndpointProvider.PartitionSpecialCase]] = [:],
-        regionSpecialCases: [Region: [StandardEndpointProvider.RegionSpecialCase]] = [:]
-    ) -> Self {
-        StandardEndpointProvider(partitionSpecialCases: partitionSpecialCases, regionSpecialCases: regionSpecialCases)
-    }
-}
-
 /// Get endpoint from the environment
 public struct EnvironmentEndpointProvider: EndpointProvider {
     @usableFromInline
@@ -257,15 +248,5 @@ public struct ClassicEndpointProvider: EndpointProvider {
             }
         }
         return nil
-    }
-}
-
-extension EndpointProvider where Self == ClassicEndpointProvider {
-    public static func classic(
-        serviceEndpoints: [String: String] = [:],
-        partitionEndpoints: [AWSPartition: (endpoint: String, region: Region)] = [:],
-        variantEndpoints: [EndpointVariantType: ClassicEndpointProvider.EndpointVariant] = [:]
-    ) -> Self {
-        ClassicEndpointProvider(serviceEndpoints: serviceEndpoints, partitionEndpoints: partitionEndpoints, variantEndpoints: variantEndpoints)
     }
 }

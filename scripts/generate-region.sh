@@ -133,7 +133,7 @@ let outputRegions = endpoints.partitions.flatMap { partition in
 let outputPartitions = partitions.partitions.compactMap { partition -> OutputPartition? in
     // if partition global region doesn't exist in it region list don't include the partition
     guard outputRegions.contains(where: { $0.name == partition.outputs.implicitGlobalRegion }) else { return nil }
-    
+
     return OutputPartition(
         name: partition.id.filter { $0.isLetter || $0.isNumber },
         dnsSuffix: partition.outputs.dnsSuffix,

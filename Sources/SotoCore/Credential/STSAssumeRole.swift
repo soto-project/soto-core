@@ -176,12 +176,11 @@ struct STSAssumeRoleCredentialProvider: CredentialProviderWithClient {
         self.request = .assumeRole(arn: roleArn, sessionName: roleSessionName)
         self.config = AWSServiceConfig(
             region: region,
-            partition: region.partition,
             serviceName: "STS",
             serviceIdentifier: "sts",
             serviceProtocol: .query,
             apiVersion: "2011-06-15",
-            endpoint: endpoint,
+            endpointProviders: .init(.environment(sdkID: "STS"), StandardEndpointProvider()),
             errorType: nil
         )
     }
@@ -203,16 +202,27 @@ struct STSAssumeRoleCredentialProvider: CredentialProviderWithClient {
             tokenFile: webIdentityTokenFile,
             threadPool: threadPool
         )
-        self.config = AWSServiceConfig(
-            region: region,
-            partition: region.partition,
-            serviceName: "STS",
-            serviceIdentifier: "sts",
-            serviceProtocol: .query,
-            apiVersion: "2011-06-15",
-            endpoint: endpoint,
-            errorType: nil
-        )
+        if let endpoint {
+            self.config = AWSServiceConfig(
+                region: region,
+                serviceName: "STS",
+                serviceIdentifier: "sts",
+                serviceProtocol: .query,
+                apiVersion: "2011-06-15",
+                endpointProviders: .init(.static(endpoint)),
+                errorType: nil
+            )
+        } else {
+            self.config = AWSServiceConfig(
+                region: region,
+                serviceName: "STS",
+                serviceIdentifier: "sts",
+                serviceProtocol: .query,
+                apiVersion: "2011-06-15",
+                endpointProviders: .init(.environment(sdkID: "STS"), StandardEndpointProvider()),
+                errorType: nil
+            )
+        }
     }
 
     func getCredential(logger: Logger) async throws -> Credential {

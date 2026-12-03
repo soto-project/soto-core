@@ -143,7 +143,7 @@ struct RPCv2CBORProtocolTests {
                 serviceShapeName: "TestService",
                 service: "test",
                 serviceProtocol: Self.serviceProtocol,
-                endpoint: endpoint
+                endpointProviders: .init(.static(endpoint))
             )
         }
         return createServiceConfig(region: .useast1, serviceShapeName: "TestService", service: "test", serviceProtocol: Self.serviceProtocol)

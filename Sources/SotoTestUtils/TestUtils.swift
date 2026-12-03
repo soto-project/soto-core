@@ -56,19 +56,14 @@ public func createAWSClient(
     )
 }
 
-public func createServiceConfig(
+public func createServiceConfig<each Provider: EndpointProvider>(
     region: Region? = nil,
-    partition: AWSPartition = .aws,
     serviceShapeName: String? = nil,
     service: String = "test",
-    sdkId: String? = nil,
     signingName: String? = nil,
     serviceProtocol: ServiceProtocol = .restjson,
     apiVersion: String = "01-01-2001",
-    endpoint: String? = nil,
-    serviceEndpoints: [String: String] = [:],
-    partitionEndpoints: [AWSPartition: (endpoint: String, region: Region)] = [:],
-    variantEndpoints: [EndpointVariantType: AWSServiceConfig.EndpointVariant] = [:],
+    endpointProviders: EndpointProviderList<repeat each Provider> = .init(StandardEndpointProvider()),
     errorType: (any (AWSErrorType & Decodable).Type)? = nil,
     xmlNamespace: String? = nil,
     middlewares: AWSMiddlewareProtocol? = nil,
@@ -77,18 +72,13 @@ public func createServiceConfig(
 ) -> AWSServiceConfig {
     AWSServiceConfig(
         region: region,
-        partition: partition,
         serviceShapeName: serviceShapeName,
         serviceName: service,
-        sdkId: sdkId,
         serviceIdentifier: service,
         signingName: signingName,
         serviceProtocol: serviceProtocol,
         apiVersion: apiVersion,
-        endpoint: endpoint,
-        serviceEndpoints: serviceEndpoints,
-        partitionEndpoints: partitionEndpoints,
-        variantEndpoints: variantEndpoints,
+        endpointProviders: endpointProviders,
         errorType: errorType,
         xmlNamespace: xmlNamespace,
         middleware: middlewares,

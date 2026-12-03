@@ -57,12 +57,21 @@ struct EndpointProviderTests {
     }
 
     #if DEBUG
+    // Android doesn't support #expect(processExitsWith:)
+    #if !os(Android)
     @Test
     func invalidEndpointPattern() async {
-        await #expect(processExitsWith: .signal(5)) {
+        // fatalError exits with different signals depending on platform
+        #if os(macOS) || os(iOS) || os(tvOS)
+        let exitValue: ExitTest.Condition = .signal(5)
+        #else
+        let exitValue: ExitTest.Condition = .signal(4)
+        #endif
+        await #expect(processExitsWith: exitValue) {
             _ = EndpointPattern("https://{service}.{region}.{dnsSuffix")
         }
     }
+    #endif
     #endif
 
     @Test(arguments: [

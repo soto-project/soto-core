@@ -40,9 +40,9 @@ struct XXHashTests {
         }.joined()
     }
 
-    static func xxh64(_ bytes: [UInt8]) -> UInt64 { bytes.withUnsafeBytes { XXHash.xxh64($0) } }
-    static func xxh3(_ bytes: [UInt8]) -> UInt64 { bytes.withUnsafeBytes { XXHash.xxh3($0) } }
-    static func xxh128(_ bytes: [UInt8]) -> XXHash.Hash128 { bytes.withUnsafeBytes { XXHash.xxh128($0) } }
+    static func xxh64(_ bytes: [UInt8]) -> UInt64 { bytes.withUnsafeBufferPointer { XXHash.xxh64($0.span) } }
+    static func xxh3(_ bytes: [UInt8]) -> UInt64 { bytes.withUnsafeBufferPointer { XXHash.xxh3($0.span) } }
+    static func xxh128(_ bytes: [UInt8]) -> XXHash.Hash128 { bytes.withUnsafeBufferPointer { XXHash.xxh128($0.span) } }
 
     @Test func officialXXH64Vectors() {
         let buffer = Self.sanityBuffer(4002)
@@ -118,7 +118,7 @@ struct XXHashTests {
         let shifted = Array(buffer[1..<4002])
         #expect(Self.xxh3(shifted) == expected)
         #expect(
-            buffer.withUnsafeBytes { XXHash.xxh3(UnsafeRawBufferPointer(rebasing: $0[1..<4002])) } == expected
+            buffer.withUnsafeBufferPointer { XXHash.xxh3($0.span.extracting(1..<4002)) } == expected
         )
     }
 }

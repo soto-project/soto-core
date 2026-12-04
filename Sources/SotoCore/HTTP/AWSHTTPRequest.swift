@@ -294,11 +294,11 @@ extension AWSHTTPRequest {
         case .md5, .defaultMD5:
             checksum = self.calculateChecksum(buffer, function: Insecure.MD5.self)
         case .xxhash64:
-            checksum = buffer.withUnsafeReadableBytes { Self.base64(XXHash.bigEndianBytes(XXHash.xxh64($0))) }
+            checksum = Self.base64(XXHash.bigEndianBytes(XXHash.xxh64(buffer.readableBytesUInt8Span)))
         case .xxhash3:
-            checksum = buffer.withUnsafeReadableBytes { Self.base64(XXHash.bigEndianBytes(XXHash.xxh3($0))) }
+            checksum = Self.base64(XXHash.bigEndianBytes(XXHash.xxh3(buffer.readableBytesUInt8Span)))
         case .xxhash128:
-            checksum = buffer.withUnsafeReadableBytes { Self.base64(XXHash.xxh128($0).canonicalBytes) }
+            checksum = Self.base64(XXHash.xxh128(buffer.readableBytesUInt8Span).canonicalBytes)
         }
         if let checksum {
             headers[checksumHeader] = checksum

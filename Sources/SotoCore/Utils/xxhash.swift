@@ -30,8 +30,9 @@ enum XXHash {
     }
 
     /// XXH64 hash of `bytes` with seed 0
-    static func xxh64(_ bytes: UnsafeRawBufferPointer) -> UInt64 {
-        let length = bytes.count
+    static func xxh64(_ input: Span<UInt8>) -> UInt64 {
+        let bytes = input.bytes
+        let length = bytes.byteCount
         var offset = 0
         var h: UInt64
         if length >= 32 {
@@ -66,7 +67,7 @@ enum XXHash {
             offset += 4
         }
         while offset < length {
-            h ^= UInt64(bytes[offset]) &* prime64_5
+            h ^= UInt64(bytes.readU8(at: offset)) &* prime64_5
             h = rotl(h, 11) &* prime64_1
             offset += 1
         }
@@ -74,9 +75,11 @@ enum XXHash {
     }
 
     /// XXH3 64 bit hash of `bytes` with seed 0 and the default secret
-    static func xxh3(_ bytes: UnsafeRawBufferPointer) -> UInt64 {
-        let length = bytes.count
-        return secret.withUnsafeBytes { secret in
+    static func xxh3(_ input: Span<UInt8>) -> UInt64 {
+        let bytes = input.bytes
+        let length = bytes.byteCount
+        return Self.secret.withUnsafeBytes { secretBuffer in
+            let secret = secretBuffer.bytes
             if length <= 16 {
                 return xxh3Len0to16(bytes, secret)
             } else if length <= 128 {
@@ -90,9 +93,11 @@ enum XXHash {
     }
 
     /// XXH3 128 bit hash of `bytes` with seed 0 and the default secret
-    static func xxh128(_ bytes: UnsafeRawBufferPointer) -> Hash128 {
-        let length = bytes.count
-        return secret.withUnsafeBytes { secret in
+    static func xxh128(_ input: Span<UInt8>) -> Hash128 {
+        let bytes = input.bytes
+        let length = bytes.byteCount
+        return Self.secret.withUnsafeBytes { secretBuffer in
+            let secret = secretBuffer.bytes
             if length <= 16 {
                 return xxh128Len0to16(bytes, secret)
             } else if length <= 128 {
@@ -106,7 +111,7 @@ enum XXHash {
                 high64: xxh3MergeAccs(
                     acc,
                     secret,
-                    offset: secret.count - stripeLength - 11,
+                    offset: secret.byteCount - stripeLength - 11,
                     start: ~(UInt64(length) &* prime64_2)
                 )
             )
@@ -203,8 +208,8 @@ enum XXHash {
         return xorshift(h, 28)
     }
 
-    private static func xxh3Len0to16(_ input: UnsafeRawBufferPointer, _ secret: UnsafeRawBufferPointer) -> UInt64 {
-        let length = input.count
+    private static func xxh3Len0to16(_ input: RawSpan, _ secret: RawSpan) -> UInt64 {
+        let length = input.byteCount
         if length > 8 {
             let bitflip1 = secret.readLE64(at: 24) ^ secret.readLE64(at: 32)
             let bitflip2 = secret.readLE64(at: 40) ^ secret.readLE64(at: 48)
@@ -221,7 +226,7 @@ enum XXHash {
             return xxh3Rrmxmx(input64 ^ bitflip, length: UInt64(length))
         } else if length > 0 {
             let combined =
-                UInt32(input[0]) << 16 | UInt32(input[length >> 1]) << 24 | UInt32(input[length - 1])
+                UInt32(input.readU8(at: 0)) << 16 | UInt32(input.readU8(at: length >> 1)) << 24 | UInt32(input.readU8(at: length - 1))
                 | UInt32(length) << 8
             let bitflip = UInt64(secret.readLE32(at: 0) ^ secret.readLE32(at: 4))
             return xxh64Avalanche(UInt64(combined) ^ bitflip)
@@ -230,9 +235,9 @@ enum XXHash {
     }
 
     private static func xxh3Mix16B(
-        _ input: UnsafeRawBufferPointer,
+        _ input: RawSpan,
         at inputOffset: Int,
-        _ secret: UnsafeRawBufferPointer,
+        _ secret: RawSpan,
         at secretOffset: Int
     ) -> UInt64 {
         mul128Fold64(
@@ -241,8 +246,8 @@ enum XXHash {
         )
     }
 
-    private static func xxh3Len17to128(_ input: UnsafeRawBufferPointer, _ secret: UnsafeRawBufferPointer) -> UInt64 {
-        let length = input.count
+    private static func xxh3Len17to128(_ input: RawSpan, _ secret: RawSpan) -> UInt64 {
+        let length = input.byteCount
         var acc = UInt64(length) &* prime64_1
         if length > 32 {
             if length > 64 {
@@ -261,8 +266,8 @@ enum XXHash {
         return xxh3Avalanche(acc)
     }
 
-    private static func xxh3Len129to240(_ input: UnsafeRawBufferPointer, _ secret: UnsafeRawBufferPointer) -> UInt64 {
-        let length = input.count
+    private static func xxh3Len129to240(_ input: RawSpan, _ secret: RawSpan) -> UInt64 {
+        let length = input.byteCount
         var acc = UInt64(length) &* prime64_1
         let rounds = length / 16
         for i in 0..<8 {
@@ -277,45 +282,48 @@ enum XXHash {
     }
 
     /// Process inputs larger than 240 bytes, returns the 8 accumulators
-    private static func xxh3HashLong(_ input: UnsafeRawBufferPointer, _ secret: UnsafeRawBufferPointer) -> [UInt64] {
-        let length = input.count
+    private static func xxh3HashLong(_ input: RawSpan, _ secret: RawSpan) -> [UInt64] {
+        let length = input.byteCount
         var acc: [UInt64] = [
             prime32_3, prime64_1, prime64_2, prime64_3,
             prime64_4, prime32_2, prime64_5, prime32_1,
         ]
-        let stripesPerBlock = (secret.count - stripeLength) / 8
+        let stripesPerBlock = (secret.byteCount - stripeLength) / 8
         let blockLength = stripeLength * stripesPerBlock
         let blockCount = (length - 1) / blockLength
         for block in 0..<blockCount {
             for stripe in 0..<stripesPerBlock {
                 accumulate512(&acc, input, at: block * blockLength + stripe * stripeLength, secret, at: stripe * 8)
             }
-            scramble(&acc, secret, at: secret.count - stripeLength)
+            scramble(&acc, secret, at: secret.byteCount - stripeLength)
         }
         let stripeCount = ((length - 1) - blockLength * blockCount) / stripeLength
         for stripe in 0..<stripeCount {
             accumulate512(&acc, input, at: blockCount * blockLength + stripe * stripeLength, secret, at: stripe * 8)
         }
-        accumulate512(&acc, input, at: length - stripeLength, secret, at: secret.count - stripeLength - 7)
+        accumulate512(&acc, input, at: length - stripeLength, secret, at: secret.byteCount - stripeLength - 7)
         return acc
     }
 
     private static func accumulate512(
         _ acc: inout [UInt64],
-        _ input: UnsafeRawBufferPointer,
+        _ input: RawSpan,
         at inputOffset: Int,
-        _ secret: UnsafeRawBufferPointer,
+        _ secret: RawSpan,
         at secretOffset: Int
     ) {
+        // Slicing once makes every load below a constant offset inside a 64 byte span.
+        let stripe = input.extracting(inputOffset..<inputOffset + stripeLength)
+        let key = secret.extracting(secretOffset..<secretOffset + stripeLength)
         for lane in 0..<8 {
-            let dataValue = input.readLE64(at: inputOffset + lane * 8)
-            let dataKey = dataValue ^ secret.readLE64(at: secretOffset + lane * 8)
+            let dataValue = stripe.readLE64(at: lane * 8)
+            let dataKey = dataValue ^ key.readLE64(at: lane * 8)
             acc[lane ^ 1] = acc[lane ^ 1] &+ dataValue
             acc[lane] = acc[lane] &+ (dataKey & 0xFFFF_FFFF) &* (dataKey >> 32)
         }
     }
 
-    private static func scramble(_ acc: inout [UInt64], _ secret: UnsafeRawBufferPointer, at secretOffset: Int) {
+    private static func scramble(_ acc: inout [UInt64], _ secret: RawSpan, at secretOffset: Int) {
         for lane in 0..<8 {
             var value = xorshift(acc[lane], 47)
             value ^= secret.readLE64(at: secretOffset + lane * 8)
@@ -325,7 +333,7 @@ enum XXHash {
 
     private static func xxh3MergeAccs(
         _ acc: [UInt64],
-        _ secret: UnsafeRawBufferPointer,
+        _ secret: RawSpan,
         offset: Int,
         start: UInt64
     ) -> UInt64 {
@@ -343,8 +351,8 @@ enum XXHash {
 
     // MARK: XXH3 128 bit
 
-    private static func xxh128Len0to16(_ input: UnsafeRawBufferPointer, _ secret: UnsafeRawBufferPointer) -> Hash128 {
-        let length = input.count
+    private static func xxh128Len0to16(_ input: RawSpan, _ secret: RawSpan) -> Hash128 {
+        let length = input.byteCount
         if length > 8 {
             let bitflipLow = secret.readLE64(at: 32) ^ secret.readLE64(at: 40)
             let bitflipHigh = secret.readLE64(at: 48) ^ secret.readLE64(at: 56)
@@ -375,7 +383,7 @@ enum XXHash {
             return Hash128(low64: mLow, high64: mHigh)
         } else if length > 0 {
             let combinedLow =
-                UInt32(input[0]) << 16 | UInt32(input[length >> 1]) << 24 | UInt32(input[length - 1])
+                UInt32(input.readU8(at: 0)) << 16 | UInt32(input.readU8(at: length >> 1)) << 24 | UInt32(input.readU8(at: length - 1))
                 | UInt32(length) << 8
             let swapped = combinedLow.byteSwapped
             let combinedHigh = (swapped << 13) | (swapped >> 19)
@@ -393,10 +401,10 @@ enum XXHash {
 
     private static func xxh128Mix32B(
         _ acc: Hash128,
-        _ input: UnsafeRawBufferPointer,
+        _ input: RawSpan,
         at offset1: Int,
         at offset2: Int,
-        _ secret: UnsafeRawBufferPointer,
+        _ secret: RawSpan,
         at secretOffset: Int
     ) -> Hash128 {
         var acc = acc
@@ -413,8 +421,8 @@ enum XXHash {
         return Hash128(low64: xxh3Avalanche(low), high64: 0 &- xxh3Avalanche(high))
     }
 
-    private static func xxh128Len17to128(_ input: UnsafeRawBufferPointer, _ secret: UnsafeRawBufferPointer) -> Hash128 {
-        let length = input.count
+    private static func xxh128Len17to128(_ input: RawSpan, _ secret: RawSpan) -> Hash128 {
+        let length = input.byteCount
         var acc = Hash128(low64: UInt64(length) &* prime64_1, high64: 0)
         if length > 32 {
             if length > 64 {
@@ -429,8 +437,8 @@ enum XXHash {
         return xxh128Finalize(acc, length: length)
     }
 
-    private static func xxh128Len129to240(_ input: UnsafeRawBufferPointer, _ secret: UnsafeRawBufferPointer) -> Hash128 {
-        let length = input.count
+    private static func xxh128Len129to240(_ input: RawSpan, _ secret: RawSpan) -> Hash128 {
+        let length = input.byteCount
         var acc = Hash128(low64: UInt64(length) &* prime64_1, high64: 0)
         var i = 32
         while i < 160 {
@@ -457,12 +465,17 @@ enum XXHash {
     }
 }
 
-extension UnsafeRawBufferPointer {
+extension RawSpan {
+
+    fileprivate func readU8(at offset: Int) -> UInt8 {
+        self.unsafeLoad(fromByteOffset: offset, as: UInt8.self)
+    }
+
     fileprivate func readLE64(at offset: Int) -> UInt64 {
-        UInt64(littleEndian: self.loadUnaligned(fromByteOffset: offset, as: UInt64.self))
+        UInt64(littleEndian: self.unsafeLoadUnaligned(fromByteOffset: offset, as: UInt64.self))
     }
 
     fileprivate func readLE32(at offset: Int) -> UInt32 {
-        UInt32(littleEndian: self.loadUnaligned(fromByteOffset: offset, as: UInt32.self))
+        UInt32(littleEndian: self.unsafeLoadUnaligned(fromByteOffset: offset, as: UInt32.self))
     }
 }

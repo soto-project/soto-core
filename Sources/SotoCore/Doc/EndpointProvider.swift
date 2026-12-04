@@ -143,6 +143,7 @@ public struct StandardPartitionEndpointProvider: EndpointProvider {
                 if p.dualStack == variant.contains(.dualstack) && p.fips == variant.contains(.fips) {
                     overrideEndpointPattern = p.endpoint
                     overrideRegion = p.region
+                    break
                 }
             }
         }

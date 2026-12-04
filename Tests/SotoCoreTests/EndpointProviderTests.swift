@@ -164,6 +164,7 @@ struct EndpointProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func classicFallback() async throws {
         let client = createAWSClient(credentialProvider: .empty)
         try await withClient(client) {
@@ -181,6 +182,7 @@ struct EndpointProviderTests {
     }
 
     #if !os(Android)
+    @available(SotoCore 8.0, *)
     @Test func classicVariantNoFallback() async throws {
         await #expect(processExitsWith: .failure) {
             _ = createServiceConfig(

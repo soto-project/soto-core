@@ -61,7 +61,6 @@ extension Date {
 
 struct HTTPHeaderDateParsingError: Error {}
 
-@available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
 struct HTTPHeaderDateFormatStyle {
     let calendar: Calendar
 
@@ -72,7 +71,6 @@ struct HTTPHeaderDateFormatStyle {
     }
 }
 
-@available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
 extension HTTPHeaderDateFormatStyle: ParseStrategy {
     func parse(_ input: String) throws -> Date {
         guard let components = self.components(from: input) else {
@@ -323,7 +321,6 @@ let timezoneOffsetMap: [[UInt8]: Int] = [
     Array("PDT".utf8): -7 * 60,
 ]
 
-@available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
 extension HTTPHeaderDateFormatStyle: FormatStyle {
     func format(_ value: Date) -> String {
         let components = calendar.dateComponents([.weekday, .day, .month, .year, .hour, .minute, .second], from: value)
@@ -366,12 +363,10 @@ extension HTTPHeaderDateFormatStyle: FormatStyle {
     ]
 }
 
-@available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
 extension FormatStyle where Self == HTTPHeaderDateFormatStyle {
     static var rfc9110: Self { .init() }
 }
 
-@available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
 extension ParseStrategy where Self == HTTPHeaderDateFormatStyle {
     static var rfc9110: Self { .init() }
 }

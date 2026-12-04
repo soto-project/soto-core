@@ -152,14 +152,28 @@ public struct StandardPartitionEndpointProvider: EndpointProvider {
         }
         guard let dnsSuffix = variant.contains(.dualstack) ? partition.dualStackDNSSuffix : partition.dnsSuffix else { return nil }
         return
-            switch endpointPatternType
+            switch (endpointPatternType, partition, variant.contains(.fips))
         {
-        case .serviceDNSSuffix:
-            ("https://\(service).\(dnsSuffix)", region)
-        case .serviceRegionDNSSuffix:
+        case (.serviceDNSSuffix, _, true):
+            ("https://\(service)-fips.global.\(dnsSuffix)", region)
+        case (.serviceDNSSuffix, _, false):
+            ("https://\(service).global.\(dnsSuffix)", region)
+
+        case (.serviceRegionDNSSuffix, _, true):
+            ("https://\(service)-fips.\(region).\(dnsSuffix)", region)
+        case (.serviceRegionDNSSuffix, _, false):
             ("https://\(service).\(region).\(dnsSuffix)", region)
-        case .awsRecommended:
-            fatalError("Waiting to find out what this is")
+
+        case (.awsRecommended, .awsusgov, true):
+            ("https://\(service)-fips.us-gov.\(dnsSuffix)", region)
+        case (.awsRecommended, .awsusgov, false):
+            ("https://\(service).us-gov.\(dnsSuffix)", region)
+
+        case (.awsRecommended, _, true):
+            ("https://\(service)-fips.global.\(dnsSuffix)", region)
+        case (.awsRecommended, _, false):
+            ("https://\(service).global.\(dnsSuffix)", region)
+
         }
     }
 }

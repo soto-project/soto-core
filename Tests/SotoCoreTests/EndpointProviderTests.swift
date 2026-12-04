@@ -148,7 +148,7 @@ struct EndpointProviderTests {
                 options: []
             )
             let service = TestService(client: client, config: serviceConfig)
-            #expect(service.endpoint == "https://iam.amazonaws.com")
+            #expect(service.endpoint == "https://iam.global.amazonaws.com")
             #expect(service.region == .useast1)
         }
     }
@@ -187,7 +187,7 @@ struct EndpointProviderTests {
                 options: []
             )
             let service = TestService(client: client, config: serviceConfig)
-            #expect(service.endpoint == "https://iam.amazonaws.com.cn")
+            #expect(service.endpoint == "https://iam.global.amazonaws.com.cn")
             #expect(service.region == .cnnorth1)
         }
     }
@@ -203,13 +203,13 @@ struct EndpointProviderTests {
                     .init(
                         StandardPartitionEndpointProvider(
                             endpointPatternType: .serviceDNSSuffix,
-                            partitionEndpointSpecialCases: [.awscn: [.init(endpoint: "https://{service}.global.{dnsSuffix}")]]
+                            partitionEndpointSpecialCases: [.awscn: [.init(endpoint: "https://{service}.{dnsSuffix}")]]
                         )
                     ),
                 options: []
             )
             let service = TestService(client: client, config: serviceConfig)
-            #expect(service.endpoint == "https://iam.global.amazonaws.com.cn")
+            #expect(service.endpoint == "https://iam.amazonaws.com.cn")
             #expect(service.region == .cnnorthwest1)
         }
     }

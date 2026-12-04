@@ -213,6 +213,7 @@ struct EndpointProviderTests {
         #expect(serviceConfig.region == .uswest2)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func classicFallback() async throws {
         let serviceConfig = createServiceConfig(
             region: .uswest2,
@@ -226,6 +227,7 @@ struct EndpointProviderTests {
     }
 
     #if !os(Android)
+    @available(SotoCore 8.0, *)
     @Test func classicVariantNoFallback() async throws {
         await #expect(processExitsWith: .failure) {
             _ = createServiceConfig(

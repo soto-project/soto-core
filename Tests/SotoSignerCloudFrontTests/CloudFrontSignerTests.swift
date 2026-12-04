@@ -27,6 +27,7 @@ import Foundation
 
 // MARK: - Test RSA Key Pair (2048-bit, generated with openssl genrsa 2048)
 
+@available(SotoCore 8.0, *)
 private let testPrivateKeyPEM = """
     -----BEGIN PRIVATE KEY-----
     MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCdgqCn15xMqhO4
@@ -58,6 +59,7 @@ private let testPrivateKeyPEM = """
     -----END PRIVATE KEY-----
     """
 
+@available(SotoCore 8.0, *)
 private let testPublicKeyPEM = """
     -----BEGIN PUBLIC KEY-----
     MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnYKgp9ecTKoTuEKHXKS8
@@ -70,9 +72,11 @@ private let testPublicKeyPEM = """
     -----END PUBLIC KEY-----
     """
 
+@available(SotoCore 8.0, *)
 private let testKeyPairId = "K2JCJMDEHXQW5F"
 
 // Fixed date for deterministic tests: Jan 1, 2021 00:00:00 UTC
+@available(SotoCore 8.0, *)
 private let fixedDate = Date(timeIntervalSince1970: 1_609_459_200)
 
 // MARK: - Test Suite
@@ -82,6 +86,7 @@ struct CloudFrontSignerTests {
 
     // MARK: - Initializer Tests
 
+    @available(SotoCore 8.0, *)
     @Test("PEM and DER initializers produce identical signer behavior")
     func testBothInitializersProduceIdenticalBehavior() throws {
         let signerFromPEM = try CloudFrontSigner(
@@ -109,6 +114,7 @@ struct CloudFrontSignerTests {
 
     // MARK: - Canned Policy JSON Construction Tests
 
+    @available(SotoCore 8.0, *)
     @Test("Canned policy JSON matches AWS spec with no extra whitespace")
     func testCannedPolicyConstruction() throws {
         let signer = try CloudFrontSigner(
@@ -133,6 +139,7 @@ struct CloudFrontSignerTests {
 
     // MARK: - Custom Policy JSON Construction Tests
 
+    @available(SotoCore 8.0, *)
     @Test("Custom policy JSON with neither activeFrom nor ipAddress")
     func testCustomPolicyNeither() throws {
         let signer = try CloudFrontSigner(
@@ -152,6 +159,7 @@ struct CloudFrontSignerTests {
         #expect(policy == expected)
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Custom policy JSON with activeFrom only")
     func testCustomPolicyActiveFromOnly() throws {
         let signer = try CloudFrontSigner(
@@ -171,6 +179,7 @@ struct CloudFrontSignerTests {
         #expect(policy == expected)
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Custom policy JSON with ipAddress only")
     func testCustomPolicyIpAddressOnly() throws {
         let signer = try CloudFrontSigner(
@@ -190,6 +199,7 @@ struct CloudFrontSignerTests {
         #expect(policy == expected)
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Custom policy JSON with both activeFrom and ipAddress")
     func testCustomPolicyBoth() throws {
         let signer = try CloudFrontSigner(
@@ -211,6 +221,7 @@ struct CloudFrontSignerTests {
 
     // MARK: - CloudFront Base64 Encoding Tests
 
+    @available(SotoCore 8.0, *)
     @Test("CloudFront base64 encoding replaces + with -, = with _, / with ~")
     func testCloudFrontBase64Encoding() throws {
         // Create data that, when base64-encoded, contains +, /, and = characters
@@ -237,6 +248,7 @@ struct CloudFrontSignerTests {
         #expect(encoded == expectedResult)
     }
 
+    @available(SotoCore 8.0, *)
     @Test("CloudFront base64 encoding handles padding characters correctly")
     func testCloudFrontBase64EncodingPadding() throws {
         // 1 byte → 2 base64 chars + 2 padding (==)
@@ -254,6 +266,7 @@ struct CloudFrontSignerTests {
 
     // MARK: - Signed URL Generation (Canned) Tests
 
+    @available(SotoCore 8.0, *)
     @Test("Signed URL (canned) contains Expires, Signature, Key-Pair-Id params")
     func testSignedURLCannedStructure() throws {
         let signer = try CloudFrontSigner(
@@ -282,6 +295,7 @@ struct CloudFrontSignerTests {
 
     // MARK: - Signed URL Generation (Custom) Tests
 
+    @available(SotoCore 8.0, *)
     @Test("Signed URL (custom) contains Policy, Signature, Key-Pair-Id params")
     func testSignedURLCustomStructure() throws {
         let signer = try CloudFrontSigner(
@@ -311,6 +325,7 @@ struct CloudFrontSignerTests {
 
     // MARK: - Custom Policy Resource Differs from URL
 
+    @available(SotoCore 8.0, *)
     @Test("Custom policy resource can differ from signed URL (wildcard vs specific file)")
     func testCustomPolicyResourceDiffersFromURL() throws {
         let signer = try CloudFrontSigner(
@@ -338,6 +353,7 @@ struct CloudFrontSignerTests {
 
     // MARK: - SHA-256 Hash Algorithm Tests
 
+    @available(SotoCore 8.0, *)
     @Test("Signed URL with SHA-256 appends Hash-Algorithm=SHA256")
     func testSignedURLSHA256() throws {
         let signer = try CloudFrontSigner(
@@ -352,6 +368,7 @@ struct CloudFrontSignerTests {
         #expect(signedURL.contains("Hash-Algorithm=SHA256"))
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Signed URL with SHA-1 does NOT append Hash-Algorithm parameter")
     func testSignedURLSHA1NoHashAlgorithm() throws {
         let signer = try CloudFrontSigner(
@@ -368,6 +385,7 @@ struct CloudFrontSignerTests {
 
     // MARK: - Existing Query Parameters Tests
 
+    @available(SotoCore 8.0, *)
     @Test("Signed URL handles existing query parameters correctly (uses & not ?)")
     func testSignedURLWithExistingQueryParams() throws {
         let signer = try CloudFrontSigner(
@@ -387,6 +405,7 @@ struct CloudFrontSignerTests {
 
     // MARK: - Signed Cookies (Canned) Tests
 
+    @available(SotoCore 8.0, *)
     @Test("Signed cookies (canned) contain expires, signature, keyPairId fields")
     func testSignedCookiesCanned() throws {
         let signer = try CloudFrontSigner(
@@ -406,6 +425,7 @@ struct CloudFrontSignerTests {
 
     // MARK: - Signed Cookies (Custom) Tests
 
+    @available(SotoCore 8.0, *)
     @Test("Signed cookies (custom) contain policy, signature, keyPairId fields")
     func testSignedCookiesCustom() throws {
         let signer = try CloudFrontSigner(
@@ -431,6 +451,7 @@ struct CloudFrontSignerTests {
 
     // MARK: - SignedCookies headerValues Tests
 
+    @available(SotoCore 8.0, *)
     @Test("Canned policy headerValues contains Expires, Signature, Key-Pair-Id")
     func testCannedCookiesHeaderValues() throws {
         let signer = try CloudFrontSigner(
@@ -451,6 +472,7 @@ struct CloudFrontSignerTests {
         #expect(headers[2] == "CloudFront-Key-Pair-Id=\(testKeyPairId)")
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Custom policy headerValues contains Policy, Signature, Key-Pair-Id")
     func testCustomCookiesHeaderValues() throws {
         let signer = try CloudFrontSigner(
@@ -474,6 +496,7 @@ struct CloudFrontSignerTests {
 
     // MARK: - Error Cases Tests
 
+    @available(SotoCore 8.0, *)
     @Test("Invalid PEM key data throws invalidPrivateKey")
     func testInvalidPEMKeyData() throws {
         #expect(throws: CloudFrontSignerError.invalidPrivateKey) {
@@ -484,6 +507,7 @@ struct CloudFrontSignerTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Malformed key throws invalidPrivateKey")
     func testMalformedKey() throws {
         let malformedPEM = """
@@ -499,6 +523,7 @@ struct CloudFrontSignerTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Encrypted PEM key throws invalidPrivateKey")
     func testEncryptedPEMKey() throws {
         // An encrypted PEM header that _CryptoExtras cannot parse
@@ -516,6 +541,7 @@ struct CloudFrontSignerTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Invalid DER data throws invalidPrivateKey")
     func testInvalidDERData() throws {
         let invalidData = Data("garbage data".utf8)
@@ -529,6 +555,7 @@ struct CloudFrontSignerTests {
 
     // MARK: - Edge Cases Tests
 
+    @available(SotoCore 8.0, *)
     @Test("URL with special characters in path")
     func testURLWithSpecialCharacters() throws {
         let signer = try CloudFrontSigner(
@@ -545,6 +572,7 @@ struct CloudFrontSignerTests {
         #expect(signedURL.contains("Key-Pair-Id="))
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Wildcard resource path")
     func testWildcardResourcePath() throws {
         let signer = try CloudFrontSigner(
@@ -559,6 +587,7 @@ struct CloudFrontSignerTests {
         #expect(signedURL.contains("Expires="))
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Very long URL is handled correctly")
     func testVeryLongURL() throws {
         let signer = try CloudFrontSigner(
@@ -578,6 +607,7 @@ struct CloudFrontSignerTests {
 
     // MARK: - IP Address Passthrough Tests
 
+    @available(SotoCore 8.0, *)
     @Test("IPv4 CIDR value appears verbatim in policy JSON")
     func testIPv4CIDRPassthrough() throws {
         let signer = try CloudFrontSigner(
@@ -596,6 +626,7 @@ struct CloudFrontSignerTests {
         #expect(policy.contains("\"AWS:SourceIp\":\"192.168.1.0/24\""))
     }
 
+    @available(SotoCore 8.0, *)
     @Test("IPv6 CIDR value appears verbatim in policy JSON")
     func testIPv6CIDRPassthrough() throws {
         let signer = try CloudFrontSigner(
@@ -614,6 +645,7 @@ struct CloudFrontSignerTests {
         #expect(policy.contains("\"AWS:SourceIp\":\"2001:db8::/32\""))
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Single IPv4 with /32 suffix passes through verbatim")
     func testSingleIPv4Passthrough() throws {
         let signer = try CloudFrontSigner(
@@ -634,6 +666,7 @@ struct CloudFrontSignerTests {
 
     // MARK: - Deterministic Signature Tests
 
+    @available(SotoCore 8.0, *)
     @Test("Signature is deterministic (same inputs produce same output)")
     func testSignatureDeterminism() throws {
         let signer = try CloudFrontSigner(
@@ -649,6 +682,7 @@ struct CloudFrontSignerTests {
         #expect(signedURL1 == signedURL2)
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Signature is deterministic across multiple signer instances")
     func testSignatureDeterminismAcrossInstances() throws {
         let signer1 = try CloudFrontSigner(
@@ -670,6 +704,7 @@ struct CloudFrontSignerTests {
 
     // MARK: - Signature Verification Tests
 
+    @available(SotoCore 8.0, *)
     @Test("Signature can be verified with corresponding public key (SHA-1)")
     func testSignatureVerificationSHA1() throws {
         let signer = try CloudFrontSigner(
@@ -691,6 +726,7 @@ struct CloudFrontSignerTests {
         #expect(isValid)
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Signature can be verified with corresponding public key (SHA-256)")
     func testSignatureVerificationSHA256() throws {
         let signer = try CloudFrontSigner(
@@ -712,6 +748,7 @@ struct CloudFrontSignerTests {
         #expect(isValid)
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Signed URL signature can be verified with public key")
     func testSignedURLSignatureVerification() throws {
         let signer = try CloudFrontSigner(
@@ -740,6 +777,7 @@ struct CloudFrontSignerTests {
 
     // MARK: - Custom Policy SHA-256 URL Tests
 
+    @available(SotoCore 8.0, *)
     @Test("Custom policy signed URL with SHA-256 appends Hash-Algorithm=SHA256")
     func testCustomPolicySHA256() throws {
         let signer = try CloudFrontSigner(
@@ -767,6 +805,7 @@ struct CloudFrontSignerTests {
 
     // MARK: - Custom Policy with existing query params
 
+    @available(SotoCore 8.0, *)
     @Test("Custom policy signed URL with existing query params uses &")
     func testCustomPolicyExistingQueryParams() throws {
         let signer = try CloudFrontSigner(

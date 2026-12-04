@@ -19,12 +19,14 @@ import SotoTestUtils
 import Testing
 
 class RegionTests {
+    @available(SotoCore 8.0, *)
     private func testStringToOneRegion(regionName: String, regionEnum: Region) {
         let region = Region(awsRegionName: regionName)
         #expect(region != nil)
         #expect(region! == regionEnum)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testStringToRegion() {
         self.testStringToOneRegion(regionName: "af-south-1", regionEnum: Region.afsouth1)
         self.testStringToOneRegion(regionName: "ap-east-1", regionEnum: Region.apeast1)
@@ -48,10 +50,12 @@ class RegionTests {
         self.testStringToOneRegion(regionName: "us-west-2", regionEnum: Region.uswest2)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testStringToInvalidRegion() {
         #expect(Region(awsRegionName: "xxx") == nil)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testRegionEnumRawValue() {
         let region = Region(rawValue: "my-region")
         if Region.other("my-region") == region {
@@ -61,6 +65,7 @@ class RegionTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testRegionEnumExistingRegion() {
         var region: Region
 

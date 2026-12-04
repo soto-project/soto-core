@@ -23,6 +23,7 @@ public import Foundation
 #endif
 
 /// Middleware that outputs the contents of requests being sent to AWS and the contents of the responses received.
+@available(SotoCore 8.0, *)
 public struct AWSLoggingMiddleware: AWSMiddlewareProtocol {
     @usableFromInline
     let outputBody: Bool

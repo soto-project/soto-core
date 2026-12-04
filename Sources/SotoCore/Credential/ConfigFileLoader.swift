@@ -38,6 +38,7 @@ import Foundation
 
 /// Load settings from AWS credentials and profile configuration files
 /// https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html
+@available(SotoCore 8.0, *)
 enum ConfigFileLoader {
     static let defaultProfileConfigPath = "~/.aws/config"
     static let defaultProfile = "default"

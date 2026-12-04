@@ -17,6 +17,7 @@ import Testing
 @testable import SotoCore
 
 struct EnvironmentTests {
+    @available(SotoCore 8.0, *)
     @Test
     func testGetPathFromEnvironment() {
         let path = Environment["PATH"]

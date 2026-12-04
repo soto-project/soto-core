@@ -25,6 +25,7 @@
 //
 //===----------------------------------------------------------------------===//
 
+@available(SotoCore 8.0, *)
 public struct AnyAsyncSequence<Element>: Sendable, AsyncSequence {
     public typealias AsyncIteratorNextCallback = () async throws -> Element?
 

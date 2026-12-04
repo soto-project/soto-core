@@ -13,6 +13,7 @@
 //===----------------------------------------------------------------------===//
 
 // Count type for testing concurrency primitives
+@available(SotoCore 8.0, *)
 actor Count {
     var value: Int
 

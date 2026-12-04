@@ -18,6 +18,7 @@ import SotoTestUtils
 import Testing
 
 final class AsyncSequenceTests {
+    @available(SotoCore 8.0, *)
     func testFixedSizeByteBufferSequence(
         bufferSize: Int,
         generatedByteBufferSizeRange: Range<Int>,
@@ -40,33 +41,40 @@ final class AsyncSequenceTests {
         #expect(buffer == result)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testFixedSizeByteBufferLargerChunkSize() async throws {
         try await self.testFixedSizeByteBufferSequence(bufferSize: 16000, generatedByteBufferSizeRange: 1..<1000, fixedChunkSize: 4096)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testFixedSizeByteBufferSmallerChunkSize() async throws {
         try await self.testFixedSizeByteBufferSequence(bufferSize: 16000, generatedByteBufferSizeRange: 500..<1000, fixedChunkSize: 256)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testFixedSizeByteBufferSimilarSizedChunkSize() async throws {
         try await self.testFixedSizeByteBufferSequence(bufferSize: 16000, generatedByteBufferSizeRange: 1..<1000, fixedChunkSize: 500)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testFixedSizeByteBufferBufferSizeIsMultipleOfChunkSize() async throws {
         try await self.testFixedSizeByteBufferSequence(bufferSize: 1000, generatedByteBufferSizeRange: 1..<200, fixedChunkSize: 250)
         try await self.testFixedSizeByteBufferSequence(bufferSize: 1000, generatedByteBufferSizeRange: 500..<1000, fixedChunkSize: 250)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testFixedSizeByteBufferBufferSizeIsEqualToChunkSize() async throws {
         try await self.testFixedSizeByteBufferSequence(bufferSize: 1000, generatedByteBufferSizeRange: 500..<1000, fixedChunkSize: 1000)
         try await self.testFixedSizeByteBufferSequence(bufferSize: 1000, generatedByteBufferSizeRange: 1000..<1001, fixedChunkSize: 1000)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testFixedSizeByteBufferShortSequence() async throws {
         try await self.testFixedSizeByteBufferSequence(bufferSize: 250, generatedByteBufferSizeRange: 500..<1000, fixedChunkSize: 1000)
     }
 }
 
+@available(SotoCore 8.0, *)
 struct TestByteBufferSequence: AsyncSequence {
     typealias Element = ByteBuffer
     let source: ByteBuffer

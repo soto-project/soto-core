@@ -21,6 +21,7 @@ import Foundation
 #endif
 
 /// Configuration class defining an AWS service
+@available(SotoCore 8.0, *)
 public final class AWSServiceConfig {
     /// Region where service is running
     public let region: Region
@@ -285,5 +286,7 @@ public final class AWSServiceConfig {
     }
 }
 
+@available(SotoCore 8.0, *)
 extension AWSServiceConfig: Sendable {}
+@available(SotoCore 8.0, *)
 extension AWSServiceConfig.Options: Sendable {}

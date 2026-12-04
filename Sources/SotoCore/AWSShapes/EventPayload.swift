@@ -15,6 +15,7 @@
 public import NIOCore
 
 /// Event payload type. To aid encoding and decoding
+@available(SotoCore 8.0, *)
 public struct AWSEventPayload: Sendable, Codable, Equatable {
     public let buffer: ByteBuffer
 

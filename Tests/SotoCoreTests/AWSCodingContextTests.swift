@@ -30,6 +30,7 @@ import Foundation
 struct AWSCodingContextTests {
     /// Member shape that writes a header and a host label, as a generated shape does. The code generator
     /// drops the header binding for RPC v2 services, which `bindHeader` stands in for.
+    @available(SotoCore 8.0, *)
     struct Nested: AWSEncodableShape, Decodable {
         let id: String
         let headerValue: String
@@ -52,11 +53,13 @@ struct AWSCodingContextTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     struct Root: AWSEncodableShape, Decodable {
         let name: String
         let nested: Nested
     }
 
+    @available(SotoCore 8.0, *)
     struct Summary: Equatable {
         let url: String
         let nestedHeader: String?
@@ -64,16 +67,19 @@ struct AWSCodingContextTests {
         let body: String
     }
 
+    @available(SotoCore 8.0, *)
     static func isCBOR(_ serviceProtocol: ServiceProtocol) -> Bool {
         if case .rpcv2Cbor = serviceProtocol { return true }
         return false
     }
 
+    @available(SotoCore 8.0, *)
     static func isJSON1(_ serviceProtocol: ServiceProtocol) -> Bool {
         if case .json = serviceProtocol { return true }
         return false
     }
 
+    @available(SotoCore 8.0, *)
     static func summary(_ serviceProtocol: ServiceProtocol) throws -> Summary {
         let config = createServiceConfig(region: .useast1, serviceShapeName: "TestService", service: "test", serviceProtocol: serviceProtocol)
         let request = try AWSHTTPRequest(
@@ -105,6 +111,7 @@ struct AWSCodingContextTests {
 
     /// A header member and a host label member on a nested shape reach the request for every protocol
     /// that has HTTP bindings, and are ignored by RPC v2 except for the host label.
+    @available(SotoCore 8.0, *)
     @Test(arguments: [ServiceProtocol.json(version: "1.1"), .restjson, .restxml, .query, .ec2])
     func nestedMembersReachTheRequest(_ serviceProtocol: ServiceProtocol) throws {
         let summary = try Self.summary(serviceProtocol)
@@ -112,6 +119,7 @@ struct AWSCodingContextTests {
         #expect(summary.url == "https://42.test.us-east-1.amazonaws.com/thing")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func nestedMembersWithRPCv2() throws {
         let summary = try Self.summary(Self.cbor)
         #expect(summary.nestedHeader == nil)
@@ -122,6 +130,7 @@ struct AWSCodingContextTests {
 
     // MARK: Output of the existing protocols
 
+    @available(SotoCore 8.0, *)
     @Test func xmlOutputIsUnchanged() throws {
         let summary = try Self.summary(.restxml)
         #expect(summary.contentType == "application/octet-stream")
@@ -131,18 +140,21 @@ struct AWSCodingContextTests {
         )
     }
 
+    @available(SotoCore 8.0, *)
     @Test func queryOutputIsUnchanged() throws {
         let summary = try Self.summary(.query)
         #expect(summary.contentType == "application/x-www-form-urlencoded; charset=utf-8")
         #expect(summary.body == "Action=Op&Version=01-01-2001&name=a&nested.headerValue=h&nested.id=42")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func ec2OutputIsUnchanged() throws {
         let summary = try Self.summary(.ec2)
         #expect(summary.contentType == "application/x-www-form-urlencoded; charset=utf-8")
         #expect(summary.body == "Action=Op&Name=a&Nested.HeaderValue=h&Nested.Id=42&Version=01-01-2001")
     }
 
+    @available(SotoCore 8.0, *)
     @Test(arguments: [ServiceProtocol.json(version: "1.1"), .restjson])
     func jsonOutputIsUnchanged(_ serviceProtocol: ServiceProtocol) throws {
         let summary = try Self.summary(serviceProtocol)
@@ -158,6 +170,7 @@ struct AWSCodingContextTests {
 
     // exit tests are not available on every platform the package builds for
     #if os(macOS) || os(Linux) || os(Windows)
+    @available(SotoCore 8.0, *)
     @Test func encodingOutsideAScopeIsAProgrammerError() async {
         await #expect(processExitsWith: .failure) {
             _ = try? CBOREncoder().encode(Nested(id: "1", headerValue: "h"))
@@ -170,6 +183,7 @@ struct AWSCodingContextTests {
 
     // exit tests are not available on every platform the package builds for
     #if os(macOS) || os(Linux) || os(Windows)
+    @available(SotoCore 8.0, *)
     @Test func decodingOutsideAScopeIsAProgrammerError() async {
         await #expect(processExitsWith: .failure) {
             _ = try? JSONDecoder().decode(NeedsResponse.self, from: Data("{}".utf8))
@@ -180,12 +194,14 @@ struct AWSCodingContextTests {
     }
     #endif
 
+    @available(SotoCore 8.0, *)
     struct NeedsResponse: Decodable {
         init(from decoder: any Decoder) throws {
             _ = decoder.awsResponseContainer
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func scopeEndsWhenTheCallReturns() throws {
         _ = try Self.summary(.restjson)
         #expect(AWSCodingContext.request == nil)
@@ -195,6 +211,7 @@ struct AWSCodingContextTests {
 
     // MARK: Concurrency
 
+    @available(SotoCore 8.0, *)
     @Test func concurrentEncodesKeepTheirContainersApart() async throws {
         let count = 64
         let results = try await withThrowingTaskGroup(of: (Int, String?, String?).self) { group in

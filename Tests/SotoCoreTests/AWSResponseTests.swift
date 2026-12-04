@@ -23,6 +23,7 @@ import Testing
 @testable @_spi(SotoInternal) import SotoCore
 
 class AWSResponseTests {
+    @available(SotoCore 8.0, *)
     @Test func testHeaderResponseDecoding() async throws {
         struct Output: AWSDecodableShape {
             let h: String
@@ -46,6 +47,7 @@ class AWSResponseTests {
         #expect(jsonResult?.h == "test-header")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testHeaderResponseTypeDecoding() async throws {
         struct Output: AWSDecodableShape {
             let string: String
@@ -86,6 +88,7 @@ class AWSResponseTests {
         #expect(jsonResult?.bool == false)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testHeaderResponseEnumDecoding() async throws {
         enum TestEnum: String, Decodable {
             case hello
@@ -113,6 +116,7 @@ class AWSResponseTests {
         #expect(jsonResult?.test == .hello)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testStatusCodeResponseDecoding() async throws {
         struct Output: AWSDecodableShape {
             let status: Int
@@ -136,6 +140,7 @@ class AWSResponseTests {
 
     // MARK: XML tests
 
+    @available(SotoCore 8.0, *)
     @Test func testValidateXMLResponse() async throws {
         struct Output: AWSDecodableShape {
             let name: String
@@ -151,6 +156,7 @@ class AWSResponseTests {
         #expect(output?.name == "hello")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testValidateXMLCodablePayloadResponse() async throws {
         struct Output: AWSDecodableShape {
             let name: String
@@ -173,6 +179,7 @@ class AWSResponseTests {
         #expect(output?.contentType == "application/xml")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testValidateXMLRawPayloadResponse() async throws {
         struct Output: AWSDecodableShape {
             static let _options: AWSShapeOptions = .rawPayload
@@ -198,6 +205,7 @@ class AWSResponseTests {
 
     // MARK: JSON tests
 
+    @available(SotoCore 8.0, *)
     @Test func testValidateJSONResponse() async throws {
         struct Output: AWSDecodableShape {
             let name: String
@@ -212,6 +220,7 @@ class AWSResponseTests {
         #expect(output?.name == "hello")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testValidateJSONCodablePayloadResponse() async throws {
         struct Output2: AWSDecodableShape {
             let name: String
@@ -233,6 +242,7 @@ class AWSResponseTests {
         #expect(output?.output2.name == "hello")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testValidateJSONRawPayloadResponse() async throws {
         struct Output: AWSDecodableShape {
             static let _options: AWSShapeOptions = .rawPayload
@@ -257,6 +267,7 @@ class AWSResponseTests {
 
     // MARK: Error tests
 
+    @available(SotoCore 8.0, *)
     @Test func testJSONError() async throws {
         let response = AWSHTTPResponse(
             response: HTTPResponse(status: .notFound),
@@ -274,6 +285,7 @@ class AWSResponseTests {
         #expect(error?.message == "Donald Where's Your Troosers?")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testJSONErrorWithoutMessage() async throws {
         let response = AWSHTTPResponse(
             response: HTTPResponse(status: .notFound),
@@ -290,6 +302,7 @@ class AWSResponseTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testUnrecognisedJSONError() async throws {
         let response = AWSHTTPResponse(
             response: HTTPResponse(status: .notFound),
@@ -306,6 +319,7 @@ class AWSResponseTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testJSONErrorV2() async throws {
         let response = AWSHTTPResponse(
             response: HTTPResponse(status: .notFound),
@@ -328,6 +342,7 @@ class AWSResponseTests {
         #expect(error?.message == "Donald Where's Your Troosers?")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testRestJSONError() async throws {
         let response = AWSHTTPResponse(
             response: HTTPResponse(status: .notFound, headerFields: [.xAmznErrorType: "ResourceNotFoundException"]),
@@ -345,6 +360,7 @@ class AWSResponseTests {
         #expect(error?.message == "Donald Where's Your Troosers?")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testRestJSONErrorV2() async throws {
         // Capitalized "Message"
         let response = AWSHTTPResponse(
@@ -363,6 +379,7 @@ class AWSResponseTests {
         #expect(error?.message == "Donald Where's Your Troosers?")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testXMLError() async throws {
         let response = AWSHTTPResponse(
             response: HTTPResponse(status: .notFound),
@@ -380,6 +397,7 @@ class AWSResponseTests {
         #expect(error?.message == "It doesn't exist")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testQueryError() async throws {
         let response = AWSHTTPResponse(
             response: HTTPResponse(status: .notFound),
@@ -399,6 +417,7 @@ class AWSResponseTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEC2Error() async throws {
         let response = AWSHTTPResponse(
             response: HTTPResponse(status: .notFound),
@@ -411,6 +430,7 @@ class AWSResponseTests {
         #expect(error?.message == "It doesn't exist")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testHeaderPrefixFromDictionary() async throws {
         struct Output: AWSDecodableShape {
             let content: [String: String]?
@@ -429,6 +449,7 @@ class AWSResponseTests {
         #expect(output?.content?["two"] == "second")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testHeaderPrefixFromXML() async throws {
         struct Output: AWSDecodableShape {
             let content: [String: String]?
@@ -458,6 +479,7 @@ class AWSResponseTests {
     // MARK: Miscellaneous tests
 
     /// Write event stream event
+    @available(SotoCore 8.0, *)
     func writeEvent(headers: [String: String], payload: ByteBuffer, to: inout ByteBuffer) {
         var payload = payload
         let messageStartIndex = to.writerIndex
@@ -487,6 +509,7 @@ class AWSResponseTests {
         to.writeInteger(UInt32(messageCRC))
     }
 
+    @available(SotoCore 8.0, *)
     enum TestEventStream: AWSDecodableShape {
         struct EmptyEvent: AWSDecodableShape {}
         struct PayloadEvent: AWSDecodableShape {
@@ -562,6 +585,7 @@ class AWSResponseTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEventStreamDecoder() throws {
         // test empty buffer
         var eventByteBuffer = ByteBuffer()
@@ -616,6 +640,7 @@ class AWSResponseTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEventStreamStreamer() async throws {
         var eventByteBuffer = ByteBuffer()
         let emptyHeaders = [":message-type": "event", ":event-type": "Empty"]
@@ -649,6 +674,7 @@ class AWSResponseTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEventStreamException() async throws {
         let exceptionHeaders = [":message-type": "exception", ":exception-type": "ShapeException", ":content-type": "application/json"]
         let shape = TestEventStream.ShapeEvent(string: "Testing", integer: 590)
@@ -664,6 +690,7 @@ class AWSResponseTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEventStreamError() async throws {
         let errorHeaders = [":message-type": "error", ":error-code": "FooError", ":error-message": "Foo encountered an error"]
         var eventByteBuffer = ByteBuffer()
@@ -674,6 +701,7 @@ class AWSResponseTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testDocument() throws {
         struct Output: AWSDecodableShape {
             let doc: AWSDocument
@@ -700,6 +728,7 @@ class AWSResponseTests {
 
     // MARK: Types used in tests
 
+    @available(SotoCore 8.0, *)
     struct ServiceErrorType: AWSErrorType, Decodable {
         enum ErrorContents {
             case resourceNotFoundException

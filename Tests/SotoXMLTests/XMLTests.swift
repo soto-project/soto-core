@@ -19,6 +19,7 @@ import Testing
 
 class XMLTests {
     /// helper test function to use throughout all the decode/encode tests
+    @available(SotoCore 8.0, *)
     func testDecodeEncode(xml: String) throws {
         var xmlDocument: XML.Document?
         #expect(throws: Never.self) { xmlDocument = try XML.Document(data: Data(xml.utf8)) }
@@ -26,6 +27,7 @@ class XMLTests {
         #expect(xml == xml2)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testAddChild() {
         let element = XML.Element(name: "test")
         let element2 = XML.Element(name: "test2")
@@ -34,6 +36,7 @@ class XMLTests {
         #expect(element.xmlString == "<test><test2>TestString</test2></test>")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testAddRemoveChild() {
         let element = XML.Element(name: "test")
         let element2 = XML.Element(name: "test2")
@@ -43,12 +46,14 @@ class XMLTests {
         #expect(element.xmlString == "<test></test>")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testAttributeAdd() {
         let element = XML.Element(name: "test", stringValue: "data")
         element.addAttribute(XML.Node.attribute(withName: "attribute", stringValue: "value"))
         #expect(element.xmlString == "<test attribute=\"value\">data</test>")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testAttributeReplace() {
         let element = XML.Element(name: "test", stringValue: "data")
         element.addAttribute(XML.Node.attribute(withName: "attribute", stringValue: "value"))
@@ -56,12 +61,14 @@ class XMLTests {
         #expect(element.xmlString == "<test attribute=\"value2\">data</test>")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testNamespaceAdd() {
         let element = XML.Element(name: "test", stringValue: "data")
         element.addNamespace(XML.Node.namespace(withName: "name", stringValue: "http://me.com/"))
         #expect(element.xmlString == "<test xmlns:name=\"http://me.com/\">data</test>")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testNamespaceReplace() {
         let element = XML.Element(name: "test", stringValue: "data")
         element.addNamespace(XML.Node.namespace(withName: "name", stringValue: "http://me.com/"))
@@ -69,6 +76,7 @@ class XMLTests {
         #expect(element.xmlString == "<test xmlns:name=\"http://me2.com/\">data</test>")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testNullNamespaceReplace() {
         let element = XML.Element(name: "test", stringValue: "data")
         element.addNamespace(XML.Node.namespace(stringValue: "http://me.com/"))
@@ -76,16 +84,19 @@ class XMLTests {
         #expect(element.xmlString == "<test xmlns=\"http://me2.com/\">data</test>")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testDocumentDefaultOutput() {
         let document = XML.Node.document()
         #expect(document.xmlString == "<?xml version=\"1.0\" encoding=\"UTF-8\"?>")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testAttributesDecodeEncode() {
         let xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><test name=\"test\">testing</test>"
         #expect(throws: Never.self) { try self.testDecodeEncode(xml: xml) }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testNamespacesDecodeEncode() {
         let xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><test xmlns=\"http://www.w3.org/TR/html4/\">testing<a>child</a></test>"
         #expect(throws: Never.self) { try self.testDecodeEncode(xml: xml) }
@@ -93,16 +104,19 @@ class XMLTests {
         #expect(throws: Never.self) { try self.testDecodeEncode(xml: xml2) }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testArrayDecodeEncode() {
         let xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><array><test>testing1</test><test>testing2</test><test>testing3</test></array>"
         #expect(throws: Never.self) { try self.testDecodeEncode(xml: xml) }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testCommentDecodeEncode() {
         let xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><test>testing<!--Test Comment--></test>"
         #expect(throws: Never.self) { try self.testDecodeEncode(xml: xml) }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testCDATADecodeEncode() {
         let xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><test><![CDATA[CDATA test]]></test>"
         var xmlDocument: XML.Document?
@@ -111,6 +125,7 @@ class XMLTests {
         #expect(xml2 == "<?xml version=\"1.0\" encoding=\"UTF-8\"?><test>CDATA test</test>")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testWhitespaceDecodeEncode() {
         let xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><test> <a> before</a><b></b> <c>after </c></test>"
         var xmlDocument: XML.Document?
@@ -119,6 +134,7 @@ class XMLTests {
         #expect(xml2 == "<?xml version=\"1.0\" encoding=\"UTF-8\"?><test><a> before</a><b></b><c>after </c></test>")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testNewlines() {
         let xml = """
             <?xml version=\"1.0\" encoding=\"UTF-8\"?><test>Hello
@@ -128,6 +144,7 @@ class XMLTests {
         #expect(throws: Never.self) { try self.testDecodeEncode(xml: xml) }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testDecodeRubbish() {
         let xml = "{}"
         #expect(throws: XMLError.self) { try XML.Document(data: Data(xml.utf8)) }

@@ -40,6 +40,7 @@ extension CredentialProvider {
 ///
 /// The factory functions are only called once the `AWSClient` has been setup. This means we can supply
 /// things like a `Logger` and `HTTPClient` to the credential provider when we construct it.
+@available(SotoCore 8.0, *)
 public struct CredentialProviderFactory: Sendable {
     /// The initialization context for a `ContextProvider`
     public struct Context: Sendable {
@@ -62,6 +63,7 @@ public struct CredentialProviderFactory: Sendable {
     }
 }
 
+@available(SotoCore 8.0, *)
 extension CredentialProviderFactory {
     /// The default CredentialProvider used to access credentials
     ///

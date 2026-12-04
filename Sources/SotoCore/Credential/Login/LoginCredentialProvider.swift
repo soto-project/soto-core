@@ -32,6 +32,7 @@ import Foundation
 // MARK: - Login Credential Provider
 
 @available(macOS 11.0, iOS 14.0, tvOS 14.0, watchOS 7.0, *)
+@available(SotoCore 8.0, *)
 public struct LoginCredentialProvider: CredentialProvider {
     private let configuration: LoginConfiguration?
     private let profileName: String?
@@ -286,6 +287,7 @@ public struct LoginCredentialProvider: CredentialProvider {
 
 // MARK: - CredentialProviderFactory Extension
 
+@available(SotoCore 8.0, *)
 extension CredentialProviderFactory {
     /// Use AWS Login credential provider
     ///
@@ -296,7 +298,6 @@ extension CredentialProviderFactory {
     ///   - profileName: Name of the profile in ~/.aws/config (defaults to "default")
     ///   - cacheDirectoryOverride: Optional override for token cache directory
     /// - Returns: A credential provider factory
-    @available(macOS 11.0, iOS 14.0, tvOS 14.0, watchOS 7.0, *)
     public static func login(
         profileName: String? = nil,
         cacheDirectoryOverride: String? = nil

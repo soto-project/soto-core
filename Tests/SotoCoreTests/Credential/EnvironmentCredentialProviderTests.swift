@@ -31,6 +31,7 @@ import Android
 #error("Unsupported platform")
 #endif
 
+@available(SotoCore 8.0, *)
 extension Environment {
     static func set(_ value: String, for name: String) {
         guard setenv(name, value, 1) == 0 else {
@@ -48,6 +49,7 @@ extension Environment {
 /// one test suite that can be executed serially to avoid the tests conflicting with each other
 @Suite(.serialized)
 struct EnvironmentCredentialProviderTests {
+    @available(SotoCore 8.0, *)
     @Test func testSuccess() async throws {
         let accessKeyId = "AWSACCESSKEYID"
         let secretAccessKet = "AWSSECRETACCESSKEY"
@@ -70,6 +72,7 @@ struct EnvironmentCredentialProviderTests {
         #expect(cred?.sessionToken == sessionToken)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testFailWithoutAccessKeyId() {
         let secretAccessKet = "AWSSECRETACCESSKEY"
         let sessionToken = "AWSSESSIONTOKEN"
@@ -86,6 +89,7 @@ struct EnvironmentCredentialProviderTests {
         #expect(cred == nil)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testFailWithoutSecretAccessKey() {
         let accessKeyId = "AWSACCESSKEYID"
         let sessionToken = "AWSSESSIONTOKEN"
@@ -102,6 +106,7 @@ struct EnvironmentCredentialProviderTests {
         #expect(cred == nil)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSuccessWithoutSessionToken() async throws {
         let accessKeyId = "AWSACCESSKEYID"
         let secretAccessKet = "AWSSECRETACCESSKEY"
@@ -121,6 +126,7 @@ struct EnvironmentCredentialProviderTests {
         #expect(cred?.sessionToken == nil)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testCredentialProviderSourceEnvironment() async throws {
         let accessKey = "AKIAIOSFODNN7EXAMPLE"
         let secretKey = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
@@ -166,6 +172,7 @@ struct EnvironmentCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testAWSProfileConfigFile() async throws {
         let credentials = """
             [test-profile]
@@ -190,6 +197,7 @@ struct EnvironmentCredentialProviderTests {
         #expect(credential.secretAccessKey == "TESTPROFILE-AWSSECRETACCESSKEY")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testFoundEnvironmentProvider() async throws {
         let accessKeyId = "AWSACCESSKEYID"
         let secretAccessKey = "AWSSECRETACCESSKEY"
@@ -214,6 +222,7 @@ struct EnvironmentCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEnvironmentProviderFail() async throws {
         Environment.unset(name: "AWS_ACCESS_KEY_ID")
 
@@ -229,6 +238,7 @@ struct EnvironmentCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testWebIdentityProviderIsRotating() async throws {
         Environment.unset(name: "AWS_ACCESS_KEY_ID")
         Environment.unset(name: "AWS_SECRET_ACCESS_KEY")
@@ -251,6 +261,7 @@ struct EnvironmentCredentialProviderTests {
         #expect(provider is RotatingCredentialProvider)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testECSProvider() async throws {
         let path = "/" + UUID().uuidString
         Environment.set(path, for: ECSMetaDataClient.RelativeURIEnvironmentName)
@@ -276,6 +287,7 @@ struct EnvironmentCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testECSProviderFail() async throws {
         Environment.unset(name: ECSMetaDataClient.RelativeURIEnvironmentName)
 

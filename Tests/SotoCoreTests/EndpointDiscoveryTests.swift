@@ -23,6 +23,7 @@ import Synchronization
 import Testing
 
 struct EndpointDiscoveryTests {
+    @available(SotoCore 8.0, *)
     final class Service: AWSService {
         let client: AWSClient
         let config: AWSServiceConfig
@@ -105,6 +106,7 @@ struct EndpointDiscoveryTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testCachingEndpointDiscovery() async throws {
         let endpoint = "api.localhost:8090"
         let endpointCalledCount = Atomic(0)
@@ -135,6 +137,7 @@ struct EndpointDiscoveryTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testConcurrentEndpointDiscovery() async throws {
         let endpoint = "api.localhost:8090"
         let endpointCalledCount = Atomic(0)
@@ -169,6 +172,7 @@ struct EndpointDiscoveryTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testDontCacheEndpoint() async throws {
         let endpoint = "api.localhost:8090"
         let endpointCalledCount = Atomic(0)
@@ -199,6 +203,7 @@ struct EndpointDiscoveryTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testNotRequiredEndpointDiscovery() async throws {
         let endpoint = "api.localhost:8090"
         let httpClient = MockHTTPClient { request in

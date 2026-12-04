@@ -47,6 +47,7 @@ final class AWSSignerTests {
         secretAccessKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
     )
 
+    @available(SotoCore 8.0, *)
     @Test func testSignGetHeaders() {
         let signer = AWSSigner(credentials: credentials, name: "glacier", region: "us-east-1")
         var request = HTTPRequest(
@@ -64,6 +65,7 @@ final class AWSSignerTests {
         )
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSignWithSlashAtEndOfPath() {
         let signer = AWSSigner(credentials: credentials, name: "sns", region: "eu-central-1")
         var request = HTTPRequest(method: .get, url: URL(string: "https://sns.eu-central-1.amazonaws.com/topics/")!)
@@ -77,6 +79,7 @@ final class AWSSignerTests {
         )
     }
 
+    @available(SotoCore 8.0, *)
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
     @Test func testSignPutHeaders() {
         let signer = AWSSigner(credentials: credentials, name: "sns", region: "eu-west-1")
@@ -96,6 +99,7 @@ final class AWSSignerTests {
         )
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testHeadersWithWhitespace() {
         let signer = AWSSigner(credentials: credentials, name: "sns", region: "eu-west-1")
         var request = HTTPRequest(
@@ -121,6 +125,7 @@ final class AWSSignerTests {
         )
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSignS3GetURL() {
         let signer = AWSSigner(credentials: credentials, name: "s3", region: "us-east-1")
         let request = HTTPRequest(method: .get, url: URL(string: "https://s3.us-east-1.amazonaws.com/")!)
@@ -135,6 +140,7 @@ final class AWSSignerTests {
         )
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSignS3GetWithQueryURL() {
         let signer = AWSSigner(credentials: credentials, name: "s3", region: "us-east-1")
         let request = HTTPRequest(method: .get, url: URL(string: "https://s3.us-east-1.amazonaws.com/testFile?versionId=1")!)
@@ -149,6 +155,7 @@ final class AWSSignerTests {
         )
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSignS3PutURL() {
         let signer = AWSSigner(credentials: credentialsWithSessionKey, name: "s3", region: "eu-west-1")
         let request = HTTPRequest(method: .put, url: URL(string: "https://test-bucket.s3.amazonaws.com/test-put.txt")!)
@@ -163,6 +170,7 @@ final class AWSSignerTests {
         )
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSignOmitSessionToken() {
         let signer = AWSSigner(credentials: credentialsWithSessionKey, name: "glacier", region: "us-east-1")
         var request = HTTPRequest(
@@ -181,6 +189,7 @@ final class AWSSignerTests {
         )
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testProcessURL() {
         let signer = AWSSigner(credentials: credentials, name: "s3", region: "eu-west-1")
         let url = URL(string: "https://test.s3.amazonaws.com?test2=true&test1=false")!
@@ -195,6 +204,7 @@ final class AWSSignerTests {
         #expect(signer.processURL(url: url5) == URL(string: "https://test.s3.amazonaws.com?item=&item=apple"))
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSignS3PutWithHeaderURL() {
         let signer = AWSSigner(credentials: credentialsWithSessionKey, name: "s3", region: "eu-west-1")
         let request = HTTPRequest(
@@ -213,6 +223,7 @@ final class AWSSignerTests {
         )
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testCanonicalRequest() throws {
         let url = URL(string: "https://test.com/test?hello=true&item=apple")!
         let signer = AWSSigner(credentials: credentials, name: "sns", region: "eu-west-1")
@@ -238,6 +249,7 @@ final class AWSSignerTests {
         #expect(request == expectedRequest)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testCanonicalRequestSequentialSpace() throws {
         let url = URL(string: "https://test.com/test")!
         let signer = AWSSigner(credentials: credentials, name: "sns", region: "eu-west-1")
@@ -264,6 +276,7 @@ final class AWSSignerTests {
         #expect(request == expectedRequest)
     }
 
+    @available(SotoCore 8.0, *)
     var awsSampleDate: Date! {
         let dateFormatter = DateFormatter()
         dateFormatter.locale = Locale(identifier: "en_US_POSIX")
@@ -276,6 +289,7 @@ final class AWSSignerTests {
 
     // Can be found here https://docs.aws.amazon.com/AmazonS3/latest/API/sig-v4-header-based-auth.html
 
+    @available(SotoCore 8.0, *)
     @Test func testAwsSampleGet() {
         let signer = AWSSigner(credentials: awsSampleCredentials, name: "s3", region: "us-east-1")
         var request = HTTPRequest(
@@ -293,6 +307,7 @@ final class AWSSignerTests {
         )
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testAwsSamplePut() {
         let signer = AWSSigner(credentials: awsSampleCredentials, name: "s3", region: "us-east-1")
         var request = HTTPRequest(
@@ -312,6 +327,7 @@ final class AWSSignerTests {
         )
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testAwsSampleGetBucketLifecycle() {
         let signer = AWSSigner(credentials: awsSampleCredentials, name: "s3", region: "us-east-1")
         var request = HTTPRequest(method: .get, url: URL(string: "https://examplebucket.s3.amazonaws.com/?lifecycle=")!)
@@ -325,6 +341,7 @@ final class AWSSignerTests {
         )
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testAwsSampleListObjects() {
         let signer = AWSSigner(credentials: awsSampleCredentials, name: "s3", region: "us-east-1")
         var request = HTTPRequest(method: .get, url: URL(string: "https://examplebucket.s3.amazonaws.com/?max-keys=2&prefix=J")!)

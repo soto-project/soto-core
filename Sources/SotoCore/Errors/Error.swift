@@ -26,6 +26,7 @@ public protocol AWSErrorType: Error {
 /// Raw unprocessed HTTP error.
 ///
 /// Used when we cannot extract an error code from the AWS response. Returns full body of error response
+@available(SotoCore 8.0, *)
 public struct AWSRawResponseError: Error {
     public let response: AWSHTTPResponse
 

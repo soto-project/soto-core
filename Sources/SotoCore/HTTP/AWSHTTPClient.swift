@@ -16,6 +16,7 @@ public import Logging
 import NIOCore
 
 /// Protocol for HTTP clients that work with Soto
+@available(SotoCore 8.0, *)
 public protocol AWSHTTPClient: Sendable {
     /// Execute an HTTP request
     func execute(
@@ -27,6 +28,7 @@ public protocol AWSHTTPClient: Sendable {
     func shutdown() async throws
 }
 
+@available(SotoCore 8.0, *)
 extension AWSHTTPClient {
     public func shutdown() async throws {}
 }

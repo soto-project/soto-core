@@ -25,6 +25,7 @@ import FoundationEssentials
 import Foundation
 #endif
 
+@available(SotoCore 8.0, *)
 struct STSAssumeRoleRequest: AWSEncodableShape {
     /// The Amazon Resource Name (ARN) of the role to assume.
     let roleArn: String
@@ -65,6 +66,7 @@ struct STSAssumeRoleResponse: AWSDecodableShape {
     }
 }
 
+@available(SotoCore 8.0, *)
 struct STSAssumeRoleWithWebIdentityRequest: AWSEncodableShape {
     /// The Amazon Resource Name (ARN) of the role that the caller is assuming.
     let roleArn: String
@@ -141,10 +143,12 @@ struct STSCredentials: AWSDecodableShape {
 }
 
 /// Credential Provider that holds an AWSClient
+@available(SotoCore 8.0, *)
 protocol CredentialProviderWithClient: CredentialProvider {
     var client: AWSClient { get }
 }
 
+@available(SotoCore 8.0, *)
 extension CredentialProviderWithClient {
     /// shutdown credential provider and client
     func shutdown() async throws {
@@ -153,6 +157,7 @@ extension CredentialProviderWithClient {
 }
 
 /// Internal version of AssumeRole credential provider used by ConfigFileCredentialProvider
+@available(SotoCore 8.0, *)
 struct STSAssumeRoleCredentialProvider: CredentialProviderWithClient {
     enum Request {
         case assumeRole(arn: String, sessionName: String)
@@ -279,6 +284,7 @@ struct STSAssumeRoleCredentialProvider: CredentialProviderWithClient {
     }
 }
 
+@available(SotoCore 8.0, *)
 extension STSAssumeRoleCredentialProvider {
     static func fromEnvironment(
         context: CredentialProviderFactory.Context,

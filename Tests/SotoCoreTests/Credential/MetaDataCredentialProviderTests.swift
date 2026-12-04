@@ -25,6 +25,7 @@ import Testing
 struct MetaDataCredentialProviderTests {
     // MARK: - ECSMetaDataClient -
 
+    @available(SotoCore 8.0, *)
     @Test func testECSMetaDataClient() async throws {
         let path = "/" + UUID().uuidString
         Environment.set(path, for: ECSMetaDataClient.RelativeURIEnvironmentName)
@@ -40,11 +41,13 @@ struct MetaDataCredentialProviderTests {
         #expect(metaData.roleArn == MockHTTPClient.ECSMetaData.default.roleArn)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testECSMetaDataClientDefaultHost() {
         #expect(ECSMetaDataClient.Host == "http://169.254.170.2")
         #expect(ECSMetaDataClient.RelativeURIEnvironmentName == "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testECSMetaDataClientIsNotCreatedWithoutEnvVariable() {
         Environment.unset(name: ECSMetaDataClient.RelativeURIEnvironmentName)
         #expect(ECSMetaDataClient(httpClient: MockHTTPClient.ecsMetadataServer(path: "/"), host: "http://localhost") == nil)
@@ -52,6 +55,7 @@ struct MetaDataCredentialProviderTests {
 
     // MARK: - InstanceMetaDataClient -
 
+    @available(SotoCore 8.0, *)
     @Test func testEC2InstanceMetaDataClientUsingVersion2() async throws {
         let path = "/" + UUID().uuidString
         Environment.set(path, for: ECSMetaDataClient.RelativeURIEnvironmentName)
@@ -71,6 +75,7 @@ struct MetaDataCredentialProviderTests {
         #expect(metaData.type == MockHTTPClient.EC2InstanceMetaData.default.type)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEC2InstanceMetaDataClientUsingVersion1() async throws {
         let client = InstanceMetaDataClient(httpClient: MockHTTPClient.ec2MetadataServer(version: .v1), host: "http://localhost:8080")
         let metaData = try await client.getMetaData(logger: TestEnvironment.logger)
@@ -86,10 +91,12 @@ struct MetaDataCredentialProviderTests {
         #expect(metaData.type == MockHTTPClient.EC2InstanceMetaData.default.type)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEC2UInstanceMetaDataClientDefaultHost() {
         #expect(InstanceMetaDataClient.Host == "http://169.254.169.254")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEC2RotatingCredentialProviderShutdown() async throws {
         let customEC2: CredentialProviderFactory = .custom { context in
             let client = InstanceMetaDataClient(httpClient: context.httpClient)

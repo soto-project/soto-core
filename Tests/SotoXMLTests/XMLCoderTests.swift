@@ -19,6 +19,7 @@ import Testing
 @testable import SotoXML
 
 class XMLCoderTests {
+    @available(SotoCore 8.0, *)
     struct Numbers: AWSDecodableShape & AWSEncodableShape {
         init(bool: Bool, integer: Int, float: Float, double: Double, intEnum: IntEnum) {
             self.bool = bool
@@ -61,6 +62,7 @@ class XMLCoderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     struct StringShape: AWSDecodableShape & AWSEncodableShape {
         enum StringEnum: String, Codable {
             case first
@@ -74,11 +76,13 @@ class XMLCoderTests {
         let stringEnum: StringEnum
     }
 
+    @available(SotoCore 8.0, *)
     struct Arrays: AWSDecodableShape & AWSEncodableShape {
         let arrayOfNatives: [Int]
         let arrayOfShapes: [Numbers]
     }
 
+    @available(SotoCore 8.0, *)
     struct Dictionaries: AWSDecodableShape & AWSEncodableShape {
         let dictionaryOfNatives: [String: Int]
         let dictionaryOfShapes: [String: StringShape]
@@ -89,6 +93,7 @@ class XMLCoderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     struct Shape: AWSDecodableShape & AWSEncodableShape {
         let numbers: Numbers
         let stringShape: StringShape
@@ -101,6 +106,7 @@ class XMLCoderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     struct ShapeWithDictionaries: AWSDecodableShape & AWSEncodableShape {
         let shape: Shape
         let dictionaries: Dictionaries
@@ -111,6 +117,7 @@ class XMLCoderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     var testShape: Shape {
         Shape(
             numbers: Numbers(bool: true, integer: 45, float: 3.4, double: 7.89234, intEnum: .second),
@@ -125,6 +132,7 @@ class XMLCoderTests {
         )
     }
 
+    @available(SotoCore 8.0, *)
     var testShapeWithDictionaries: ShapeWithDictionaries {
         ShapeWithDictionaries(
             shape: self.testShape,
@@ -139,6 +147,7 @@ class XMLCoderTests {
     }
 
     /// helper test function to use throughout all the decode/encode tests
+    @available(SotoCore 8.0, *)
     func testDecode<T: Decodable>(type: T.Type, xml: String) -> T? {
         do {
             let xmlDocument = try XML.Document(data: xml.data(using: .utf8)!)
@@ -154,6 +163,7 @@ class XMLCoderTests {
     }
 
     /// helper test function to use throughout all the decode/encode tests
+    @available(SotoCore 8.0, *)
     func testDecodeEncode<T: Codable>(type: T.Type, xml: String) {
         do {
             let xmlDocument = try XML.Document(data: xml.data(using: .utf8)!)
@@ -167,6 +177,7 @@ class XMLCoderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testArrayUserProperty() {
         struct ArrayMember2: ArrayCoderProperties { static let member = "member2" }
         struct Test: Codable {
@@ -183,6 +194,7 @@ class XMLCoderTests {
         self.testDecodeEncode(type: Test.self, xml: xml)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testOptionalDictionary() {
         struct Test: Codable {
             @OptionalCustomCoding<StandardDictionaryCoder> var a: [String: Int]?
@@ -193,6 +205,7 @@ class XMLCoderTests {
         self.testDecodeEncode(type: Test.self, xml: xml2)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testNoUserProperty() {
         struct Test: Codable {
             var a: [String]
@@ -201,6 +214,7 @@ class XMLCoderTests {
         self.testDecodeEncode(type: Test.self, xml: xml)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSimpleStructureDecodeEncode() {
         struct Test: Codable {
             let a: Int
@@ -210,6 +224,7 @@ class XMLCoderTests {
         self.testDecodeEncode(type: Test.self, xml: xml)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testContainingStructureDecodeEncode() {
         struct Test: Codable {
             let a: Int
@@ -222,6 +237,7 @@ class XMLCoderTests {
         self.testDecodeEncode(type: Test2.self, xml: xml)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEnumDecodeEncode() {
         struct Test: Codable {
             enum TestEnum: String, Codable {
@@ -235,6 +251,7 @@ class XMLCoderTests {
         self.testDecodeEncode(type: Test.self, xml: xml)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testArrayDecodeEncode() {
         struct Test: Codable {
             let a: [Int]
@@ -243,6 +260,7 @@ class XMLCoderTests {
         self.testDecodeEncode(type: Test.self, xml: xml)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEmptyArrayDecodeEncode() {
         struct Test: Codable {
             let a: [Int]
@@ -251,6 +269,7 @@ class XMLCoderTests {
         self.testDecodeEncode(type: Test.self, xml: xml)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testArrayOfStructuresDecodeEncode() {
         struct Test2: Codable {
             let b: String
@@ -262,6 +281,7 @@ class XMLCoderTests {
         self.testDecodeEncode(type: Test.self, xml: xml)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testDictionaryDecodeEncode() {
         struct Test: Codable {
             let a: [String: Int]
@@ -270,6 +290,7 @@ class XMLCoderTests {
         self.testDecodeEncode(type: Test.self, xml: xml)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testDataDecodeEncode() {
         struct Test: Codable {
             let data: Data
@@ -279,6 +300,7 @@ class XMLCoderTests {
         self.testDecodeEncode(type: Test.self, xml: xml)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testAttributeDecode() {
         struct Test: Codable {
             let type: String
@@ -288,6 +310,7 @@ class XMLCoderTests {
         #expect(value?.type == "Hello")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEnumAttributeDecode() {
         enum Answer: String, Codable {
             case yes
@@ -302,6 +325,7 @@ class XMLCoderTests {
         #expect(value?.type == .yes)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSerializeToXML() {
         let shape = self.testShape
         let node = try! XMLEncoder().encode(shape)
@@ -313,6 +337,7 @@ class XMLCoderTests {
         #expect(xmlToTest == xml)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testDecodeFail() {
         let missingNative =
             "<Numbers><b>true</b><i>45</i><s>3.4</s><d>7.89234</d><enum>1</enum><int8>4</int8><uint16>5</uint16><int32>7</int32></Numbers>"
@@ -359,6 +384,7 @@ class XMLCoderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testDecodeExpandedContainers() {
         struct Shape: AWSDecodableShape {
             @CustomCoding<StandardArrayCoder> var array: [Int]
@@ -374,6 +400,7 @@ class XMLCoderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testArrayEncodingDecodeEncode() {
         struct Shape: AWSDecodableShape & AWSEncodableShape {
             @CustomCoding<StandardArrayCoder> var array: [Int]
@@ -382,6 +409,7 @@ class XMLCoderTests {
         self.testDecodeEncode(type: Shape.self, xml: xmldata)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testArrayOfStructuresEncodingDecodeEncode() {
         struct Shape2: AWSDecodableShape & AWSEncodableShape {
             let value: String
@@ -394,6 +422,7 @@ class XMLCoderTests {
         self.testDecodeEncode(type: Shape.self, xml: xmldata)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testDictionaryEncodingDecodeEncode() {
         struct DictionaryItemKeyValue: DictionaryCoderProperties {
             static let entry: String? = "item"
@@ -407,6 +436,7 @@ class XMLCoderTests {
         self.testDecodeEncode(type: Shape.self, xml: xmldata)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testDictionaryOfStructuresEncodingDecodeEncode() {
         struct DictionaryItemKeyValue: DictionaryCoderProperties {
             static let entry: String? = "item"
@@ -423,6 +453,7 @@ class XMLCoderTests {
         self.testDecodeEncode(type: Shape.self, xml: xmldata)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testFlatDictionaryEncodingDecodeEncode() {
         struct DictionaryKeyValue: DictionaryCoderProperties {
             static let entry: String? = nil
@@ -436,6 +467,7 @@ class XMLCoderTests {
         self.testDecodeEncode(type: Shape.self, xml: xmldata)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEnumDictionaryEncodingDecodeEncode() {
         struct DictionaryItemKeyValue: DictionaryCoderProperties {
             static let entry: String? = "item"
@@ -453,6 +485,7 @@ class XMLCoderTests {
         self.testDecodeEncode(type: Shape.self, xml: xmldata)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEnumShapeDictionaryEncodingDecodeEncode() {
         struct DictionaryItemKV: DictionaryCoderProperties {
             static let entry: String? = "item"
@@ -473,6 +506,7 @@ class XMLCoderTests {
         self.testDecodeEncode(type: Shape.self, xml: xmldata)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEnumFlatDictionaryEncodingDecodeEncode() {
         struct DictionaryKeyValue: DictionaryCoderProperties {
             static let entry: String? = nil
@@ -493,6 +527,7 @@ class XMLCoderTests {
         self.testDecodeEncode(type: Shape.self, xml: xmldata)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEncodeDecodeXML() {
         do {
             if let xml = try XMLEncoder().encode(self.testShape) {
@@ -508,6 +543,7 @@ class XMLCoderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEncodeDecodeDictionariesXML() {
         do {
             if let xml = try XMLEncoder().encode(self.testShapeWithDictionaries) {
@@ -523,6 +559,7 @@ class XMLCoderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSingleValueContainer() {
         struct Test2: Codable {
             var a: [String]
@@ -544,6 +581,7 @@ class XMLCoderTests {
         self.testDecodeEncode(type: Test.self, xml: xml)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSingleValueContainerEncode() throws {
         struct Test2: Encodable {
             var a: [String]

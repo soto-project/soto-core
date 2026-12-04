@@ -30,6 +30,7 @@ struct CredentialProcessProviderTests {
     let testHelperPath: String
     let logger = Logger(label: "test")
 
+    @available(SotoCore 8.0, *)
     init() throws {
         guard let resourcePath = Bundle.module.path(forResource: "credential-process-test-helper", ofType: "sh") else {
             throw TestHelperError.resourceNotFound
@@ -37,10 +38,12 @@ struct CredentialProcessProviderTests {
         testHelperPath = resourcePath
     }
 
+    @available(SotoCore 8.0, *)
     enum TestHelperError: Error {
         case resourceNotFound
     }
 
+    @available(SotoCore 8.0, *)
     func save(content: String, prefix: String) throws -> String {
         let filepath = "\(prefix)-\(UUID().uuidString)"
         try content.write(toFile: filepath, atomically: true, encoding: .utf8)
@@ -49,6 +52,7 @@ struct CredentialProcessProviderTests {
 
     // MARK: - Config Parsing
 
+    @available(SotoCore 8.0, *)
     @Test("credential_process in credentials file returns credentialProcess case")
     func credentialProcessInCredentialsFile() async throws {
         let profile = ConfigFileLoader.defaultProfile
@@ -72,6 +76,7 @@ struct CredentialProcessProviderTests {
         #expect(command == "/usr/bin/my-credential-helper")
     }
 
+    @available(SotoCore 8.0, *)
     @Test("credential_process in config file only returns credentialProcess case")
     func credentialProcessInConfigFileOnly() async throws {
         let profile = "myprofile"
@@ -95,6 +100,7 @@ struct CredentialProcessProviderTests {
         #expect(command == "/opt/bin/get-creds")
     }
 
+    @available(SotoCore 8.0, *)
     @Test("credential_process in both files uses credentials file value")
     func credentialProcessInBothFilesCredentialsTakesPrecedence() async throws {
         let profile = ConfigFileLoader.defaultProfile
@@ -126,6 +132,7 @@ struct CredentialProcessProviderTests {
         #expect(command == "/from/credentials")
     }
 
+    @available(SotoCore 8.0, *)
     @Test("credential_process with role_arn returns assumeRole case")
     func credentialProcessWithRoleArn() async throws {
         let profile = ConfigFileLoader.defaultProfile
@@ -150,6 +157,7 @@ struct CredentialProcessProviderTests {
         #expect(roleArn == "arn:aws:iam::123456789012:role/myrole")
     }
 
+    @available(SotoCore 8.0, *)
     @Test("credential_process takes precedence over static keys when both present")
     func credentialProcessTakesPrecedenceOverStaticKeys() async throws {
         let profile = ConfigFileLoader.defaultProfile
@@ -175,6 +183,7 @@ struct CredentialProcessProviderTests {
         #expect(command == "/usr/bin/get-creds")
     }
 
+    @available(SotoCore 8.0, *)
     @Test("ConfigFileCredentialProvider dispatches credentialProcess case to CredentialProcessProvider")
     func credentialProviderFactory() async throws {
         let httpClient = HTTPClient(eventLoopGroupProvider: .singleton)
@@ -199,6 +208,7 @@ struct CredentialProcessProviderTests {
 
     // MARK: - Process Execution
 
+    @available(SotoCore 8.0, *)
     @Test("Successful execution returns static credentials when no Expiration")
     func successfulExecutionStaticCredentials() async throws {
         let provider = CredentialProcessProvider(command: testHelperPath)
@@ -210,6 +220,7 @@ struct CredentialProcessProviderTests {
         #expect(credential.expiration == Date.distantFuture)
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Successful execution returns expiring credentials when Expiration present")
     func successfulExecutionExpiringCredentials() async throws {
         let provider = CredentialProcessProvider(command: "\(testHelperPath) --expiring")
@@ -222,6 +233,7 @@ struct CredentialProcessProviderTests {
         #expect(credential.expiration > Date())
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Missing SessionToken results in nil sessionToken")
     func noSessionToken() async throws {
         let provider = CredentialProcessProvider(command: "\(testHelperPath) --no-session-token")
@@ -232,6 +244,7 @@ struct CredentialProcessProviderTests {
         #expect(credential.sessionToken == nil)
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Non-zero exit code throws processExitedWithError")
     func nonZeroExitCode() async throws {
         let provider = CredentialProcessProvider(command: "\(testHelperPath) --exit-code 42")
@@ -243,6 +256,7 @@ struct CredentialProcessProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Invalid Version throws invalidVersion error")
     func invalidVersion() async throws {
         let provider = CredentialProcessProvider(command: "\(testHelperPath) --invalid-version")
@@ -254,6 +268,7 @@ struct CredentialProcessProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Invalid JSON output throws failedToDecodeOutput error")
     func invalidJSON() async throws {
         let provider = CredentialProcessProvider(command: "\(testHelperPath) --invalid-json")
@@ -265,6 +280,7 @@ struct CredentialProcessProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Empty command throws commandEmpty error")
     func emptyCommand() async throws {
         let provider = CredentialProcessProvider(command: "")
@@ -276,6 +292,7 @@ struct CredentialProcessProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Nonexistent command throws processExitedWithError(127)")
     func commandNotFound() async throws {
         let provider = CredentialProcessProvider(command: "/nonexistent/binary/that/does/not/exist")
@@ -289,6 +306,7 @@ struct CredentialProcessProviderTests {
 
     // MARK: - End-to-End
 
+    @available(SotoCore 8.0, *)
     @Test("End-to-end: config file with credential_process yields valid credentials")
     func endToEndWithConfigFile() async throws {
         let profile = ConfigFileLoader.defaultProfile
@@ -318,6 +336,7 @@ struct CredentialProcessProviderTests {
         #expect(credential.sessionToken == "TOKEN-CREDENTIAL-PROCESS")
     }
 
+    @available(SotoCore 8.0, *)
     @Test("End-to-end: credential_process with --expiring returns ExpiringCredential")
     func endToEndExpiringWithConfigFile() async throws {
         // The INI parser strips spaces from values, so we use a wrapper script

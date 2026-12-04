@@ -42,6 +42,7 @@ import Foundation
 
 // MARK: - Fixture Builders
 
+@available(SotoCore 8.0, *)
 extension SSOCredentialProviderTests {
 
     static let ssoCacheDirectory = ".aws/sso/cache"
@@ -143,6 +144,7 @@ extension SSOCredentialProviderTests {
 
 // MARK: - Test Environment Helpers
 
+@available(SotoCore 8.0, *)
 extension SSOCredentialProviderTests {
 
     /// Context passed to test closures by `withSSOEnvironment`
@@ -264,6 +266,7 @@ extension SSOCredentialProviderTests {
 }
 
 /// Thread-safe request counter for use in @Sendable closures
+@available(SotoCore 8.0, *)
 actor RequestCounter {
     var urls: [String] = []
 

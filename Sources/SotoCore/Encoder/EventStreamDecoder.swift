@@ -24,6 +24,7 @@ public import Foundation
 
 /// Event stream decoder. Decodes top level `:event-type` header and then passes the payload
 /// to another decoder based off the `:content-type` header
+@available(SotoCore 8.0, *)
 struct EventStreamDecoder {
     init() {}
 
@@ -35,6 +36,7 @@ struct EventStreamDecoder {
 }
 
 /// Internal implementation of `EventStreamDecoder`
+@available(SotoCore 8.0, *)
 private struct _EventStreamDecoder: Decoder {
     var codingPath: [any CodingKey] { [] }
     var userInfo: [CodingUserInfoKey: Any] { [:] }

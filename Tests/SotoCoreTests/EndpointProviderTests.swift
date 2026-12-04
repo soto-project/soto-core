@@ -18,6 +18,7 @@ import Testing
 @testable import SotoCore
 
 struct EndpointProviderTests {
+    @available(SotoCore 8.0, *)
     struct TestService: AWSService {
         var client: AWSClient
         var config: AWSServiceConfig
@@ -35,6 +36,7 @@ struct EndpointProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func staticEndpoint() async throws {
         let client = createAWSClient(credentialProvider: .empty)
         try await withClient(client) {
@@ -44,12 +46,14 @@ struct EndpointProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test(arguments: [
         ("https://{service}.{region}.{dnsSuffix}", "https://s3.us-east-1.amazonaws.com"),
         ("https://{service}-fips.{region}.{dnsSuffix}", "https://s3-fips.us-east-1.amazonaws.com"),
         ("https://{service}-fips.{dnsSuffix}", "https://s3-fips.amazonaws.com"),
         ("https://{service}.{region}.{dualStackDnsSuffix}", "https://s3.us-east-1.api.aws"),
     ])
+    @available(SotoCore 8.0, *)
     func endpointPattern(patternString: String, result: String) {
         let pattern = EndpointPattern(patternString)
         let endpoint = pattern.getEndpoint(region: .useast1, service: "s3")
@@ -59,6 +63,7 @@ struct EndpointProviderTests {
     #if DEBUG
     // Android doesn't support #expect(processExitsWith:)
     #if !os(Android)
+    @available(SotoCore 8.0, *)
     @Test
     func invalidEndpointPattern() async {
         await #expect(processExitsWith: .failure) {
@@ -68,6 +73,7 @@ struct EndpointProviderTests {
     #endif
     #endif
 
+    @available(SotoCore 8.0, *)
     @Test(arguments: [
         (Region.useast2, "s3", AWSServiceConfig.Options(), "https://s3.us-east-2.amazonaws.com"),
         (.euwest1, "api-gateway", .init(), "https://api-gateway.eu-west-1.amazonaws.com"),
@@ -76,6 +82,7 @@ struct EndpointProviderTests {
         (.eucentral2, "test", .init([.useDualStackEndpoint]), "https://test.eu-central-2.api.aws"),
         (.cnnorthwest1, "test", .init([.useDualStackEndpoint, .useFipsEndpoint]), "https://test-fips.cn-northwest-1.api.amazonwebservices.com.cn"),
     ])
+    @available(SotoCore 8.0, *)
     func standardEndpoint(
         region: Region,
         service: String,
@@ -91,6 +98,7 @@ struct EndpointProviderTests {
         #expect(serviceConfig.endpoint == endpoint)
     }
 
+    @available(SotoCore 8.0, *)
     @Test
     func standardEndpointPartitionException() async throws {
         let serviceConfig = createServiceConfig(
@@ -107,6 +115,7 @@ struct EndpointProviderTests {
         #expect(serviceConfig.endpoint == "https://s3-custom.us-east-2.amazonaws.com")
     }
 
+    @available(SotoCore 8.0, *)
     @Test
     func standardEndpointRegionException() async throws {
         let serviceConfig = createServiceConfig(
@@ -189,6 +198,7 @@ struct EndpointProviderTests {
         #expect(serviceConfig.region == .cnnorthwest1)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func classicPartitionEndpoint() async throws {
         let serviceConfig = createServiceConfig(
             region: .uswest2,
@@ -234,6 +244,7 @@ struct EndpointProviderTests {
 
     #endif
 
+    @available(SotoCore 8.0, *)
     @Test func classicVariantEndpoint() async throws {
         let serviceConfig = createServiceConfig(
             region: .cacentral1,
@@ -247,6 +258,7 @@ struct EndpointProviderTests {
         #expect(serviceConfig.endpoint == "https://my-service-fips.com")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func classicVariantCallbackEndpoint() async throws {
         let serviceConfig = createServiceConfig(
             region: .euwest3,
@@ -262,6 +274,7 @@ struct EndpointProviderTests {
         #expect(serviceConfig.endpoint == "https://my-service-fips.eu-west-3.aws.com")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func classicVariantPartitionEndpoint() async throws {
         let serviceConfig = createServiceConfig(
             region: .uswest2,
@@ -278,6 +291,7 @@ struct EndpointProviderTests {
         #expect(serviceConfig.region == .uswest2)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func dualStackOnly() async throws {
         let serviceConfig = createServiceConfig(
             region: .uswest2,
@@ -290,6 +304,7 @@ struct EndpointProviderTests {
 
     @Suite(.serialized)
     struct EnvironmentProvider {
+        @available(SotoCore 8.0, *)
         @Test func testEnvironmentEndpoint() {
             Environment.set("http://localhost:4566", for: "AWS_ENDPOINT_URL")
             defer { Environment.unset(name: "AWS_ENDPOINT_URL") }
@@ -301,6 +316,7 @@ struct EndpointProviderTests {
             #expect(config.with(region: .uswest2).endpoint == "http://localhost:1234")
         }
 
+        @available(SotoCore 8.0, *)
         @Test func testServiceEnvironmentEndpoint() {
             Environment.set("http://localhost:1234", for: "AWS_ENDPOINT_URL")
             Environment.set("http://localhost:4566", for: "AWS_ENDPOINT_URL_API_GATEWAY")

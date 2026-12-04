@@ -23,6 +23,7 @@ import FoundationEssentials
 import Foundation
 #endif
 
+@available(SotoCore 8.0, *)
 extension MockHTTPClient {
     // MARK: HTTPBin
 

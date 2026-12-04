@@ -29,6 +29,7 @@ import Foundation
 #endif
 
 struct RotatingCredentialProviderTests {
+    @available(SotoCore 8.0, *)
     final class RotatingCredentialTestClient: CredentialProvider {
         typealias TestCallback = @Sendable () async throws -> Credential
         let callback: TestCallback
@@ -42,6 +43,7 @@ struct RotatingCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSetupShutdown() async throws {
         let httpClient = HTTPClient.shared
 
@@ -64,6 +66,7 @@ struct RotatingCredentialProviderTests {
         try await provider.shutdown()
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testGetCredentialAndReuseIfStillValid() async throws {
         let httpClient = HTTPClient.shared
 
@@ -102,6 +105,7 @@ struct RotatingCredentialProviderTests {
         #expect(count.load(ordering: .sequentiallyConsistent) == 1)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testGetCredentialAndGetNewOnesAsAboutToExpire() async throws {
         let httpClient = HTTPClient.shared
 
@@ -149,6 +153,7 @@ struct RotatingCredentialProviderTests {
         #expect(count.load(ordering: .sequentiallyConsistent) == 2)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testGetCredentialHighlyConcurrent() async throws {
         let httpClient = HTTPClient.shared
 
@@ -190,6 +195,7 @@ struct RotatingCredentialProviderTests {
 
     /// Test that even though we are at the point where the token has almost expired
     /// we only kick off one token renew
+    @available(SotoCore 8.0, *)
     @Test func testAlwaysGetNewTokenIfTokenLifetimeForUseIsShorterThanLifetime() async throws {
         let httpClient = HTTPClient.shared
 

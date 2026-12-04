@@ -16,6 +16,7 @@ import SotoCore
 import Testing
 
 final class MapTests {
+    @available(SotoCore 8.0, *)
     @Test func testConcurrentMap() async throws {
         let array = Array(0..<800)
         let result = try await array.concurrentMap { value -> Int in
@@ -26,6 +27,7 @@ final class MapTests {
         #expect(result == array)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testConcurrentMapWithString() async throws {
         let array = Array(0..<800)
         let result = try await array.concurrentMap { value -> String in
@@ -36,6 +38,7 @@ final class MapTests {
         #expect(result == array.map { String($0) })
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testConcurrentMapConcurrency() async throws {
         let count = Count(0)
         let maxCount = Count(0)
@@ -54,6 +57,7 @@ final class MapTests {
         #expect(maxValue > 1)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testConcurrentMapConcurrencyWithMaxTasks() async throws {
         let count = Count(0)
         let maxCount = Count(0)
@@ -73,6 +77,7 @@ final class MapTests {
         #expect(maxValue > 1)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testConcurrentMapErrorThrowing() async throws {
         struct TaskError: Error {}
 
@@ -90,6 +95,7 @@ final class MapTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testConcurrentMapCancellation() async throws {
         let count = Count(1)
 

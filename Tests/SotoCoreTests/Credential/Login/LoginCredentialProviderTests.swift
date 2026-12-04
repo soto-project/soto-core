@@ -35,6 +35,7 @@ import Foundation
 final class LoginCredentialProviderTests {
 
     // Helper to create a unique temp directory for each test
+    @available(SotoCore 8.0, *)
     func createTempDirectory() throws -> URL {
         let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
@@ -42,10 +43,12 @@ final class LoginCredentialProviderTests {
     }
 
     // Helper to clean up temp directory
+    @available(SotoCore 8.0, *)
     func removeTempDirectory(_ url: URL) {
         try? FileManager.default.removeItem(at: url)
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Get credentials successfully with full flow")
     func getCredentialsSuccess() async throws {
         let tempDirectory = try createTempDirectory()
@@ -154,6 +157,7 @@ final class LoginCredentialProviderTests {
         #expect(request.refreshToken == "new-refresh-token-456")
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Get credentials with HTTP error returns proper error")
     func getCredentialsHTTPError() async throws {
         let tempDirectory = try createTempDirectory()
@@ -211,6 +215,7 @@ final class LoginCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Get credentials with invalid response throws decoding error")
     func getCredentialsInvalidResponse() async throws {
         let tempDirectory = try createTempDirectory()
@@ -268,6 +273,7 @@ final class LoginCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Get credentials with missing token file throws error")
     func getCredentialsTokenFileNotFound() async throws {
         let tempDirectory = try createTempDirectory()
@@ -294,6 +300,7 @@ final class LoginCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Get credentials returns cached token when not expired")
     func getCredentialsCachedToken() async throws {
         let tempDirectory = try createTempDirectory()
@@ -357,6 +364,7 @@ final class LoginCredentialProviderTests {
         #expect(credential.sessionToken == "cachedsession")
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Token validation fails when clientId is missing")
     func tokenValidationMissingClientId() async throws {
         let tempDirectory = try createTempDirectory()
@@ -410,6 +418,7 @@ final class LoginCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Token validation fails when refreshToken is missing")
     func tokenValidationMissingRefreshToken() async throws {
         let tempDirectory = try createTempDirectory()
@@ -462,6 +471,7 @@ final class LoginCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Token validation fails when dpopKey is missing")
     func tokenValidationMissingDpopKey() async throws {
         let tempDirectory = try createTempDirectory()
@@ -510,6 +520,7 @@ final class LoginCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Get credentials succeeds when token file write fails (sandbox)")
     func getCredentialsDespiteWriteFailure() async throws {
         let tempDirectory = try createTempDirectory()
@@ -586,6 +597,7 @@ final class LoginCredentialProviderTests {
         #expect(credential.sessionToken == "newsession456")
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Provider is immutable")
     func providerIsImmutable() throws {
         let tempDirectory = try createTempDirectory()
@@ -606,6 +618,7 @@ final class LoginCredentialProviderTests {
 
 // MARK: - Test Helpers
 
+@available(SotoCore 8.0, *)
 @available(macOS 13.0, iOS 14.0, tvOS 14.0, watchOS 7.0, *)
 extension LoginCredentialProvider {
     /// Create a LoginCredentialsProvider with explicit configuration (for testing)

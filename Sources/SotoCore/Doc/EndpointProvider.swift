@@ -95,6 +95,75 @@ public struct StandardEndpointProvider: EndpointProvider {
     }
 }
 
+/// Standard partitional endpoint provider
+///
+/// See https://smithy.io/2.0/aws/aws-endpoints-region.html#aws-endpoints-standardpartitionalendpoints-trait
+public struct StandardPartitionEndpointProvider: EndpointProvider {
+    public enum EndpointPatternType: Sendable {
+        case serviceDNSSuffix
+        case serviceRegionDNSSuffix
+        case awsRecommended
+    }
+    public struct PartitionEndpointSpecialCase: Sendable {
+        public init(endpoint: EndpointPattern? = nil, region: Region? = nil, dualStack: Bool = false, fips: Bool = false) {
+            self.endpoint = endpoint
+            self.region = region
+            self.dualStack = dualStack
+            self.fips = fips
+        }
+        @usableFromInline
+        let endpoint: EndpointPattern?
+        @usableFromInline
+        let region: Region?
+        @usableFromInline
+        let dualStack: Bool
+        @usableFromInline
+        let fips: Bool
+    }
+
+    @usableFromInline
+    let endpointPatternType: EndpointPatternType
+    @usableFromInline
+    let partitionEndpointSpecialCases: [AWSPartition: [PartitionEndpointSpecialCase]]
+
+    public init(endpointPatternType: EndpointPatternType, partitionEndpointSpecialCases: [AWSPartition: [PartitionEndpointSpecialCase]] = [:]) {
+        self.endpointPatternType = endpointPatternType
+        self.partitionEndpointSpecialCases = partitionEndpointSpecialCases
+    }
+
+    @inlinable
+    public func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> (String, Region)? {
+        let partition = region.partition
+        var overrideRegion: Region?
+        var overrideEndpointPattern: EndpointPattern?
+
+        // if there is a special case for this partition
+        if let partitionEndpointSpecialCases = self.partitionEndpointSpecialCases[partition] {
+            for p in partitionEndpointSpecialCases {
+                if p.dualStack == variant.contains(.dualstack) && p.fips == variant.contains(.fips) {
+                    overrideEndpointPattern = p.endpoint
+                    overrideRegion = p.region
+                }
+            }
+        }
+        let region = overrideRegion ?? partition.globalRegion
+        if let overrideEndpointPattern {
+            return overrideEndpointPattern.getEndpoint(region: region, service: service).map { ($0, region) }
+        }
+        guard let dnsSuffix = variant.contains(.dualstack) ? partition.dualStackDNSSuffix : partition.dnsSuffix else { return nil }
+        return
+            switch endpointPatternType
+        {
+        case .serviceDNSSuffix:
+            ("https://\(service).\(dnsSuffix)", region)
+        case .serviceRegionDNSSuffix:
+            ("https://\(service).\(region).\(dnsSuffix)", region)
+        case .awsRecommended:
+            fatalError("Waiting to find out what this is")
+        }
+    }
+}
+
 /// Get endpoint from the environment
 public struct EnvironmentEndpointProvider: EndpointProvider {
     @usableFromInline

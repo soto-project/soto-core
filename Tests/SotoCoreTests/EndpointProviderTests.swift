@@ -136,6 +136,84 @@ struct EndpointProviderTests {
         }
     }
 
+    @Test
+    func standardPartitionEndpointDNSSuffix() async throws {
+        let client = createAWSClient(credentialProvider: .empty)
+        try await withClient(client) {
+            let serviceConfig = createServiceConfig(
+                region: .useast2,
+                service: "iam",
+                endpointProviders:
+                    .init(StandardPartitionEndpointProvider(endpointPatternType: .serviceDNSSuffix)),
+                options: []
+            )
+            let service = TestService(client: client, config: serviceConfig)
+            #expect(service.endpoint == "https://iam.amazonaws.com")
+            #expect(service.region == .useast1)
+        }
+    }
+
+    @Test
+    func standardPartitionServiceDNSRegionSuffixEndpoint() async throws {
+        let client = createAWSClient(credentialProvider: .empty)
+        try await withClient(client) {
+            let serviceConfig = createServiceConfig(
+                region: .useast2,
+                service: "iam",
+                endpointProviders:
+                    .init(StandardPartitionEndpointProvider(endpointPatternType: .serviceRegionDNSSuffix)),
+                options: []
+            )
+            let service = TestService(client: client, config: serviceConfig)
+            #expect(service.endpoint == "https://iam.us-east-1.amazonaws.com")
+            #expect(service.region == .useast1)
+        }
+    }
+
+    @Test
+    func standardPartitionEndpointRegionException() async throws {
+        let client = createAWSClient(credentialProvider: .empty)
+        try await withClient(client) {
+            let serviceConfig = createServiceConfig(
+                region: .cnnorthwest1,
+                service: "iam",
+                endpointProviders:
+                    .init(
+                        StandardPartitionEndpointProvider(
+                            endpointPatternType: .serviceDNSSuffix,
+                            partitionEndpointSpecialCases: [.awscn: [.init(region: .cnnorth1)]]
+                        )
+                    ),
+                options: []
+            )
+            let service = TestService(client: client, config: serviceConfig)
+            #expect(service.endpoint == "https://iam.amazonaws.com.cn")
+            #expect(service.region == .cnnorth1)
+        }
+    }
+
+    @Test
+    func standardPartitionEndpointEndpointException() async throws {
+        let client = createAWSClient(credentialProvider: .empty)
+        try await withClient(client) {
+            let serviceConfig = createServiceConfig(
+                region: .cnnorthwest1,
+                service: "iam",
+                endpointProviders:
+                    .init(
+                        StandardPartitionEndpointProvider(
+                            endpointPatternType: .serviceDNSSuffix,
+                            partitionEndpointSpecialCases: [.awscn: [.init(endpoint: "https://{service}.global.{dnsSuffix}")]]
+                        )
+                    ),
+                options: []
+            )
+            let service = TestService(client: client, config: serviceConfig)
+            #expect(service.endpoint == "https://iam.global.amazonaws.com.cn")
+            #expect(service.region == .cnnorthwest1)
+        }
+    }
+
     @Test func classicPartitionEndpoint() async throws {
         let client = createAWSClient(credentialProvider: .empty)
         try await withClient(client) {

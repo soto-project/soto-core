@@ -31,7 +31,7 @@ class MiddlewareTests {
         serviceName: String = "service",
         serviceOptions: AWSServiceConfig.Options = [],
         uri: String = "/",
-        test: @escaping @Sendable (AWSHTTPRequest) -> Void
+        test: @escaping @Sendable (AWSHTTPRequest) throws -> Void
     ) async throws {
         try await testServiceConfig(
             createServiceConfig(
@@ -48,14 +48,14 @@ class MiddlewareTests {
     func testServiceConfig(
         _ serviceConfig: AWSServiceConfig,
         uri: String = "/",
-        test: @escaping @Sendable (AWSHTTPRequest) -> Void
+        test: @escaping @Sendable (AWSHTTPRequest) throws -> Void
     ) async throws {
         let mockHTTPClient = MockHTTPClient { request in
-            test(request)
+            try test(request)
             return .init(response: .init(status: .ok))
         }
         let client = AWSClient(
-            credentialProvider: .empty,
+            credentialProvider: .static(accessKeyId: "TESTACCESSKEYID", secretAccessKey: "TESTSECRETACCESSKEY"),
             httpClient: mockHTTPClient
         )
         try await withClient(client) {
@@ -221,6 +221,10 @@ class MiddlewareTests {
             #expect(
                 request.request.url?.absoluteString == "https://s3express--bucket--use1-az6--x-s3.s3express-use1-az6.us-east-1.amazonaws.com/file"
             )
+            // Verify signing name
+            let authorization = try #require(request.request.headerFields[.authorization])
+            let split = authorization.split(separator: "/")
+            #expect(split[3] == "s3express")
         }
     }
 
@@ -235,6 +239,11 @@ class MiddlewareTests {
                 #expect(
                     request.request.url?.absoluteString == "https://s3express-control.us-east-1.amazonaws.com/s3express--bucket--use1-az6--x-s3/"
                 )
+                // Verify signing name
+                let authorization = try #require(request.request.headerFields[.authorization])
+                let split = authorization.split(separator: "/")
+                #expect(split[3] == "s3express")
+
             }
         }
     }

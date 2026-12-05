@@ -212,7 +212,7 @@ public struct S3Middleware: AWSMiddlewareProtocol {
         var request = request
         request.request.url = try Self.updateRequestURL(url, host: urlHost, path: path)
         var context = context
-        context.serviceConfig = context.serviceConfig.with(serviceIdentifier: "s3express")
+        context.serviceConfig = context.serviceConfig.with(signingName: "s3express")
         return try await next(request, context)
     }
 

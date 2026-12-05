@@ -127,9 +127,9 @@ struct EndpointProviderTests {
     @Test(arguments: [
         (
             StandardPartitionEndpointProvider.EndpointPatternType.serviceDNSSuffix, Region.uswest1, AWSServiceConfig.Options(),
-            "https://test.global.amazonaws.com", Region.useast1
+            "https://test.amazonaws.com", Region.useast1
         ),
-        (.serviceDNSSuffix, .cnnorth1, .useDualStackEndpoint, "https://test.global.api.amazonwebservices.com.cn", .cnnorthwest1),
+        (.serviceDNSSuffix, .cnnorth1, .useDualStackEndpoint, "https://test.api.amazonwebservices.com.cn", .cnnorthwest1),
         (.serviceRegionDNSSuffix, .euwest1, .useFipsEndpoint, "https://test-fips.us-east-1.amazonaws.com", .useast1),
         (.awsRecommended, .euwest1, .useFipsEndpoint, "https://test-fips.global.amazonaws.com", .useast1),
         (.awsRecommended, .usgoveast1, .init(), "https://test.us-gov.amazonaws.com", .usgovwest1),

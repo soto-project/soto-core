@@ -167,7 +167,7 @@ struct EndpointProviderTests {
                 ),
             options: []
         )
-        #expect(serviceConfig.endpoint == "https://iam.global.amazonaws.com.cn")
+        #expect(serviceConfig.endpoint == "https://iam.amazonaws.com.cn")
         #expect(serviceConfig.region == .cnnorth1)
     }
 

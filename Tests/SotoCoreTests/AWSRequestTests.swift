@@ -919,6 +919,75 @@ class AWSRequestTests {
         #expect(request?.headers[.xAmzChecksumSHA256] == "QTQclc9fXffjuWqvYJnh/EUMgSdZcp1uOoUeq4SmiFY=")
     }
 
+    @Test func testXXHASH64Checksum() {
+        struct Input: AWSEncodableShape {
+            static let _options: AWSShapeOptions = .checksumHeader
+            let q: [String]
+            let checksum: String
+            func encode(to encoder: any Encoder) throws {
+                var container = encoder.container(keyedBy: CodingKeys.self)
+                let requestContainer = encoder.awsRequestContainer
+                requestContainer.encodeHeader(self.checksum, key: "x-amz-sdk-checksum-algorithm")
+                try container.encode(self.q, forKey: .q)
+            }
+
+            private enum CodingKeys: String, CodingKey {
+                case q
+            }
+        }
+        let input = Input(q: ["one", "two", "three", "four"], checksum: "XXHASH64")
+        let config = createServiceConfig(region: .useast2, service: "myservice", serviceProtocol: .restxml)
+        var request: AWSHTTPRequest?
+        #expect(throws: Never.self) { request = try AWSHTTPRequest(operation: "Test", path: "/", method: .get, input: input, configuration: config) }
+        #expect(request?.headers[.xAmzChecksumXXHASH64] == "R+oh5RLZ6s8=")
+    }
+
+    @Test func testXXHASH3Checksum() {
+        struct Input: AWSEncodableShape {
+            static let _options: AWSShapeOptions = .checksumHeader
+            let q: [String]
+            let checksum: String
+            func encode(to encoder: any Encoder) throws {
+                var container = encoder.container(keyedBy: CodingKeys.self)
+                let requestContainer = encoder.awsRequestContainer
+                requestContainer.encodeHeader(self.checksum, key: "x-amz-sdk-checksum-algorithm")
+                try container.encode(self.q, forKey: .q)
+            }
+
+            private enum CodingKeys: String, CodingKey {
+                case q
+            }
+        }
+        let input = Input(q: ["one", "two", "three", "four"], checksum: "XXHASH3")
+        let config = createServiceConfig(region: .useast2, service: "myservice", serviceProtocol: .restxml)
+        var request: AWSHTTPRequest?
+        #expect(throws: Never.self) { request = try AWSHTTPRequest(operation: "Test", path: "/", method: .get, input: input, configuration: config) }
+        #expect(request?.headers[.xAmzChecksumXXHASH3] == "u8DpeCCkx4M=")
+    }
+
+    @Test func testXXHASH128Checksum() {
+        struct Input: AWSEncodableShape {
+            static let _options: AWSShapeOptions = .checksumHeader
+            let q: [String]
+            let checksum: String
+            func encode(to encoder: any Encoder) throws {
+                var container = encoder.container(keyedBy: CodingKeys.self)
+                let requestContainer = encoder.awsRequestContainer
+                requestContainer.encodeHeader(self.checksum, key: "x-amz-sdk-checksum-algorithm")
+                try container.encode(self.q, forKey: .q)
+            }
+
+            private enum CodingKeys: String, CodingKey {
+                case q
+            }
+        }
+        let input = Input(q: ["one", "two", "three", "four"], checksum: "XXHASH128")
+        let config = createServiceConfig(region: .useast2, service: "myservice", serviceProtocol: .restxml)
+        var request: AWSHTTPRequest?
+        #expect(throws: Never.self) { request = try AWSHTTPRequest(operation: "Test", path: "/", method: .get, input: input, configuration: config) }
+        #expect(request?.headers[.xAmzChecksumXXHASH128] == "y+v9w4D1PZYYVPN7Z7nUDg==")
+    }
+
     @Test func testDocument() throws {
         struct Input: AWSEncodableShape {
             let doc: AWSDocument

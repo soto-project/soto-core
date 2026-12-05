@@ -156,9 +156,9 @@ public struct StandardPartitionEndpointProvider: EndpointProvider {
             switch (endpointPatternType, partition, variant.contains(.fips))
         {
         case (.serviceDNSSuffix, _, true):
-            ("https://\(service)-fips.global.\(dnsSuffix)", region)
+            ("https://\(service)-fips.\(dnsSuffix)", region)
         case (.serviceDNSSuffix, _, false):
-            ("https://\(service).global.\(dnsSuffix)", region)
+            ("https://\(service).\(dnsSuffix)", region)
 
         case (.serviceRegionDNSSuffix, _, true):
             ("https://\(service)-fips.\(region).\(dnsSuffix)", region)
@@ -174,7 +174,6 @@ public struct StandardPartitionEndpointProvider: EndpointProvider {
             ("https://\(service)-fips.global.\(dnsSuffix)", region)
         case (.awsRecommended, _, false):
             ("https://\(service).global.\(dnsSuffix)", region)
-
         }
     }
 }

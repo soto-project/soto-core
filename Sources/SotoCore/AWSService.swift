@@ -23,6 +23,7 @@ public import Foundation
 #endif
 
 /// Services object protocol. Contains a client to communicate with AWS and configuration for defining how to communicate.
+@available(SotoCore 8.0, *)
 public protocol AWSService: Sendable {
     /// Client used to communicate with AWS
     var client: AWSClient { get }
@@ -41,6 +42,7 @@ public protocol AWSService: Sendable {
     init(from: Self, patch: AWSServiceConfig.Patch)
 }
 
+@available(SotoCore 8.0, *)
 extension AWSService {
     /// Region where service is running
     public var region: Region { config.region }

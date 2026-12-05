@@ -121,6 +121,7 @@ public struct AWSSuccessMatcher: AWSWaiterMatcher {
 }
 
 /// Match whether an AWS API call returns a specific HTTP response code
+@available(SotoCore 8.0, *)
 public struct AWSErrorStatusMatcher: AWSWaiterMatcher {
     let expectedStatus: Int
 

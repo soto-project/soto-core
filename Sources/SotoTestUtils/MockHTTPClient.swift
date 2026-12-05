@@ -30,6 +30,7 @@ package enum MockHTTPClientError: Error {
     case corruptChunkedData
 }
 
+@available(SotoCore 8.0, *)
 package struct MockHTTPClient: AWSHTTPClient {
     private let requestHandler: @Sendable (AWSHTTPRequest) async throws -> AWSHTTPResponse
 

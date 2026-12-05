@@ -23,6 +23,7 @@ import Foundation
 #endif
 
 final class CRCTests {
+    @available(SotoCore 8.0, *)
     @Test func testCRC32() {
         #expect(soto_crc32(0, bytes: "".utf8) == 0)
         #expect(soto_crc32(0, bytes: "a".utf8) == 0xE8B7_BE43)
@@ -31,6 +32,7 @@ final class CRCTests {
         #expect(soto_crc32(0, bytes: "abcdefghijklmnopqrstuvwxyz".utf8) == 0x4C27_50BD)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testCRC32C() {
         #expect(soto_crc32c(0, bytes: "".utf8) == 0)
         #expect(soto_crc32c(0, bytes: "a".utf8) == 0xC1D0_4330)

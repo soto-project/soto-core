@@ -16,6 +16,7 @@ import SotoCore
 import Testing
 
 struct ARNTests {
+    @available(SotoCore 8.0, *)
     @Test
     func testValidARNWithoutResourceType() throws {
         let arn = try #require(ARN(string: "arn:aws:sns:us-east-1:123456789012:example-sns-topic-name"))
@@ -27,10 +28,12 @@ struct ARNTests {
         #expect(arn.resourceType == nil)
     }
 
+    @available(SotoCore 8.0, *)
     @Test(arguments: [
         "arn:aws:ec2:us-west-1:123456789012:vpc/vpc-0e9801d129EXAMPLE",
         "arn:aws:ec2:us-west-1:123456789012:vpc:vpc-0e9801d129EXAMPLE",
     ])
+    @available(SotoCore 8.0, *)
     func testValidARNWithoutWithResourceType(arnString: String) throws {
         let arn = try #require(ARN(string: arnString))
         #expect(arn.partition == .aws)
@@ -41,6 +44,7 @@ struct ARNTests {
         #expect(arn.resourceType == "vpc")
     }
 
+    @available(SotoCore 8.0, *)
     @Test
     func testValidARNWithoutRegion() throws {
         let arn = try #require(ARN(string: "arn:aws:iam::123456789012:user/adam"))
@@ -52,6 +56,7 @@ struct ARNTests {
         #expect(arn.resourceType == "user")
     }
 
+    @available(SotoCore 8.0, *)
     @Test
     func testValidARNWithoutAccountID() throws {
         let arn = try #require(ARN(string: "arn:aws:s3:::my_corporate_bucket/*"))

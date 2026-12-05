@@ -35,6 +35,7 @@ extension SSOCredentialProviderTests {
 
     // MARK: - Token Cache Tests
 
+    @available(SotoCore 8.0, *)
     @Test("Invalid token JSON throws invalidTokenFormat error")
     func invalidTokenJSON() async throws {
         try await withSSOEnvironment(cacheKey: "https://test.awsapps.com/start", tokenJSON: "{ not valid json") { env in
@@ -48,6 +49,7 @@ extension SSOCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Invalid expiresAt date format throws invalidTokenFormat error")
     func invalidExpiresAtFormat() async throws {
         let tokenJSON = """
@@ -68,6 +70,7 @@ extension SSOCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Token cache not found throws tokenCacheNotFound error")
     func tokenCacheNotFound() async throws {
         try await withTempCacheDirectory { cacheDirectory in
@@ -85,6 +88,7 @@ extension SSOCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Expired legacy token without refresh throws tokenExpired error")
     func expiredLegacyToken() async throws {
         let startUrl = "https://test.awsapps.com/start"
@@ -101,6 +105,7 @@ extension SSOCredentialProviderTests {
 
     // MARK: - Token Refresh Tests (Modern Format)
 
+    @available(SotoCore 8.0, *)
     @Test("Modern token within refresh window triggers refresh")
     func modernTokenRefresh() async throws {
         try await withSSOEnvironment(
@@ -157,6 +162,7 @@ extension SSOCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Token refresh failure throws tokenRefreshFailed error")
     func tokenRefreshFailure() async throws {
         try await withSSOEnvironment(cacheKey: "my-sso", tokenJSON: makeModernTokenJSON()) { env in
@@ -171,6 +177,7 @@ extension SSOCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Client registration expired throws clientRegistrationExpired error")
     func clientRegistrationExpired() async throws {
         try await withSSOEnvironment(
@@ -189,6 +196,7 @@ extension SSOCredentialProviderTests {
 
     // MARK: - Token Path Construction Tests
 
+    @available(SotoCore 8.0, *)
     @Test("Token path uses SHA-1 hash of session name for modern format")
     func tokenPathModernFormat() throws {
         let tokenManager = SSOTokenManager(httpClient: MockHTTPClient())
@@ -200,6 +208,7 @@ extension SSOCredentialProviderTests {
         #expect(path.contains(Self.ssoCacheDirectory))
     }
 
+    @available(SotoCore 8.0, *)
     @Test("Token path uses SHA-1 hash of start URL for legacy format")
     func tokenPathLegacyFormat() throws {
         let tokenManager = SSOTokenManager(httpClient: MockHTTPClient())

@@ -34,6 +34,7 @@ import Foundation
 #endif
 
 class AWSClientTests {
+    @available(SotoCore 8.0, *)
     @Test func testGetCredential() async throws {
         let client = createAWSClient(credentialProvider: .static(accessKeyId: "key", secretAccessKey: "secret"))
         try await withClient(client) {
@@ -43,6 +44,7 @@ class AWSClientTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testHeadersAreWritten() async throws {
         struct Input: AWSEncodableShape {
             let content: String
@@ -71,6 +73,7 @@ class AWSClientTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSigV4aOptions() async throws {
         struct Input: AWSEncodableShape {
             let content: String
@@ -96,6 +99,7 @@ class AWSClientTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testClientNoInputNoOutput() async throws {
         let config = createServiceConfig(serviceProtocol: .json(version: "1.1"))
         let client = createAWSClient(credentialProvider: .empty, middlewares: TestEnvironment.middlewares, httpClient: MockHTTPClient())
@@ -110,6 +114,7 @@ class AWSClientTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testClientWithInputNoOutput() async throws {
         enum InputEnum: String, Codable {
             case first
@@ -141,6 +146,7 @@ class AWSClientTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testClientNoInputWithOutput() async throws {
         struct Output: AWSDecodableShape & Encodable {
             let s: String
@@ -170,6 +176,7 @@ class AWSClientTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testBase64Coding() async throws {
         struct Output: AWSDecodableShape & Encodable {
             let data: AWSBase64Data
@@ -200,6 +207,7 @@ class AWSClientTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     func testRequestStreaming(bufferSize: Int, blockSize: Int, serviceConfig: AWSServiceConfig = createServiceConfig()) async throws {
         struct Input: AWSEncodableShape {
             static var _options: AWSShapeOptions { [.allowStreaming] }
@@ -238,12 +246,14 @@ class AWSClientTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testRequestStreaming() async throws {
         try await self.testRequestStreaming(bufferSize: 128 * 1024, blockSize: 16 * 1024)
         try await self.testRequestStreaming(bufferSize: 128 * 1024, blockSize: 17 * 1024)
         try await self.testRequestStreaming(bufferSize: 18 * 1024, blockSize: 47 * 1024)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testRequestS3Streaming() async throws {
         try await self.testRequestStreaming(bufferSize: 128 * 1024, blockSize: 16 * 1024, serviceConfig: createServiceConfig(service: "s3"))
         try await self.testRequestStreaming(bufferSize: 192 * 1024, blockSize: 128 * 1024, serviceConfig: createServiceConfig(service: "s3"))
@@ -256,6 +266,7 @@ class AWSClientTests {
         try await self.testRequestStreaming(bufferSize: 65552, blockSize: 65552, serviceConfig: createServiceConfig(service: "s3"))
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testRequestChunkedStreaming() async throws {
         struct Input: AWSEncodableShape {
             static let _options: AWSShapeOptions = [.allowStreaming, .allowChunkedStreaming, .rawPayload]
@@ -292,6 +303,7 @@ class AWSClientTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testServerError() async throws {
         let count = Atomic(0)
         let mockHTTPClient = MockHTTPClient { request in
@@ -319,6 +331,7 @@ class AWSClientTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testClientRetry() async throws {
         struct Output: AWSDecodableShape, Encodable {
             let s: String
@@ -347,6 +360,7 @@ class AWSClientTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testCustomRetryPolicy() async throws {
         final class TestRetryPolicy: RetryPolicy {
             static let maxRetries: Int = 3
@@ -383,6 +397,7 @@ class AWSClientTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testClientRetryFail() async throws {
         let mockHTTPClient = MockHTTPClient { request in
             MockHTTPClient.AWSError(status: .serviceUnavailable, code: "ServiceUnavailable").response(for: .json(version: "1.1"))
@@ -405,6 +420,7 @@ class AWSClientTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testStreamingResponse() async throws {
         struct Input: AWSEncodableShape {}
         struct Output: AWSDecodableShape {
@@ -452,6 +468,7 @@ class AWSClientTests {
 import ServiceLifecycle
 
 extension AWSClientTests {
+    @available(SotoCore 8.0, *)
     @Test func testServiceLifecycle() async throws {
         var logger = Logger(label: "AWSClient")
         logger.logLevel = .debug

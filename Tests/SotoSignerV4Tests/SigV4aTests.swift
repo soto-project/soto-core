@@ -19,6 +19,7 @@ import Testing
 
 final class SigV4aTests {
 
+    @available(SotoCore 8.0, *)
     @Test func testCompareConstantTime() {
 
         let lhs1: [UInt8] = [0x00, 0x00, 0x00]
@@ -34,6 +35,7 @@ final class SigV4aTests {
 
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testAddOne() {
         #expect([0x00, 0x00, 0x00].addingOne() == [0x00, 0x00, 0x01])
         #expect([0x00, 0x00, 0xFF].addingOne() == [0x00, 0x01, 0x00])
@@ -41,6 +43,7 @@ final class SigV4aTests {
         #expect([0xFF, 0xFF, 0xFF, 0xFF].addingOne() == [0x00, 0x00, 0x00, 0x00])
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testDerivedStaticKey() {
         let accessKey = "AKISORANDOMAASORANDOM"
         let secretAccessKey = "q+jcrXGc+0zWN6uzclKVhvMmUsIfRPa4rlRandom"
@@ -53,6 +56,7 @@ final class SigV4aTests {
         #expect(result.key.rawRepresentation.hexDigest() == expectedPrivateKeyHex)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testDeriveLongKey() {
         let accessKey = """
             AKISORANDOMAASORANDOMFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF\
@@ -70,6 +74,7 @@ final class SigV4aTests {
         #expect(String(decoding: HexEncoding(result.key.rawRepresentation), as: Unicode.UTF8.self) == expectedPrivateKeyHex)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testHexEncoding() {
         #expect(String(decoding: HexEncoding([0]), as: Unicode.UTF8.self) == "00")
         #expect(String(decoding: HexEncoding([1]), as: Unicode.UTF8.self) == "01")

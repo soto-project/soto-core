@@ -26,6 +26,7 @@ import _NIOFileSystem
 
 @Suite(.serialized)
 struct STSAssumeRoleTests {
+    @available(SotoCore 8.0, *)
     @Test func testInternalSTSAssumeRoleProvider() async throws {
         let credentials = STSCredentials(
             accessKeyId: "STSACCESSKEYID",
@@ -56,6 +57,7 @@ struct STSAssumeRoleTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSTSAssumeRoleEnvironmentVariables() async throws {
         Environment.set("arn:aws:iam::000000000000:role/test-sts-role-arn-env-role", for: "AWS_ROLE_ARN")
         Environment.set("testSTSAssumeRoleEnvironmentVariables", for: "AWS_ROLE_SESSION_NAME")
@@ -106,6 +108,7 @@ struct STSAssumeRoleTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSTSAssumeRoleEnvironmentVariablesNoFile() async throws {
         Environment.set("arn:aws:iam::000000000000:role/test-sts-role-arn-env-role", for: "AWS_ROLE_ARN")
         Environment.set("testSTSAssumeRoleEnvironmentVariables", for: "AWS_ROLE_SESSION_NAME")
@@ -137,6 +140,7 @@ struct STSAssumeRoleTests {
 }
 
 // Extend STSAssumeRoleRequest so it can be used with the MockHTTPClient
+@available(SotoCore 8.0, *)
 extension STSAssumeRoleRequest: Decodable {
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -152,6 +156,7 @@ extension STSAssumeRoleRequest: Decodable {
 }
 
 // Extend STSAssumeRoleResponse so it can be used with the MockHTTPClient
+@available(SotoCore 8.0, *)
 extension STSAssumeRoleResponse: Encodable {
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
@@ -164,6 +169,7 @@ extension STSAssumeRoleResponse: Encodable {
 }
 
 // Extend STSAssumeRoleWithWebIdentityResponse so it can be used with the MockHTTPClient
+@available(SotoCore 8.0, *)
 extension STSAssumeRoleWithWebIdentityResponse: Encodable {
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
@@ -176,6 +182,7 @@ extension STSAssumeRoleWithWebIdentityResponse: Encodable {
 }
 
 // Extend STSCredentials so it can be used with the MockHTTPClient
+@available(SotoCore 8.0, *)
 extension STSCredentials: Encodable {
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
@@ -193,6 +200,7 @@ extension STSCredentials: Encodable {
     }
 }
 
+@available(SotoCore 8.0, *)
 extension CredentialProviderFactory {
     /// Internal version of AssumeRole credential provider used by ConfigFileCredentialProvider
     /// - Parameters:

@@ -24,6 +24,7 @@ import FoundationEssentials
 import Foundation
 #endif
 
+@available(SotoCore 8.0, *)
 extension S3Middleware {
     @TaskLocal public static var executionContext: ExecutionContext?
 
@@ -49,6 +50,7 @@ extension S3Middleware {
 /// For responses it
 /// - Fixes up the GetBucketLocation response, so it can be decoded correctly
 /// - Creates error body for notFound responses to HEAD requests
+@available(SotoCore 8.0, *)
 public struct S3Middleware: AWSMiddlewareProtocol {
     public func handle(_ request: AWSHTTPRequest, context: AWSMiddlewareContext, next: AWSMiddlewareNextHandler) async throws -> AWSHTTPResponse {
 

@@ -20,6 +20,7 @@ import Testing
 @testable import SotoCore
 
 struct RuntimeSelectorCredentialProviderTests {
+    @available(SotoCore 8.0, *)
     @Test func testSetupFail() async throws {
         let client = createAWSClient(credentialProvider: .selector(.custom { _ in NullCredentialProvider() }))
         try await withClient(client) {
@@ -31,11 +32,13 @@ struct RuntimeSelectorCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testShutdown() async throws {
         let client = createAWSClient(credentialProvider: .selector(.environment, .configFile()))
         try await client.shutdown()
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testFoundEmptyProvider() async throws {
         let provider: CredentialProviderFactory = .selector(.empty, .environment)
         let client = createAWSClient(credentialProvider: provider)
@@ -49,6 +52,7 @@ struct RuntimeSelectorCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testFoundSelectorWithOneProvider() async throws {
         let provider: CredentialProviderFactory = .selector(.empty)
         let client = createAWSClient(credentialProvider: provider)
@@ -59,6 +63,7 @@ struct RuntimeSelectorCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEC2Provider() async throws {
         let customEC2: CredentialProviderFactory = .custom { context in
             let client = InstanceMetaDataClient(httpClient: context.httpClient)
@@ -77,6 +82,7 @@ struct RuntimeSelectorCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testConfigFileProvider() async throws {
         let credentials = """
             [default]
@@ -99,6 +105,7 @@ struct RuntimeSelectorCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testConfigFileProviderFail() async throws {
         let client = createAWSClient(credentialProvider: .selector(.configFile(credentialsFilePath: "nonExistentCredentialFile"), .empty))
         try await withClient(client) {

@@ -148,6 +148,9 @@ struct InstanceMetaDataClient: MetadataClient {
     typealias MetaData = InstanceMetaData
 
     static let Host = "http://169.254.169.254"
+    static let IPv6Host = "http://[fd00:ec2::254]"
+    static let EndpointEnvironmentName = "AWS_EC2_METADATA_SERVICE_ENDPOINT"
+    static let EndpointModeEnvironmentName = "AWS_EC2_METADATA_SERVICE_ENDPOINT_MODE"
     static let CredentialUri = "/latest/meta-data/iam/security-credentials/"
     static let TokenUri = "/latest/api/token"
     static let TokenTimeToLiveHeader = [HTTPField.Name("X-aws-ec2-metadata-token-ttl-seconds"): "21600"]
@@ -192,9 +195,31 @@ struct InstanceMetaDataClient: MetadataClient {
     let httpClient: any AWSHTTPClient
     let host: String
 
-    init(httpClient: any AWSHTTPClient, host: String = InstanceMetaDataClient.Host) {
+    /// - Parameters:
+    ///   - httpClient: HTTP client used to call the metadata service.
+    ///   - host: Metadata service endpoint. When `nil` the endpoint comes from the
+    ///     `AWS_EC2_METADATA_SERVICE_ENDPOINT` and `AWS_EC2_METADATA_SERVICE_ENDPOINT_MODE`
+    ///     environment variables.
+    init(httpClient: any AWSHTTPClient, host: String? = nil) {
         self.httpClient = httpClient
-        self.host = host
+        self.host = host ?? Self.resolveHost()
+    }
+
+    /// Work out the metadata service endpoint.
+    ///
+    /// `AWS_EC2_METADATA_SERVICE_ENDPOINT` wins when it holds a valid URL. Otherwise
+    /// `AWS_EC2_METADATA_SERVICE_ENDPOINT_MODE` selects the IPv4 (default) or IPv6 address.
+    static func resolveHost(
+        endpoint: String? = Environment[EndpointEnvironmentName],
+        mode: String? = Environment[EndpointModeEnvironmentName]
+    ) -> String {
+        if let endpoint, let url = URL(string: endpoint), url.host != nil {
+            return endpoint.hasSuffix("/") ? String(endpoint.dropLast()) : endpoint
+        }
+        if let mode, mode.lowercased() == "ipv6" {
+            return Self.IPv6Host
+        }
+        return Self.Host
     }
 
     func getMetaData(logger: Logger) async throws -> InstanceMetaData {

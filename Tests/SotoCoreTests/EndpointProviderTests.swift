@@ -82,92 +82,137 @@ struct EndpointProviderTests {
         options: AWSServiceConfig.Options,
         endpoint: String
     ) async throws {
-        let client = createAWSClient(credentialProvider: .empty)
-        try await withClient(client) {
-            let serviceConfig = createServiceConfig(
-                region: region,
-                service: service,
-                endpointProviders: .init(StandardEndpointProvider()),
-                options: options
-            )
-            let service = TestService(client: client, config: serviceConfig)
-            #expect(service.endpoint == endpoint)
-        }
+        let serviceConfig = createServiceConfig(
+            region: region,
+            service: service,
+            endpointProviders: .init(StandardEndpointProvider()),
+            options: options
+        )
+        #expect(serviceConfig.endpoint == endpoint)
     }
 
     @Test
     func standardEndpointPartitionException() async throws {
-        let client = createAWSClient(credentialProvider: .empty)
-        try await withClient(client) {
-            let serviceConfig = createServiceConfig(
-                region: .useast2,
-                service: "s3",
-                endpointProviders:
-                    .init(
-                        StandardEndpointProvider(partitionSpecialCases: [
-                            .aws: [.init(endpoint: .init("https://{service}-custom.{region}.{dnsSuffix}"))]
-                        ])
-                    ),
-                options: []
-            )
-            let service = TestService(client: client, config: serviceConfig)
-            #expect(service.endpoint == "https://s3-custom.us-east-2.amazonaws.com")
-        }
+        let serviceConfig = createServiceConfig(
+            region: .useast2,
+            service: "s3",
+            endpointProviders:
+                .init(
+                    StandardEndpointProvider(partitionSpecialCases: [
+                        .aws: [.init(endpoint: .init("https://{service}-custom.{region}.{dnsSuffix}"))]
+                    ])
+                ),
+            options: []
+        )
+        #expect(serviceConfig.endpoint == "https://s3-custom.us-east-2.amazonaws.com")
     }
 
     @Test
     func standardEndpointRegionException() async throws {
-        let client = createAWSClient(credentialProvider: .empty)
-        try await withClient(client) {
-            let serviceConfig = createServiceConfig(
-                region: .useast2,
-                service: "s3",
-                endpointProviders:
-                    .init(
-                        StandardEndpointProvider(regionSpecialCases: [
-                            .useast2: [.init(endpoint: .init("https://{service}-custom.us-east-1.{dnsSuffix}"), signingRegion: .useast1)]
-                        ])
-                    ),
-                options: []
-            )
-            let service = TestService(client: client, config: serviceConfig)
-            #expect(service.endpoint == "https://s3-custom.us-east-1.amazonaws.com")
-            #expect(service.region == .useast1)
-        }
+        let serviceConfig = createServiceConfig(
+            region: .useast2,
+            service: "s3",
+            endpointProviders:
+                .init(
+                    StandardEndpointProvider(regionSpecialCases: [
+                        .useast2: [.init(endpoint: .init("https://{service}-custom.us-east-1.{dnsSuffix}"), signingRegion: .useast1)]
+                    ])
+                ),
+            options: []
+        )
+        #expect(serviceConfig.endpoint == "https://s3-custom.us-east-1.amazonaws.com")
+        #expect(serviceConfig.region == .useast1)
+    }
+
+    @Test(arguments: [
+        (
+            StandardPartitionEndpointProvider.EndpointPatternType.serviceDNSSuffix, Region.uswest1, AWSServiceConfig.Options(),
+            "https://test.amazonaws.com", Region.useast1
+        ),
+        (.serviceDNSSuffix, .cnnorth1, .useDualStackEndpoint, "https://test.api.amazonwebservices.com.cn", .cnnorthwest1),
+        (.serviceRegionDNSSuffix, .euwest1, .useFipsEndpoint, "https://test-fips.us-east-1.amazonaws.com", .useast1),
+        (.awsRecommended, .euwest1, .useFipsEndpoint, "https://test-fips.global.amazonaws.com", .useast1),
+        (.awsRecommended, .usgoveast1, .init(), "https://test.us-gov.amazonaws.com", .usgovwest1),
+        (.awsRecommended, .usisoeast1, .useDualStackEndpoint, "https://test.global.api.aws.ic.gov", .usisoeast1),
+    ])
+    func standardPartitionEndpointDNSSuffix(
+        endpointPatternType: StandardPartitionEndpointProvider.EndpointPatternType,
+        region: Region,
+        options: AWSServiceConfig.Options,
+        endpoint: String,
+        partitionRegion: Region
+    ) async throws {
+        let serviceConfig = createServiceConfig(
+            region: region,
+            service: "test",
+            endpointProviders:
+                .init(StandardPartitionEndpointProvider(endpointPatternType: endpointPatternType)),
+            options: options
+        )
+        #expect(serviceConfig.endpoint == endpoint)
+        #expect(serviceConfig.region == partitionRegion)
+    }
+
+    @Test
+    func standardPartitionEndpointRegionException() async throws {
+        let serviceConfig = createServiceConfig(
+            region: .cnnorthwest1,
+            service: "iam",
+            endpointProviders:
+                .init(
+                    StandardPartitionEndpointProvider(
+                        endpointPatternType: .serviceDNSSuffix,
+                        partitionEndpointSpecialCases: [.awscn: [.init(region: .cnnorth1)]]
+                    )
+                ),
+            options: []
+        )
+        #expect(serviceConfig.endpoint == "https://iam.amazonaws.com.cn")
+        #expect(serviceConfig.region == .cnnorth1)
+    }
+
+    @Test
+    func standardPartitionEndpointEndpointException() async throws {
+        let serviceConfig = createServiceConfig(
+            region: .cnnorthwest1,
+            service: "iam",
+            endpointProviders:
+                .init(
+                    StandardPartitionEndpointProvider(
+                        endpointPatternType: .serviceDNSSuffix,
+                        partitionEndpointSpecialCases: [.awscn: [.init(endpoint: "https://{service}.{dnsSuffix}")]]
+                    )
+                ),
+            options: []
+        )
+        #expect(serviceConfig.endpoint == "https://iam.amazonaws.com.cn")
+        #expect(serviceConfig.region == .cnnorthwest1)
     }
 
     @Test func classicPartitionEndpoint() async throws {
-        let client = createAWSClient(credentialProvider: .empty)
-        try await withClient(client) {
-            let serviceConfig = createServiceConfig(
-                region: .uswest2,
-                endpointProviders: .init(
-                    ClassicEndpointProvider(
-                        serviceEndpoints: ["aws-global": "aws-global.com"],
-                        partitionEndpoints: [.aws: (endpoint: "aws-global", region: .uswest2)]
-                    )
+        let serviceConfig = createServiceConfig(
+            region: .uswest2,
+            endpointProviders: .init(
+                ClassicEndpointProvider(
+                    serviceEndpoints: ["aws-global": "aws-global.com"],
+                    partitionEndpoints: [.aws: (endpoint: "aws-global", region: .uswest2)]
                 )
             )
-            let service = TestService(client: client, config: serviceConfig)
-            #expect(service.endpoint == "https://aws-global.com")
-            #expect(service.region == .uswest2)
-        }
+        )
+        #expect(serviceConfig.endpoint == "https://aws-global.com")
+        #expect(serviceConfig.region == .uswest2)
     }
 
     @Test func classicFallback() async throws {
-        let client = createAWSClient(credentialProvider: .empty)
-        try await withClient(client) {
-            let serviceConfig = createServiceConfig(
-                region: .uswest2,
-                service: "test",
-                endpointProviders: .init(
-                    ClassicEndpointProvider(serviceEndpoints: ["us-east-1": "test.us-east-1.com"])
-                )
+        let serviceConfig = createServiceConfig(
+            region: .uswest2,
+            service: "test",
+            endpointProviders: .init(
+                ClassicEndpointProvider(serviceEndpoints: ["us-east-1": "test.us-east-1.com"])
             )
-            let service = TestService(client: client, config: serviceConfig)
-            #expect(service.endpoint == "https://test.us-west-2.amazonaws.com")
-            #expect(service.region == .uswest2)
-        }
+        )
+        #expect(serviceConfig.endpoint == "https://test.us-west-2.amazonaws.com")
+        #expect(serviceConfig.region == .uswest2)
     }
 
     #if !os(Android)
@@ -190,73 +235,57 @@ struct EndpointProviderTests {
     #endif
 
     @Test func classicVariantEndpoint() async throws {
-        let client = createAWSClient(credentialProvider: .empty)
-        try await withClient(client) {
-            let serviceConfig = createServiceConfig(
-                region: .cacentral1,
-                endpointProviders: .init(
-                    ClassicEndpointProvider(
-                        variantEndpoints: [.fips: .init(endpoints: ["ca-central-1": "my-service-fips.com"])]
-                    )
-                ),
-                options: .useFipsEndpoint
-            )
-            let service = TestService(client: client, config: serviceConfig)
-            #expect(service.endpoint == "https://my-service-fips.com")
-        }
+        let serviceConfig = createServiceConfig(
+            region: .cacentral1,
+            endpointProviders: .init(
+                ClassicEndpointProvider(
+                    variantEndpoints: [.fips: .init(endpoints: ["ca-central-1": "my-service-fips.com"])]
+                )
+            ),
+            options: .useFipsEndpoint
+        )
+        #expect(serviceConfig.endpoint == "https://my-service-fips.com")
     }
 
     @Test func classicVariantCallbackEndpoint() async throws {
-        let client = createAWSClient(credentialProvider: .empty)
-        try await withClient(client) {
-            let serviceConfig = createServiceConfig(
-                region: .euwest3,
-                service: "my-service",
-                endpointProviders:
-                    .init(
-                        ClassicEndpointProvider(
-                            variantEndpoints: [.fips: .init(defaultEndpoint: { "my-service-fips.\($0).aws.com" })]
-                        )
-                    ),
-                options: .useFipsEndpoint
-            )
-            let service = TestService(client: client, config: serviceConfig)
-            #expect(service.endpoint == "https://my-service-fips.eu-west-3.aws.com")
-        }
+        let serviceConfig = createServiceConfig(
+            region: .euwest3,
+            service: "my-service",
+            endpointProviders:
+                .init(
+                    ClassicEndpointProvider(
+                        variantEndpoints: [.fips: .init(defaultEndpoint: { "my-service-fips.\($0).aws.com" })]
+                    )
+                ),
+            options: .useFipsEndpoint
+        )
+        #expect(serviceConfig.endpoint == "https://my-service-fips.eu-west-3.aws.com")
     }
 
     @Test func classicVariantPartitionEndpoint() async throws {
-        let client = createAWSClient(credentialProvider: .empty)
-        try await withClient(client) {
-            let serviceConfig = createServiceConfig(
-                region: .uswest2,
-                endpointProviders: .init(
-                    ClassicEndpointProvider(
-                        serviceEndpoints: ["aws-global": "aws-global.com"],
-                        partitionEndpoints: [.aws: (endpoint: "aws-global", region: .uswest2)],
-                        variantEndpoints: [.fips: .init(endpoints: ["aws-global": "aws-fips-global.com"])]
-                    )
-                ),
-                options: .useFipsEndpoint
-            )
-            let service = TestService(client: client, config: serviceConfig)
-            #expect(service.endpoint == "https://aws-fips-global.com")
-            #expect(service.region == .uswest2)
-        }
+        let serviceConfig = createServiceConfig(
+            region: .uswest2,
+            endpointProviders: .init(
+                ClassicEndpointProvider(
+                    serviceEndpoints: ["aws-global": "aws-global.com"],
+                    partitionEndpoints: [.aws: (endpoint: "aws-global", region: .uswest2)],
+                    variantEndpoints: [.fips: .init(endpoints: ["aws-global": "aws-fips-global.com"])]
+                )
+            ),
+            options: .useFipsEndpoint
+        )
+        #expect(serviceConfig.endpoint == "https://aws-fips-global.com")
+        #expect(serviceConfig.region == .uswest2)
     }
 
     @Test func dualStackOnly() async throws {
-        let client = createAWSClient(credentialProvider: .empty)
-        try await withClient(client) {
-            let serviceConfig = createServiceConfig(
-                region: .uswest2,
-                service: "test",
-                endpointProviders: .init(DualStackOnlyEndpointProvider(StandardEndpointProvider())),
-                options: .useFipsEndpoint
-            )
-            let service = TestService(client: client, config: serviceConfig)
-            #expect(service.endpoint == "https://test-fips.us-west-2.api.aws")
-        }
+        let serviceConfig = createServiceConfig(
+            region: .uswest2,
+            service: "test",
+            endpointProviders: .init(DualStackOnlyEndpointProvider(StandardEndpointProvider())),
+            options: .useFipsEndpoint
+        )
+        #expect(serviceConfig.endpoint == "https://test-fips.us-west-2.api.aws")
     }
 
     @Suite(.serialized)

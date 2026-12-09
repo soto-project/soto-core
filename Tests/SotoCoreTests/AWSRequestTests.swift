@@ -961,6 +961,7 @@ class AWSRequestTests {
         #expect(request?.headers[.xAmzChecksumSHA256] == "QTQclc9fXffjuWqvYJnh/EUMgSdZcp1uOoUeq4SmiFY=")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testXXHASH64Checksum() {
         struct Input: AWSEncodableShape {
             static let _options: AWSShapeOptions = .checksumHeader
@@ -984,6 +985,7 @@ class AWSRequestTests {
         #expect(request?.headers[.xAmzChecksumXXHASH64] == "R+oh5RLZ6s8=")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testXXHASH3Checksum() {
         struct Input: AWSEncodableShape {
             static let _options: AWSShapeOptions = .checksumHeader
@@ -1007,6 +1009,7 @@ class AWSRequestTests {
         #expect(request?.headers[.xAmzChecksumXXHASH3] == "u8DpeCCkx4M=")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testXXHASH128Checksum() {
         struct Input: AWSEncodableShape {
             static let _options: AWSShapeOptions = .checksumHeader

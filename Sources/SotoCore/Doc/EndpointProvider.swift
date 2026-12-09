@@ -101,6 +101,7 @@ public struct StandardEndpointProvider: EndpointProvider {
 /// Standard partitional endpoint provider
 ///
 /// See https://smithy.io/2.0/aws/aws-endpoints-region.html#aws-endpoints-standardpartitionalendpoints-trait
+@available(SotoCore 8.0, *)
 public struct StandardPartitionEndpointProvider: EndpointProvider {
     public enum EndpointPatternType: Sendable {
         case serviceDNSSuffix

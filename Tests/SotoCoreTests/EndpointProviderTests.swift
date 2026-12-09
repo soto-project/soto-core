@@ -133,6 +133,7 @@ struct EndpointProviderTests {
         #expect(serviceConfig.region == .useast1)
     }
 
+    @available(SotoCore 8.0, *)
     @Test(arguments: [
         (
             StandardPartitionEndpointProvider.EndpointPatternType.serviceDNSSuffix, Region.uswest1, AWSServiceConfig.Options(),
@@ -162,6 +163,7 @@ struct EndpointProviderTests {
         #expect(serviceConfig.region == partitionRegion)
     }
 
+    @available(SotoCore 8.0, *)
     @Test
     func standardPartitionEndpointRegionException() async throws {
         let serviceConfig = createServiceConfig(
@@ -180,6 +182,7 @@ struct EndpointProviderTests {
         #expect(serviceConfig.region == .cnnorth1)
     }
 
+    @available(SotoCore 8.0, *)
     @Test
     func standardPartitionEndpointEndpointException() async throws {
         let serviceConfig = createServiceConfig(

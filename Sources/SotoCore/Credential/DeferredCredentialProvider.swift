@@ -43,7 +43,7 @@ public final class DeferredCredentialProvider: CredentialProvider {
     public func shutdown() async throws {
         self.getCredentialTask.cancel()
         // ensure internal credential provider is not still running
-        _ = try? await self.getCredential(logger: AWSClient.loggingDisabled)
+        _ = try? await self.getCredential(logger: .current)
         try await self.provider.shutdown()
     }
 

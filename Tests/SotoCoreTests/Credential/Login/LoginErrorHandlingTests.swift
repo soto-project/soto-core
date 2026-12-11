@@ -47,6 +47,7 @@ final class LoginErrorHandlingTests {
     }
 
     @Test("Handle TOKEN_EXPIRED error correctly")
+    @available(SotoCore 8.0, *)
     func handleTokenExpiredError() async throws {
         let tempDirectory = try createTempDirectory()
         defer { removeTempDirectory(tempDirectory) }
@@ -110,6 +111,7 @@ final class LoginErrorHandlingTests {
     }
 
     @Test("Handle USER_CREDENTIALS_CHANGED error correctly")
+    @available(SotoCore 8.0, *)
     func handleUserCredentialsChangedError() async throws {
         let tempDirectory = try createTempDirectory()
         defer { removeTempDirectory(tempDirectory) }
@@ -170,6 +172,7 @@ final class LoginErrorHandlingTests {
     }
 
     @Test("Handle INSUFFICIENT_PERMISSIONS error correctly")
+    @available(SotoCore 8.0, *)
     func handleInsufficientPermissionsError() async throws {
         let tempDirectory = try createTempDirectory()
         defer { removeTempDirectory(tempDirectory) }

@@ -129,6 +129,7 @@ struct PaginateTests {
             .split(separator: " ").map { String($0) }
     ).map { $0 }
 
+    @available(SotoCore 8.0, *)
     func stringListServerProcess(_ input: PaginateService.StringListInput) throws -> PaginateService.StringListOutput {
         // send part of array of numbers based on input startIndex and pageSize
         var startIndex = 0
@@ -152,6 +153,7 @@ struct PaginateTests {
         return PaginateService.StringListOutput(array: array, outputToken: outputToken)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testIntegerTokenPaginate() async throws {
         // paginate input
         let input = PaginateService.CounterInput(inputToken: nil, pageSize: 4)
@@ -185,6 +187,7 @@ struct PaginateTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testStringTokenPaginate() async throws {
         // paginate input
         let input = PaginateService.StringListInput(inputToken: nil, pageSize: 5)
@@ -206,6 +209,7 @@ struct PaginateTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testPaginateError() async throws {
         // paginate input
         let input = PaginateService.StringListInput(inputToken: nil, pageSize: 5)
@@ -228,6 +232,7 @@ struct PaginateTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testPaginateErrorAfterFirstRequest() async throws {
         let count = Atomic(0)
         // paginate input

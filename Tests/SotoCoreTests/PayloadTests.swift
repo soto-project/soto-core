@@ -22,7 +22,9 @@ import Testing
 @testable import SotoCore
 
 struct PayloadTests {
+    @available(SotoCore 8.0, *)
     func testRequestPayload(_ payload: AWSHTTPBody, expectedResult: String) async throws {
+        @available(SotoCore 8.0, *)
         struct DataPayload: AWSEncodableShape {
             var _payload: AWSHTTPBody { self.data }
             let data: AWSHTTPBody
@@ -56,21 +58,26 @@ struct PayloadTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testDataRequestPayload() async throws {
         try await self.testRequestPayload(.init(bytes: Data("testDataPayload".utf8)), expectedResult: "testDataPayload")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testStringRequestPayload() async throws {
         try await self.testRequestPayload(.init(string: "testStringPayload"), expectedResult: "testStringPayload")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testByteBufferRequestPayload() async throws {
         var byteBuffer = ByteBufferAllocator().buffer(capacity: 32)
         byteBuffer.writeString("testByteBufferPayload")
         try await self.testRequestPayload(.init(buffer: byteBuffer), expectedResult: "testByteBufferPayload")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testResponsePayload() async throws {
+        @available(SotoCore 8.0, *)
         struct Output: AWSDecodableShape {
             static let _options: AWSShapeOptions = .rawPayload
             let payload: AWSHTTPBody

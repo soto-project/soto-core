@@ -16,6 +16,7 @@ import Logging
 import SotoSignerV4
 
 /// Middleware that SigV4 signs an HTTP request
+@available(SotoCore 8.0, *)
 struct SigningMiddleware: AWSMiddlewareProtocol {
     @usableFromInline
     let credentialProvider: any CredentialProvider

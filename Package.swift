@@ -15,21 +15,28 @@
 
 import PackageDescription
 
-let swiftSettings: [SwiftSetting] = [
-    .enableUpcomingFeature("ExistentialAny"),
-    .enableUpcomingFeature("MemberImportVisibility"),
-    .enableUpcomingFeature("InternalImportsByDefault"),
-    .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
-    .enableExperimentalFeature("Lifetimes"),
+/// Minimum OS versions for the SotoCore API. Use `@available(SotoCore 8.0, *)` instead of
+/// repeating the version list.
+let availabilitySettings: [SwiftSetting] = [
+    .enableExperimentalFeature("AvailabilityMacro=SotoCore 8.0:macOS 15, iOS 18, tvOS 18, watchOS 11")
 ]
+
+let swiftSettings: [SwiftSetting] =
+    availabilitySettings + [
+        .enableUpcomingFeature("ExistentialAny"),
+        .enableUpcomingFeature("MemberImportVisibility"),
+        .enableUpcomingFeature("InternalImportsByDefault"),
+        .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+        .enableExperimentalFeature("Lifetimes"),
+    ]
 
 let package = Package(
     name: "soto-core",
     platforms: [
-        .macOS(.v15),
-        .iOS(.v18),
-        .tvOS(.v18),
-        .watchOS(.v11),
+        .macOS(.v13),
+        .iOS(.v16),
+        .tvOS(.v16),
+        .watchOS(.v9),
     ],
     products: [
         .library(name: "SotoCore", targets: ["SotoCore"]),
@@ -129,7 +136,8 @@ let package = Package(
                 .product(name: "NIOHTTP1", package: "swift-nio"),
                 .product(name: "NIOPosix", package: "swift-nio"),
                 .product(name: "NIOTestUtils", package: "swift-nio"),
-            ]
+            ],
+            swiftSettings: availabilitySettings
         ),
         .target(
             name: "SotoXML",

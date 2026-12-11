@@ -27,6 +27,7 @@ import Testing
 @testable import SotoCore
 
 struct LoggingTests {
+    @available(SotoCore 8.0, *)
     @Test func testRequestIdIncrements() async throws {
         let inMemoryLogging = InMemoryLogHandler()
         var logger = Logger(label: "LoggingTests", factory: { _ in inMemoryLogging })
@@ -53,6 +54,7 @@ struct LoggingTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testAWSRequestResponse() async throws {
         let inMemoryLogging = InMemoryLogHandler()
         var logger = Logger(label: "LoggingTests", factory: { _ in inMemoryLogging })
@@ -88,6 +90,7 @@ struct LoggingTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testAWSError() async throws {
         let inMemoryLogging = InMemoryLogHandler()
         var logger = Logger(label: "LoggingTests", factory: { _ in inMemoryLogging })
@@ -113,7 +116,9 @@ struct LoggingTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testRetryRequest() async throws {
+        @available(SotoCore 8.0, *)
         struct TestError: Error {}
         let inMemoryLogging = InMemoryLogHandler()
         var logger = Logger(label: "LoggingTests", factory: { _ in inMemoryLogging })
@@ -144,6 +149,7 @@ struct LoggingTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testNoCredentialProvider() async throws {
         let inMemoryLogging = InMemoryLogHandler()
         var logger = Logger(label: "LoggingTests", factory: { _ in inMemoryLogging })
@@ -164,6 +170,7 @@ struct LoggingTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testRequestLogLevel() async throws {
         let inMemoryLogging = InMemoryLogHandler()
         var logger = Logger(label: "LoggingTests", factory: { _ in inMemoryLogging })
@@ -192,7 +199,9 @@ struct LoggingTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testLoggingMiddleware() async throws {
+        @available(SotoCore 8.0, *)
         struct Output: AWSDecodableShape & Encodable {
             let s: String
         }

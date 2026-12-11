@@ -26,6 +26,7 @@ import _NIOFileSystem
 
 @Suite(.serialized)
 struct STSAssumeRoleTests {
+    @available(SotoCore 8.0, *)
     @Test func testInternalSTSAssumeRoleProvider() async throws {
         let credentials = STSCredentials(
             accessKeyId: "STSACCESSKEYID",
@@ -56,6 +57,7 @@ struct STSAssumeRoleTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSTSAssumeRoleEnvironmentVariables() async throws {
         Environment.set("arn:aws:iam::000000000000:role/test-sts-role-arn-env-role", for: "AWS_ROLE_ARN")
         Environment.set("testSTSAssumeRoleEnvironmentVariables", for: "AWS_ROLE_SESSION_NAME")
@@ -106,6 +108,7 @@ struct STSAssumeRoleTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSTSAssumeRoleEnvironmentVariablesNoFile() async throws {
         Environment.set("arn:aws:iam::000000000000:role/test-sts-role-arn-env-role", for: "AWS_ROLE_ARN")
         Environment.set("testSTSAssumeRoleEnvironmentVariables", for: "AWS_ROLE_SESSION_NAME")
@@ -199,6 +202,7 @@ extension CredentialProviderFactory {
     ///   - request: AssumeRole request structure
     ///   - credentialProvider: Credential provider used in client that runs the AssumeRole operation
     ///   - region: Region to run request in
+    @available(SotoCore 8.0, *)
     static func internalSTSAssumeRole(
         roleArn: String,
         roleSessionName: String,

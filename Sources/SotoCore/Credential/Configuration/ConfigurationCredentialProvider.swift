@@ -17,6 +17,7 @@
 public import Configuration
 public import NIOPosix
 
+@available(SotoCore 8.0, *)
 extension CredentialProviderFactory {
     /// Get credentials from a swift-configuration `ConfigReader`.
     ///

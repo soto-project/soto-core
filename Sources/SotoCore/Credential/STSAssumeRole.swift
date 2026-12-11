@@ -163,6 +163,7 @@ struct STSAssumeRoleCredentialProvider: CredentialProviderWithClient {
     let client: AWSClient
     let config: AWSServiceConfig
 
+    @available(SotoCore 8.0, *)
     init(
         roleArn: String,
         roleSessionName: String,
@@ -185,6 +186,7 @@ struct STSAssumeRoleCredentialProvider: CredentialProviderWithClient {
         )
     }
 
+    @available(SotoCore 8.0, *)
     init(
         roleArn: String,
         roleSessionName: String,
@@ -280,6 +282,7 @@ struct STSAssumeRoleCredentialProvider: CredentialProviderWithClient {
 }
 
 extension STSAssumeRoleCredentialProvider {
+    @available(SotoCore 8.0, *)
     static func fromEnvironment(
         context: CredentialProviderFactory.Context,
         endpoint: String? = nil,

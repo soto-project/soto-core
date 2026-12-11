@@ -33,11 +33,13 @@ import Foundation
 struct ConfigFileCredentialProviderTests {
     // MARK: - Credential Provider
 
+    @available(SotoCore 8.0, *)
     func makeContext() -> CredentialProviderFactory.Context {
         let httpClient = MockHTTPClient { _ in fatalError() }
         return .init(httpClient: httpClient, logger: TestEnvironment.logger, options: .init())
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testCredentialProviderStatic() async throws {
         let credentials = ConfigFileLoader.SharedCredentials.staticCredential(
             accessKeyId: "foo",
@@ -57,6 +59,7 @@ struct ConfigFileCredentialProviderTests {
         try await provider.shutdown()
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testCredentialProviderSTSAssumeRole() async throws {
         let credentials = ConfigFileLoader.SharedCredentials.assumeRole(
             roleArn: "arn",
@@ -105,6 +108,7 @@ struct ConfigFileCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testCredentialProviderTagsErrorsWithProfileFromFile() async throws {
         // Integration check: loading via the file overload must produce a `ProfileScopedCredentialProvider`
         // bound to the requested profile, so any failure from inside the chain surfaces with that profile.
@@ -136,6 +140,7 @@ struct ConfigFileCredentialProviderTests {
 
     // MARK: - Config File Credentials Provider
 
+    @available(SotoCore 8.0, *)
     @Test func testConfigFileSuccess() async throws {
         let credentials = """
             [default]
@@ -161,6 +166,7 @@ struct ConfigFileCredentialProviderTests {
         #expect(credential.secretAccessKey == "AWSSECRETACCESSKEY")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testConfigFileNotAvailable() async {
         let credentialsFilename = "credentials_\(#function)"
         let credentialsFilenameURL = URL(fileURLWithPath: credentialsFilename)
@@ -185,6 +191,7 @@ struct ConfigFileCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testConfigFileShutdown() async {
         let client = createAWSClient(credentialProvider: .configFile())
         await #expect(throws: Never.self) { try await client.shutdown() }
@@ -192,6 +199,7 @@ struct ConfigFileCredentialProviderTests {
 
     // MARK: - Role ARN Credential
 
+    @available(SotoCore 8.0, *)
     @Test func testRoleARNSourceProfile() async throws {
         let profile = "user1"
 

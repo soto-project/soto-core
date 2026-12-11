@@ -24,6 +24,7 @@ import FoundationEssentials
 import Foundation
 #endif
 
+@available(SotoCore 8.0, *)
 extension AsyncHTTPClient.HTTPClient: AWSHTTPClient {
     /// Execute HTTP request
     /// - Parameters:

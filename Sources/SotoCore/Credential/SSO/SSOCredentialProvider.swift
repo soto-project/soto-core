@@ -293,6 +293,7 @@ extension CredentialProviderFactory {
     /// - Parameters:
     ///   - profileName: Name of the profile in ~/.aws/config (defaults to "default")
     /// - Returns: A credential provider factory
+    @available(SotoCore 8.0, *)
     public static func sso(
         profileName: String? = nil
     ) -> CredentialProviderFactory {

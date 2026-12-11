@@ -38,6 +38,7 @@ import Foundation
     }
 }
 
+@available(SotoCore 8.0, *)
 public func createAWSClient(
     credentialProvider: CredentialProviderFactory = .default,
     retryPolicy: any RetryPolicy = .noRetry,
@@ -56,6 +57,7 @@ public func createAWSClient(
     )
 }
 
+@available(SotoCore 8.0, *)
 public func createServiceConfig<each Provider: EndpointProvider>(
     region: Region? = nil,
     serviceShapeName: String? = nil,

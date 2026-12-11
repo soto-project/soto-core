@@ -65,6 +65,7 @@ public final class AWSClient: Sendable {
     ///     - options: Configuration flags
     ///     - httpClient: HTTPClient to use.
     ///     - logger: Logger used to log background AWSClient events
+    @available(SotoCore 8.0, *)
     public init(
         credentialProvider credentialProviderFactory: CredentialProviderFactory = .default,
         retryPolicy: some RetryPolicy = .default,
@@ -100,6 +101,7 @@ public final class AWSClient: Sendable {
     ///     - options: Configuration flags
     ///     - httpClient: HTTPClient to use.
     ///     - logger: Logger used to log background AWSClient events
+    @available(SotoCore 8.0, *)
     public init(
         credentialProvider credentialProviderFactory: CredentialProviderFactory = .default,
         retryPolicy: some RetryPolicy = .default,

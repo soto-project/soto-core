@@ -56,6 +56,7 @@ struct InstanceMetaDataEndpointTests {
         #expect(url.host == "fd00:ec2::254")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func defaultInitUsesEnvironmentVariables() throws {
         Environment.set("IPv6", for: InstanceMetaDataClient.EndpointModeEnvironmentName)
         defer { Environment.unset(name: InstanceMetaDataClient.EndpointModeEnvironmentName) }

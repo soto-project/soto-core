@@ -247,6 +247,7 @@ public struct DualStackOnlyEndpointProvider<Base: EndpointProvider>: EndpointPro
 /// Internally used by AWSServiceConfig . This combines multiple endpoint providers in a variadic list.
 ///
 /// The first provider to return an endpoint or different region is the one that is chosen
+@available(SotoCore 8.0, *)
 public struct EndpointProviderList<each Providers: EndpointProvider>: EndpointProvider {
     let providers: (repeat each Providers)
 

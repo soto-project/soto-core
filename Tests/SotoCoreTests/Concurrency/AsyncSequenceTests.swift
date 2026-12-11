@@ -74,7 +74,6 @@ final class AsyncSequenceTests {
     }
 }
 
-@available(SotoCore 8.0, *)
 struct TestByteBufferSequence: AsyncSequence {
     typealias Element = ByteBuffer
     let source: ByteBuffer

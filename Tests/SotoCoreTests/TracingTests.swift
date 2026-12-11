@@ -71,7 +71,6 @@ struct TracingTests {
     }
 }
 
-@available(SotoCore 8.0, *)
 private func XCTAssertSpanAttributesEqual(
     _ lhs: @autoclosure () -> SpanAttributes,
     _ rhs: @autoclosure () -> [String: SpanAttribute],

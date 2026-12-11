@@ -140,7 +140,6 @@ struct STSAssumeRoleTests {
 }
 
 // Extend STSAssumeRoleRequest so it can be used with the MockHTTPClient
-@available(SotoCore 8.0, *)
 extension STSAssumeRoleRequest: Decodable {
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -156,7 +155,6 @@ extension STSAssumeRoleRequest: Decodable {
 }
 
 // Extend STSAssumeRoleResponse so it can be used with the MockHTTPClient
-@available(SotoCore 8.0, *)
 extension STSAssumeRoleResponse: Encodable {
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
@@ -169,7 +167,6 @@ extension STSAssumeRoleResponse: Encodable {
 }
 
 // Extend STSAssumeRoleWithWebIdentityResponse so it can be used with the MockHTTPClient
-@available(SotoCore 8.0, *)
 extension STSAssumeRoleWithWebIdentityResponse: Encodable {
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
@@ -182,7 +179,6 @@ extension STSAssumeRoleWithWebIdentityResponse: Encodable {
 }
 
 // Extend STSCredentials so it can be used with the MockHTTPClient
-@available(SotoCore 8.0, *)
 extension STSCredentials: Encodable {
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
@@ -200,13 +196,13 @@ extension STSCredentials: Encodable {
     }
 }
 
-@available(SotoCore 8.0, *)
 extension CredentialProviderFactory {
     /// Internal version of AssumeRole credential provider used by ConfigFileCredentialProvider
     /// - Parameters:
     ///   - request: AssumeRole request structure
     ///   - credentialProvider: Credential provider used in client that runs the AssumeRole operation
     ///   - region: Region to run request in
+    @available(SotoCore 8.0, *)
     static func internalSTSAssumeRole(
         roleArn: String,
         roleSessionName: String,

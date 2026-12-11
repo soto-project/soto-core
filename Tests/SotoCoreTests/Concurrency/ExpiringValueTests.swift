@@ -20,7 +20,6 @@ import Testing
 
 final class ExpiringValueTests {
     /// Test value returned from closure is given back
-    @available(SotoCore 8.0, *)
     @Test func testValue() async throws {
         let expiringValue = ExpiringValue<Int>()
         let value = try await expiringValue.getValue {
@@ -31,7 +30,6 @@ final class ExpiringValueTests {
     }
 
     /// Test an expired value is updated
-    @available(SotoCore 8.0, *)
     @Test func testExpiredValue() async throws {
         let expiringValue = ExpiringValue<Int>(0, expires: Date())
         let value = try await expiringValue.getValue {
@@ -66,7 +64,6 @@ final class ExpiringValueTests {
 
     /// Test when a value is just about to expire it returns current value and kicks off
     /// new task to get new value
-    @available(SotoCore 8.0, *)
     @Test func testJustAboutToExpireValue() async throws {
         let expiringValue = ExpiringValue<Int>(0, expires: Date() + 1, threshold: 3)
         let (stream, source) = AsyncStream<Void>.makeStream()
@@ -81,7 +78,6 @@ final class ExpiringValueTests {
     }
 
     /// Test closure is not called if value has not expired
-    @available(SotoCore 8.0, *)
     @Test func testClosureNotCalled() async throws {
         let called = ManagedAtomic(false)
         let expiringValue = ExpiringValue<Int>(0, expires: Date.distantFuture, threshold: 1)
@@ -95,7 +91,6 @@ final class ExpiringValueTests {
     }
 
     /// Test closure is only called once even though we asked for value 100 times
-    @available(SotoCore 8.0, *)
     @Test func testClosureCalledOnce() async throws {
         let callCount = ManagedAtomic(0)
         let expiringValue = ExpiringValue<Int>()
@@ -117,7 +112,6 @@ final class ExpiringValueTests {
     }
 
     /// Test value returned from closure is given back
-    @available(SotoCore 8.0, *)
     @Test func testInitialClosure() async throws {
         let expiringValue = ExpiringValue<Int> {
             try await Task.sleep(nanoseconds: 1000)

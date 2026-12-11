@@ -34,7 +34,6 @@ public struct HeaderDecodingError: Error {
 
 /// Response container used during Codable `init(from:)` that allows for extracting data from
 /// the full response and not only its body
-@available(SotoCore 8.0, *)
 public struct ResponseDecodingContainer: Sendable {
     public let response: AWSHTTPResponse
     /// Protocol of the service the response came from

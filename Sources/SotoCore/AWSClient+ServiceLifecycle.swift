@@ -16,7 +16,6 @@
 
 public import ServiceLifecycle
 
-@available(SotoCore 8.0, *)
 extension AWSClient: Service {
     public func run() async throws {
         // Wait until graceful shutdown has been triggered, ignoring any

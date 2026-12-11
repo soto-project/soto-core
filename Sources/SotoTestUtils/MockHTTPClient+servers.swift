@@ -88,6 +88,7 @@ extension MockHTTPClient {
     }
 
     /// fake ec2 metadata server
+    @available(SotoCore 8.0, *)
     package static func ec2MetadataServer(version: IMDSVersion, metaData: EC2InstanceMetaData? = nil) -> MockHTTPClient {
         enum InstanceMetaData {
             static let CredentialUri = "/latest/meta-data/iam/security-credentials/"
@@ -158,6 +159,7 @@ extension MockHTTPClient {
     }
 
     /// fake ecs metadata server
+    @available(SotoCore 8.0, *)
     package static func ecsMetadataServer(path: String, metaData: ECSMetaData? = nil) -> MockHTTPClient {
         let metaData = metaData ?? ECSMetaData.default
 

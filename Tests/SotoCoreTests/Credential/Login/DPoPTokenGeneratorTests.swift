@@ -28,17 +28,14 @@ import Foundation
 @Suite("DPoP Token Generator")
 struct DPoPTokenGeneratorTests {
 
-    @available(SotoCore 8.0, *)
     struct TestTimeProvider: TimeProvider {
         func generate() -> Int { 1_234_567_890 }
     }
 
-    @available(SotoCore 8.0, *)
     struct TestJTIGenerator: JTIGenerator {
         func generate() -> String { "test-jti-123" }
     }
 
-    @available(SotoCore 8.0, *)
     @Test("Generate DPoP header with valid EC key")
     func generateDPoPHeaderWithValidKey() throws {
         // Generate a test EC key
@@ -85,7 +82,6 @@ struct DPoPTokenGeneratorTests {
         #expect(signatureData.count == 64, "P-256 signature should be 64 bytes")
     }
 
-    @available(SotoCore 8.0, *)
     @Test("Generate DPoP header with invalid key throws error")
     func generateDPoPHeaderWithInvalidKey() {
         let generator = DPoPTokenGenerator()
@@ -105,7 +101,6 @@ struct DPoPTokenGeneratorTests {
         }
     }
 
-    @available(SotoCore 8.0, *)
     @Test("Generate DPoP header with different HTTP methods", arguments: ["GET", "POST", "PUT", "DELETE"])
     func generateDPoPHeaderWithDifferentHTTPMethods(method: String) throws {
         let privateKey = P256.Signing.PrivateKey()
@@ -127,14 +122,12 @@ struct DPoPTokenGeneratorTests {
 }
 
 // Test helper structs
-@available(SotoCore 8.0, *)
 private struct JWTHeaderTest: Codable {
     let typ: String
     let alg: String
     let jwk: JWKTest
 }
 
-@available(SotoCore 8.0, *)
 private struct JWKTest: Codable {
     let kty: String
     let crv: String
@@ -142,7 +135,6 @@ private struct JWKTest: Codable {
     let y: String
 }
 
-@available(SotoCore 8.0, *)
 private struct JWTPayloadTest: Codable {
     let jti: String
     let htm: String
@@ -151,7 +143,6 @@ private struct JWTPayloadTest: Codable {
 }
 
 // Base64URL decoding extension
-@available(SotoCore 8.0, *)
 extension Data {
     init?(base64URLEncoded string: String) {
         var base64 =

@@ -58,7 +58,6 @@ extension AWSEncodableShape {
 }
 
 /// Validation code to add to AWSEncodableShape
-@available(SotoCore 8.0, *)
 extension AWSEncodableShape {
     public func validate() throws {
         try self.validate(name: "\(type(of: self))")

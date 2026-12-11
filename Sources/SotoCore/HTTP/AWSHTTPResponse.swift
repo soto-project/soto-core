@@ -28,7 +28,6 @@ import Foundation
 #endif
 
 /// Structure encapsulating an HTTP Response
-@available(SotoCore 8.0, *)
 public struct AWSHTTPResponse: Sendable {
     public let response: HTTPResponse
     /// response body

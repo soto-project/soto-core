@@ -16,7 +16,6 @@ import Logging
 import SotoSignerV4
 
 /// Middleware that performs retries of the next middleware whenever it throws errors based on a retry policy
-@available(SotoCore 8.0, *)
 struct RetryMiddleware<Policy: RetryPolicy>: AWSMiddlewareProtocol {
     @usableFromInline
     let retryPolicy: Policy

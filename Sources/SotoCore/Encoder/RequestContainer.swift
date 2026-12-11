@@ -24,7 +24,6 @@ public import Foundation
 
 /// Request container used during Codable `encode(to:)` that allows for encoding data into
 /// the request that is not part of standard Codable output
-@available(SotoCore 8.0, *)
 public final class RequestEncodingContainer: Sendable {
     struct _Internal {
         @usableFromInline

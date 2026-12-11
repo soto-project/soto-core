@@ -34,7 +34,6 @@ final class LoginTokenManagerTests {
     let manager = LoginTokenManager()
 
     // Helper to create a unique temp directory for each test
-    @available(SotoCore 8.0, *)
     func createTempDirectory() throws -> URL {
         let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
@@ -42,12 +41,10 @@ final class LoginTokenManagerTests {
     }
 
     // Helper to clean up temp directory
-    @available(SotoCore 8.0, *)
     func removeTempDirectory(_ url: URL) {
         try? FileManager.default.removeItem(at: url)
     }
 
-    @available(SotoCore 8.0, *)
     @Test("Construct token path with custom directory")
     func constructTokenPath() throws {
         let tempDirectory = try createTempDirectory()
@@ -67,7 +64,6 @@ final class LoginTokenManagerTests {
         #expect(path.hasPrefix(tempDirectory.path))
     }
 
-    @available(SotoCore 8.0, *)
     @Test("Construct token path with home directory")
     func constructTokenPathWithHomeDirectory() throws {
         let path = try manager.constructTokenPath(
@@ -84,7 +80,6 @@ final class LoginTokenManagerTests {
         #expect(path.contains("\(hashString).json"))
     }
 
-    @available(SotoCore 8.0, *)
     @Test("Load and save token preserves all fields including idToken")
     func loadAndSaveToken() async throws {
         let tempDirectory = try createTempDirectory()
@@ -156,7 +151,6 @@ final class LoginTokenManagerTests {
         #expect(request.refreshToken == "newrefresh456")
     }
 
-    @available(SotoCore 8.0, *)
     @Test("Load token from nonexistent file throws error")
     func loadTokenFileNotFound() async throws {
         let fileSystem = FileSystem(threadPool: .singleton)
@@ -171,7 +165,6 @@ final class LoginTokenManagerTests {
         }
     }
 
-    @available(SotoCore 8.0, *)
     @Test("Load token with invalid JSON throws error")
     func loadTokenInvalidJSON() async throws {
         let tempDirectory = try createTempDirectory()

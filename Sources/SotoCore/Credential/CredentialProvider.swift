@@ -40,7 +40,6 @@ extension CredentialProvider {
 ///
 /// The factory functions are only called once the `AWSClient` has been setup. This means we can supply
 /// things like a `Logger` and `HTTPClient` to the credential provider when we construct it.
-@available(SotoCore 8.0, *)
 public struct CredentialProviderFactory: Sendable {
     /// The initialization context for a `ContextProvider`
     public struct Context: Sendable {
@@ -83,6 +82,7 @@ extension CredentialProviderFactory {
     }
 
     /// Create a custom `CredentialProvider`
+    @available(SotoCore 8.0, *)
     public static func custom(_ factory: @escaping @Sendable (Context) -> any CredentialProvider) -> CredentialProviderFactory {
         Self(cb: factory)
     }
@@ -102,6 +102,7 @@ extension CredentialProviderFactory {
     ///     - endpoint: Optional override for STS override
     ///     - retryPolicy: Retry policy for any requests to AWS services
     ///     - threadPool: Thread Pool used for file loading
+    @available(SotoCore 8.0, *)
     public static func environment(
         endpoint: String? = nil,
         retryPolicy: any RetryPolicy = .default,
@@ -163,6 +164,7 @@ extension CredentialProviderFactory {
     ///     - configFilePath: Path to config file (normally `~/.aws/config`)
     ///     - profile: Profile to use from config and credential file
     ///     - retryPolicy: Retry policy for any requests to AWS services
+    @available(SotoCore 8.0, *)
     public static func configFile(
         credentialsFilePath: String? = nil,
         configFilePath: String? = nil,
@@ -184,6 +186,7 @@ extension CredentialProviderFactory {
     /// Return credential provider for AWS_ROLE_ARN, AWS_ROLE_SESSION_NAME,
     /// AWS_WEB_IDENTITY_TOKEN_FILE environment variables
     @available(*, deprecated, message: "Use CredentialProviderFactory.stsWebIdentityTokenFile() from SotoSTS")
+    @available(SotoCore 8.0, *)
     public static func stsRoleARN(
         credentialProvider: CredentialProviderFactory
     ) -> CredentialProviderFactory {

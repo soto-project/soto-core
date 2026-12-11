@@ -30,7 +30,6 @@ import Foundation
 struct AWSCodingContextTests {
     /// Member shape that writes a header and a host label, as a generated shape does. The code generator
     /// drops the header binding for RPC v2 services, which `bindHeader` stands in for.
-    @available(SotoCore 8.0, *)
     struct Nested: AWSEncodableShape, Decodable {
         let id: String
         let headerValue: String
@@ -53,13 +52,11 @@ struct AWSCodingContextTests {
         }
     }
 
-    @available(SotoCore 8.0, *)
     struct Root: AWSEncodableShape, Decodable {
         let name: String
         let nested: Nested
     }
 
-    @available(SotoCore 8.0, *)
     struct Summary: Equatable {
         let url: String
         let nestedHeader: String?
@@ -67,13 +64,11 @@ struct AWSCodingContextTests {
         let body: String
     }
 
-    @available(SotoCore 8.0, *)
     static func isCBOR(_ serviceProtocol: ServiceProtocol) -> Bool {
         if case .rpcv2Cbor = serviceProtocol { return true }
         return false
     }
 
-    @available(SotoCore 8.0, *)
     static func isJSON1(_ serviceProtocol: ServiceProtocol) -> Bool {
         if case .json = serviceProtocol { return true }
         return false
@@ -111,8 +106,8 @@ struct AWSCodingContextTests {
 
     /// A header member and a host label member on a nested shape reach the request for every protocol
     /// that has HTTP bindings, and are ignored by RPC v2 except for the host label.
-    @available(SotoCore 8.0, *)
     @Test(arguments: [ServiceProtocol.json(version: "1.1"), .restjson, .restxml, .query, .ec2])
+    @available(SotoCore 8.0, *)
     func nestedMembersReachTheRequest(_ serviceProtocol: ServiceProtocol) throws {
         let summary = try Self.summary(serviceProtocol)
         #expect(summary.nestedHeader == "h")
@@ -154,8 +149,8 @@ struct AWSCodingContextTests {
         #expect(summary.body == "Action=Op&Name=a&Nested.HeaderValue=h&Nested.Id=42&Version=01-01-2001")
     }
 
-    @available(SotoCore 8.0, *)
     @Test(arguments: [ServiceProtocol.json(version: "1.1"), .restjson])
+    @available(SotoCore 8.0, *)
     func jsonOutputIsUnchanged(_ serviceProtocol: ServiceProtocol) throws {
         let summary = try Self.summary(serviceProtocol)
         // JSONEncoder does not order keys, so compare the decoded body
@@ -170,7 +165,6 @@ struct AWSCodingContextTests {
 
     // exit tests are not available on every platform the package builds for
     #if os(macOS) || os(Linux) || os(Windows)
-    @available(SotoCore 8.0, *)
     @Test func encodingOutsideAScopeIsAProgrammerError() async {
         await #expect(processExitsWith: .failure) {
             _ = try? CBOREncoder().encode(Nested(id: "1", headerValue: "h"))
@@ -183,7 +177,6 @@ struct AWSCodingContextTests {
 
     // exit tests are not available on every platform the package builds for
     #if os(macOS) || os(Linux) || os(Windows)
-    @available(SotoCore 8.0, *)
     @Test func decodingOutsideAScopeIsAProgrammerError() async {
         await #expect(processExitsWith: .failure) {
             _ = try? JSONDecoder().decode(NeedsResponse.self, from: Data("{}".utf8))
@@ -194,7 +187,6 @@ struct AWSCodingContextTests {
     }
     #endif
 
-    @available(SotoCore 8.0, *)
     struct NeedsResponse: Decodable {
         init(from decoder: any Decoder) throws {
             _ = decoder.awsResponseContainer

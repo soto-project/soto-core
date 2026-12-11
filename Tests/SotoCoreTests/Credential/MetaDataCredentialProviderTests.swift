@@ -41,7 +41,6 @@ struct MetaDataCredentialProviderTests {
         #expect(metaData.roleArn == MockHTTPClient.ECSMetaData.default.roleArn)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testECSMetaDataClientDefaultHost() {
         #expect(ECSMetaDataClient.Host == "http://169.254.170.2")
         #expect(ECSMetaDataClient.RelativeURIEnvironmentName == "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI")
@@ -91,7 +90,6 @@ struct MetaDataCredentialProviderTests {
         #expect(metaData.type == MockHTTPClient.EC2InstanceMetaData.default.type)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testEC2UInstanceMetaDataClientDefaultHost() {
         #expect(InstanceMetaDataClient.Host == "http://169.254.169.254")
     }

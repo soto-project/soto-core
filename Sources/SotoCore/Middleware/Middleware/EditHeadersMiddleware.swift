@@ -15,7 +15,6 @@
 public import HTTPTypes
 
 /// Middleware for editing header values sent to AWS service.
-@available(SotoCore 8.0, *)
 public struct AWSEditHeadersMiddleware: AWSMiddlewareProtocol {
     public enum HeaderEdit {
         case add(name: HTTPField.Name, value: String)
@@ -51,7 +50,5 @@ public struct AWSEditHeadersMiddleware: AWSMiddlewareProtocol {
     }
 }
 
-@available(SotoCore 8.0, *)
 extension AWSEditHeadersMiddleware: Sendable {}
-@available(SotoCore 8.0, *)
 extension AWSEditHeadersMiddleware.HeaderEdit: Sendable {}

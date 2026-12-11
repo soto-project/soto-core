@@ -31,7 +31,6 @@ import Android
 #error("Unsupported platform")
 #endif
 
-@available(SotoCore 8.0, *)
 extension Environment {
     static func set(_ value: String, for name: String) {
         guard setenv(name, value, 1) == 0 else {
@@ -49,7 +48,6 @@ extension Environment {
 /// one test suite that can be executed serially to avoid the tests conflicting with each other
 @Suite(.serialized)
 struct EnvironmentCredentialProviderTests {
-    @available(SotoCore 8.0, *)
     @Test func testSuccess() async throws {
         let accessKeyId = "AWSACCESSKEYID"
         let secretAccessKet = "AWSSECRETACCESSKEY"
@@ -72,7 +70,6 @@ struct EnvironmentCredentialProviderTests {
         #expect(cred?.sessionToken == sessionToken)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testFailWithoutAccessKeyId() {
         let secretAccessKet = "AWSSECRETACCESSKEY"
         let sessionToken = "AWSSESSIONTOKEN"
@@ -89,7 +86,6 @@ struct EnvironmentCredentialProviderTests {
         #expect(cred == nil)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testFailWithoutSecretAccessKey() {
         let accessKeyId = "AWSACCESSKEYID"
         let sessionToken = "AWSSESSIONTOKEN"
@@ -106,7 +102,6 @@ struct EnvironmentCredentialProviderTests {
         #expect(cred == nil)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testSuccessWithoutSessionToken() async throws {
         let accessKeyId = "AWSACCESSKEYID"
         let secretAccessKet = "AWSSECRETACCESSKEY"

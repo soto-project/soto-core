@@ -39,16 +39,6 @@ jobs:
         files: info.lcov
         token: ${{ secrets.CODECOV_TOKEN }}
 
-  macos-min-platform:
-    name: macOS minimum platform check
-    runs-on: macOS-latest
-    timeout-minutes: 15
-    steps:
-    - name: Checkout
-      uses: actions/checkout@v7
-    - name: Build a package with a macOS 13 minimum
-      run: ./scripts/check-min-platform.sh
-
   ios:
     name: iOS Build
     runs-on: macos-latest

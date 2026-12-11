@@ -28,14 +28,12 @@ import Foundation
 
 @Suite("RPC v2 CBOR protocol")
 struct RPCv2CBORProtocolTests {
-    @available(SotoCore 8.0, *)
     struct Input: AWSEncodableShape, Decodable {
         let name: String
         let count: Int
     }
 
     /// Shape that would normally pull members out of the body into headers, query and path
-    @available(SotoCore 8.0, *)
     struct BoundInput: AWSEncodableShape, Decodable {
         let name: String
         let headerMember: String
@@ -59,7 +57,6 @@ struct RPCv2CBORProtocolTests {
     }
 
     /// Shape with a host label member, which fills in the endpoint prefix and is also sent in the body
-    @available(SotoCore 8.0, *)
     struct HostLabelInput: AWSEncodableShape {
         let accountId: String
 
@@ -76,7 +73,6 @@ struct RPCv2CBORProtocolTests {
     }
 
     /// Shape whose payload is a raw body, which the CBOR protocol cannot carry
-    @available(SotoCore 8.0, *)
     struct RawPayloadInput: AWSEncodableShape {
         let payload: AWSHTTPBody
 
@@ -86,7 +82,6 @@ struct RPCv2CBORProtocolTests {
     }
 
     /// Shape with a raw body nested as a member, as opposed to the shape's own payload
-    @available(SotoCore 8.0, *)
     struct NestedRawPayloadInput: AWSEncodableShape {
         let payload: AWSHTTPBody
 
@@ -100,25 +95,21 @@ struct RPCv2CBORProtocolTests {
         }
     }
 
-    @available(SotoCore 8.0, *)
     struct Output: AWSDecodableShape, Encodable {
         let name: String?
         let count: Int?
     }
 
-    @available(SotoCore 8.0, *)
     struct ErrorBody: Encodable {
         let __type: String
         let message: String?
     }
 
-    @available(SotoCore 8.0, *)
     struct CapitalMessageErrorBody: Encodable {
         let __type: String
         let Message: String
     }
 
-    @available(SotoCore 8.0, *)
     struct ServiceError: AWSErrorType, Decodable {
         enum Kind {
             case resourceNotFound
@@ -159,14 +150,12 @@ struct RPCv2CBORProtocolTests {
         return createServiceConfig(region: .useast1, serviceShapeName: "TestService", service: "test", serviceProtocol: Self.serviceProtocol)
     }
 
-    @available(SotoCore 8.0, *)
     static func cborBody<T: Encodable>(_ value: T) throws -> AWSHTTPBody {
         .init(buffer: ByteBuffer(bytes: try CBOREncoder().encode(value)))
     }
 
     // MARK: Protocol
 
-    @available(SotoCore 8.0, *)
     @Test func contentType() {
         #expect(Self.serviceProtocol.contentType == "application/cbor")
     }
@@ -211,7 +200,6 @@ struct RPCv2CBORProtocolTests {
         #expect(request.request.url?.absoluteString == "https://localhost:4566/service/TestService/operation/GetThing")
     }
 
-    @available(SotoCore 8.0, *)
     @Test(arguments: [
         ("/", "/service/TestService/operation/GetThing"), ("/prefix", "/prefix/service/TestService/operation/GetThing"),
         ("/prefix/", "/prefix/service/TestService/operation/GetThing"),
@@ -296,7 +284,6 @@ struct RPCv2CBORProtocolTests {
     }
 
     /// Dates are tag 1 epoch seconds and blobs are byte strings, whatever the shape
-    @available(SotoCore 8.0, *)
     @Test func datesAndBlobsUseTheirCBORTypes() throws {
         struct Timed: Encodable {
             let at: Date
@@ -345,7 +332,6 @@ struct RPCv2CBORProtocolTests {
 
     // MARK: Response
 
-    @available(SotoCore 8.0, *)
     @Test func successResponseDecodes() throws {
         let response = AWSHTTPResponse(
             response: HTTPResponse(status: .ok),
@@ -356,7 +342,6 @@ struct RPCv2CBORProtocolTests {
         #expect(output.count == 7)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func emptySuccessResponseDecodes() throws {
         let response = AWSHTTPResponse(response: HTTPResponse(status: .ok))
         let output: Output = try response.generateOutputShape(operation: "GetThing", serviceProtocol: Self.serviceProtocol)

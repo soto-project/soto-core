@@ -46,6 +46,7 @@ class AWSClientTests {
 
     @available(SotoCore 8.0, *)
     @Test func testHeadersAreWritten() async throws {
+        @available(SotoCore 8.0, *)
         struct Input: AWSEncodableShape {
             let content: String
         }
@@ -75,6 +76,7 @@ class AWSClientTests {
 
     @available(SotoCore 8.0, *)
     @Test func testSigV4aOptions() async throws {
+        @available(SotoCore 8.0, *)
         struct Input: AWSEncodableShape {
             let content: String
         }
@@ -148,6 +150,7 @@ class AWSClientTests {
 
     @available(SotoCore 8.0, *)
     @Test func testClientNoInputWithOutput() async throws {
+        @available(SotoCore 8.0, *)
         struct Output: AWSDecodableShape & Encodable {
             let s: String
             let i: Int64
@@ -209,6 +212,7 @@ class AWSClientTests {
 
     @available(SotoCore 8.0, *)
     func testRequestStreaming(bufferSize: Int, blockSize: Int, serviceConfig: AWSServiceConfig = createServiceConfig()) async throws {
+        @available(SotoCore 8.0, *)
         struct Input: AWSEncodableShape {
             static var _options: AWSShapeOptions { [.allowStreaming] }
             let payload: AWSHTTPBody
@@ -268,6 +272,7 @@ class AWSClientTests {
 
     @available(SotoCore 8.0, *)
     @Test func testRequestChunkedStreaming() async throws {
+        @available(SotoCore 8.0, *)
         struct Input: AWSEncodableShape {
             static let _options: AWSShapeOptions = [.allowStreaming, .allowChunkedStreaming, .rawPayload]
             let payload: AWSHTTPBody
@@ -333,6 +338,7 @@ class AWSClientTests {
 
     @available(SotoCore 8.0, *)
     @Test func testClientRetry() async throws {
+        @available(SotoCore 8.0, *)
         struct Output: AWSDecodableShape, Encodable {
             let s: String
         }
@@ -362,12 +368,14 @@ class AWSClientTests {
 
     @available(SotoCore 8.0, *)
     @Test func testCustomRetryPolicy() async throws {
+        @available(SotoCore 8.0, *)
         final class TestRetryPolicy: RetryPolicy {
             static let maxRetries: Int = 3
             let attempt = Atomic(0)
 
             init() {}
 
+            @available(SotoCore 8.0, *)
             func getRetryWaitTime(error: any Error, attempt: Int) -> RetryStatus? {
                 self.attempt.store(attempt, ordering: .relaxed)
                 if attempt < Self.maxRetries { return .retry(wait: .milliseconds(100)) }
@@ -428,6 +436,7 @@ class AWSClientTests {
             let payload: AWSHTTPBody
             let test: String
 
+            @available(SotoCore 8.0, *)
             public init(from decoder: any Decoder) throws {
                 let response = decoder.awsResponseContainer
                 let container = try decoder.singleValueContainer()

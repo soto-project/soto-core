@@ -22,7 +22,6 @@ import Testing
 
 @Suite(.serialized)
 struct AWSServiceTests {
-    @available(SotoCore 8.0, *)
     struct TestService: AWSService {
         var client: AWSClient
         var config: AWSServiceConfig
@@ -64,6 +63,7 @@ struct AWSServiceTests {
 
     @available(SotoCore 8.0, *)
     @Test func testWithMiddleware() async throws {
+        @available(SotoCore 8.0, *)
         struct TestMiddleware: AWSMiddlewareProtocol {
             func handle(
                 _ request: AWSHTTPRequest,

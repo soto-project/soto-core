@@ -37,7 +37,6 @@ struct ConfigFileLoadersTests {
         return (.init(httpClient: httpClient, logger: TestEnvironment.logger, options: .init()), httpClient)
     }
 
-    @available(SotoCore 8.0, *)
     func save(content: String, prefix: String) throws -> String {
         let filepath = "\(prefix)-\(UUID().uuidString)"
         try content.write(toFile: filepath, atomically: true, encoding: .utf8)
@@ -628,7 +627,6 @@ struct ConfigFileLoadersTests {
 
     // MARK: - Config File parsing
 
-    @available(SotoCore 8.0, *)
     @Test func testConfigFileDefault() throws {
         let profile = ConfigFileLoader.defaultProfile
         let sourceProfile = "user1"
@@ -648,7 +646,6 @@ struct ConfigFileLoadersTests {
         #expect(config?.region == .uswest2)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testConfigFileNamedProfile() throws {
         let content = """
             [default]
@@ -669,7 +666,6 @@ struct ConfigFileLoadersTests {
         #expect(config?.region == .uswest1)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testConfigFileCredentialSourceEc2() throws {
         let content = """
             [profile marketingadmin]
@@ -681,7 +677,6 @@ struct ConfigFileLoadersTests {
         #expect(config?.credentialSource == .ec2Instance)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testConfigFileCredentialSourceEcs() throws {
         let content = """
             [profile marketingadmin]
@@ -693,7 +688,6 @@ struct ConfigFileLoadersTests {
         #expect(config?.credentialSource == .ecsContainer)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testConfigFileCredentialSourceEnvironment() throws {
         let content = """
             [profile marketingadmin]
@@ -705,7 +699,6 @@ struct ConfigFileLoadersTests {
         #expect(config?.credentialSource == .environment)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testConfigMissingProfile() {
         let content = """
             [profile foo]
@@ -722,7 +715,6 @@ struct ConfigFileLoadersTests {
 
     // MARK: - Credentials File parsing
 
-    @available(SotoCore 8.0, *)
     @Test func testCredentials() throws {
         let profile = "profile1"
         let accessKey = "FAKE-ACCESS-KEY123"
@@ -741,7 +733,6 @@ struct ConfigFileLoadersTests {
         #expect(cred.sessionToken == sessionToken)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testCredentialsMissingSessionToken() throws {
         let profile = "profile1"
         let accessKey = "FAKE-ACCESS-KEY123"
@@ -758,7 +749,6 @@ struct ConfigFileLoadersTests {
         #expect(cred.sessionToken == nil)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testCredentialsNamedProfile() throws {
         let profile = "profile1"
         let defaultAccessKey = "FAKE-ACCESS-KEY123"
@@ -780,7 +770,6 @@ struct ConfigFileLoadersTests {
         #expect(config.secretAccessKey == profileSecretKey)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testCredentialsWithSourceProfile() throws {
         let content = """
             [default]
@@ -800,7 +789,6 @@ struct ConfigFileLoadersTests {
         #expect(config.sourceProfile == ConfigFileLoader.defaultProfile)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testCredentialsMissingProfile() {
         let content = """
             [default]
@@ -816,7 +804,6 @@ struct ConfigFileLoadersTests {
         }
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testCredentialsMissingSourceProfile() {
         let content = """
             [foo]
@@ -832,7 +819,6 @@ struct ConfigFileLoadersTests {
         }
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testCredentialsMissingAccessKey() {
         let content = """
             [foo]
@@ -848,7 +834,6 @@ struct ConfigFileLoadersTests {
         }
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testCredentialsMissingSecretAccessKey() {
         let content = """
             [foo]
@@ -864,7 +849,6 @@ struct ConfigFileLoadersTests {
         }
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testCredentialsMissingAccessKeyFromSourceProfile() {
         let content = """
             [foo]
@@ -883,7 +867,6 @@ struct ConfigFileLoadersTests {
         }
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testCredentialsMissingSecretAccessKeyFromSourceProfile() {
         let content = """
             [foo]
@@ -902,7 +885,6 @@ struct ConfigFileLoadersTests {
         }
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testCredentialSourceEc2() throws {
         let content = """
             [default]
@@ -921,7 +903,6 @@ struct ConfigFileLoadersTests {
         #expect(config.credentialSource == .ec2Instance)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testCredentialSourceEcs() throws {
         let content = """
             [default]
@@ -940,7 +921,6 @@ struct ConfigFileLoadersTests {
         #expect(config.credentialSource == .ecsContainer)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testCredentialSourceEnvironment() throws {
         let content = """
             [default]
@@ -961,7 +941,6 @@ struct ConfigFileLoadersTests {
 
     // MARK: - Config file path expansion
 
-    @available(SotoCore 8.0, *)
     @Test func testExpandTildeInFilePath() {
         let expandableFilePath = "~/.aws/credentials"
         let expandedNewPath = ConfigFileLoader.expandTildeInFilePath(expandableFilePath)

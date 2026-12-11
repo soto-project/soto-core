@@ -18,7 +18,6 @@ import Testing
 
 class ValidationTests {
     /// test validation
-    @available(SotoCore 8.0, *)
     func testValidationFail(_ shape: any AWSEncodableShape, sourceLocation: SourceLocation = #_sourceLocation) {
         do {
             try shape.validate()
@@ -30,7 +29,6 @@ class ValidationTests {
         }
     }
 
-    @available(SotoCore 8.0, *)
     func testValidationSuccess(_ shape: any AWSEncodableShape, sourceLocation: SourceLocation = #_sourceLocation) {
         do {
             try shape.validate()
@@ -39,7 +37,6 @@ class ValidationTests {
         }
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testNumericMinMaxValidation() {
         struct A: AWSEncodableShape {
             let size: Int?
@@ -57,7 +54,6 @@ class ValidationTests {
         self.testValidationFail(a3)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testFloatingPointMinMaxValidation() {
         struct A: AWSEncodableShape {
             let size: Float?
@@ -75,7 +71,6 @@ class ValidationTests {
         self.testValidationFail(a3)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testStringLengthMinMaxValidation() {
         struct A: AWSEncodableShape {
             let string: String?
@@ -93,7 +88,6 @@ class ValidationTests {
         self.testValidationFail(a3)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testArrayLengthMinMaxValidation() {
         struct A: AWSEncodableShape {
             let numbers: [Int]?
@@ -111,7 +105,6 @@ class ValidationTests {
         self.testValidationFail(a3)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testStringPatternValidation() {
         struct A: AWSEncodableShape {
             let string: String?
@@ -128,7 +121,6 @@ class ValidationTests {
         self.testValidationFail(a3)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testStringPattern2Validation() {
         struct A: AWSEncodableShape {
             let path: String
@@ -148,7 +140,6 @@ class ValidationTests {
         self.testValidationSuccess(a4)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testRegexValidation() {
         struct A: AWSEncodableShape {
             let string: String?
@@ -165,7 +156,6 @@ class ValidationTests {
         self.testValidationFail(a3)
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testRegex2Validation() {
         struct A: AWSEncodableShape {
             let path: String

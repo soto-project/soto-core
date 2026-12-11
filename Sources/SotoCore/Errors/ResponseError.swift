@@ -69,7 +69,6 @@ public struct AWSResponseError: AWSErrorType {
     public static var serviceUnavailable: AWSResponseError { .init(errorCode: "ServiceUnavailable") }
 }
 
-@available(SotoCore 8.0, *)
 extension AWSResponseError: Decodable {
     @inlinable
     public init(from decoder: any Decoder) throws {

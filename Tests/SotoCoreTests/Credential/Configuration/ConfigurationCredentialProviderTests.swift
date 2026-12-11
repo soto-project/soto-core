@@ -35,8 +35,8 @@ struct ConfigurationCredentialProviderTests {
         ConfigReader(provider: InMemoryProvider(values: values))
     }
 
-    @available(SotoCore 8.0, *)
     @Test("Static credentials with session token")
+    @available(SotoCore 8.0, *)
     func staticCredentialsWithSessionToken() async throws {
         let (context, httpClient) = makeContext()
         let factory: CredentialProviderFactory = .configuration(
@@ -56,8 +56,8 @@ struct ConfigurationCredentialProviderTests {
         #expect(credential.sessionToken == "token")
     }
 
-    @available(SotoCore 8.0, *)
     @Test("Static credentials without session token")
+    @available(SotoCore 8.0, *)
     func staticCredentialsWithoutSessionToken() async throws {
         let (context, httpClient) = makeContext()
         let factory: CredentialProviderFactory = .configuration(
@@ -76,8 +76,8 @@ struct ConfigurationCredentialProviderTests {
         #expect(credential.sessionToken == nil)
     }
 
-    @available(SotoCore 8.0, *)
     @Test("Static credentials take precedence over web identity keys")
+    @available(SotoCore 8.0, *)
     func staticTakesPrecedence() async throws {
         let (context, httpClient) = makeContext()
         let factory: CredentialProviderFactory = .configuration(
@@ -96,8 +96,8 @@ struct ConfigurationCredentialProviderTests {
         #expect(provider is StaticCredentialProvider)
     }
 
-    @available(SotoCore 8.0, *)
     @Test("Web identity keys resolve to a rotating STS provider")
+    @available(SotoCore 8.0, *)
     func webIdentityResolvesToRotatingProvider() async throws {
         let (context, httpClient) = makeContext()
         let factory: CredentialProviderFactory = .configuration(
@@ -115,8 +115,8 @@ struct ConfigurationCredentialProviderTests {
         #expect(provider is RotatingCredentialProvider)
     }
 
-    @available(SotoCore 8.0, *)
     @Test("Container relative URI resolves to a rotating ECS provider")
+    @available(SotoCore 8.0, *)
     func ecsResolvesToRotatingProvider() async throws {
         let (context, httpClient) = makeContext()
         let factory: CredentialProviderFactory = .configuration(
@@ -131,8 +131,8 @@ struct ConfigurationCredentialProviderTests {
         #expect(provider is RotatingCredentialProvider)
     }
 
-    @available(SotoCore 8.0, *)
     @Test("No recognised keys resolve to a null provider")
+    @available(SotoCore 8.0, *)
     func emptyReaderResolvesToNullProvider() async throws {
         let (context, httpClient) = makeContext()
         let factory: CredentialProviderFactory = .configuration(reader([:]))

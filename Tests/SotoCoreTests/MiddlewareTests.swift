@@ -21,7 +21,6 @@ import Testing
 @testable @_spi(SotoInternal) import SotoCore
 
 class MiddlewareTests {
-    @available(SotoCore 8.0, *)
     struct CatchRequestError: Error {
         let request: AWSHTTPRequest
         let context: AWSMiddlewareContext
@@ -266,7 +265,6 @@ class MiddlewareTests {
 
     // create a buffer of random values. Will always create the same given you supply the same z and w values
     // Random number generator from https://www.codeproject.com/Articles/25172/Simple-Random-Number-Generation
-    @available(SotoCore 8.0, *)
     func createRandomBuffer(_ w: UInt, _ z: UInt, size: Int) -> [UInt8] {
         var z = z
         var w = w
@@ -282,7 +280,6 @@ class MiddlewareTests {
         return data
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testComputeTreeHash() throws {
         //  create buffer full of random data, use the same seeds to ensure we get the same buffer everytime
         let data = self.createRandomBuffer(23, 4, size: 7 * 1024 * 1024 + 258)
@@ -302,7 +299,6 @@ class MiddlewareTests {
         )
     }
 
-    @available(SotoCore 8.0, *)
     struct S3TestErrorType: AWSErrorType, Decodable, Equatable {
         enum ErrorContents {
             case notFound

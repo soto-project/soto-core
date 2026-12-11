@@ -86,7 +86,6 @@ struct ConfigFileCredentialProviderTests {
         try await provider.shutdown()
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testProfileScopedProviderWrapsErrorWithProfileName() async throws {
         // Direct unit test for the wrapper: any error from the inner provider must surface as
         // a `ProfileCredentialError` whose description includes the profile name and whose

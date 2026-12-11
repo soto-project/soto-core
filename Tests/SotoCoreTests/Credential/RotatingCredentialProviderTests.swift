@@ -29,7 +29,6 @@ import Foundation
 #endif
 
 struct RotatingCredentialProviderTests {
-    @available(SotoCore 8.0, *)
     final class RotatingCredentialTestClient: CredentialProvider {
         typealias TestCallback = @Sendable () async throws -> Credential
         let callback: TestCallback

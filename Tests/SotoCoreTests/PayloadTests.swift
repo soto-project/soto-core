@@ -24,6 +24,7 @@ import Testing
 struct PayloadTests {
     @available(SotoCore 8.0, *)
     func testRequestPayload(_ payload: AWSHTTPBody, expectedResult: String) async throws {
+        @available(SotoCore 8.0, *)
         struct DataPayload: AWSEncodableShape {
             var _payload: AWSHTTPBody { self.data }
             let data: AWSHTTPBody
@@ -76,6 +77,7 @@ struct PayloadTests {
 
     @available(SotoCore 8.0, *)
     @Test func testResponsePayload() async throws {
+        @available(SotoCore 8.0, *)
         struct Output: AWSDecodableShape {
             static let _options: AWSShapeOptions = .rawPayload
             let payload: AWSHTTPBody

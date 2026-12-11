@@ -36,12 +36,10 @@ class TimeStampTests {
         return dateFormatter
     }()
 
-    @available(SotoCore 8.0, *)
     struct A: Codable {
         let date: Date
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testDecodeJSON() async throws {
         do {
             struct A: AWSDecodableShape {
@@ -58,6 +56,7 @@ class TimeStampTests {
 
     @available(SotoCore 8.0, *)
     @Test func testEncodeJSON() async throws {
+        @available(SotoCore 8.0, *)
         struct A: AWSEncodableShape {
             var date: Date
         }
@@ -69,7 +68,6 @@ class TimeStampTests {
         #expect(request?.body.asString() == "{\"date\":23984978378}")
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testDecodeXML() async throws {
         do {
             struct A: AWSDecodableShape {
@@ -88,6 +86,7 @@ class TimeStampTests {
 
     @available(SotoCore 8.0, *)
     @Test func testEncodeXML() async throws {
+        @available(SotoCore 8.0, *)
         struct A: AWSEncodableShape {
             var date: Date
         }
@@ -107,6 +106,7 @@ class TimeStampTests {
 
     @available(SotoCore 8.0, *)
     @Test func testEncodeQuery() async throws {
+        @available(SotoCore 8.0, *)
         struct A: AWSEncodableShape {
             var date: Date
         }
@@ -124,7 +124,6 @@ class TimeStampTests {
         #expect(request?.body.asString() == "Action=test&Version=01-01-2001&date=2017-11-01T00%3A15%3A00.000Z")
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testDecodeHeader() async throws {
         do {
             struct A: AWSDecodableShape {
@@ -142,7 +141,6 @@ class TimeStampTests {
         }
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testDecodeISOFromXML() async throws {
         do {
             struct A: AWSDecodableShape {
@@ -157,7 +155,6 @@ class TimeStampTests {
         }
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testDecodeISONoMillisecondFromXML() async throws {
         do {
             struct A: AWSDecodableShape {
@@ -172,7 +169,6 @@ class TimeStampTests {
         }
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testDecodeHttpFormattedTimestamp() async throws {
         do {
             struct A: AWSDecodableShape {
@@ -188,7 +184,6 @@ class TimeStampTests {
         }
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testDecodeUnixEpochTimestamp() async throws {
         do {
             struct A: AWSDecodableShape {
@@ -206,6 +201,7 @@ class TimeStampTests {
 
     @available(SotoCore 8.0, *)
     @Test func testEncodeISO8601ToXML() async throws {
+        @available(SotoCore 8.0, *)
         struct A: AWSEncodableShape {
             @CustomCoding<ISO8601DateCoder> var date: Date
         }

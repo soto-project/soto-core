@@ -17,7 +17,6 @@ import Testing
 @testable import INIParser
 
 struct INIParserTests {
-    @available(SotoCore 8.0, *)
     @Test func testExample() {
         let raw = """
             ; last modified 1 April 2017 by Rockford Wei

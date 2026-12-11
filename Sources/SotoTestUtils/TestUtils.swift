@@ -89,7 +89,6 @@ public func createServiceConfig<each Provider: EndpointProvider>(
     )
 }
 
-@available(SotoCore 8.0, *)
 package func withClient<Value>(_ awsClient: AWSClient, operation: () async throws -> Value) async throws -> Value {
     let result: Result<Value, any Error>
     do {
@@ -119,7 +118,6 @@ public func createRandomBuffer(_ w: UInt, _ z: UInt, size: Int) -> [UInt8] {
 }
 
 /// Provide various test environment variables
-@available(SotoCore 8.0, *)
 public enum TestEnvironment {
     /// current list of middleware
     public static var middlewares: AWSMiddlewareProtocol {

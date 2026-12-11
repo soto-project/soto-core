@@ -22,7 +22,6 @@ import Foundation
 
 /// Storage for HTTP body which can be either a ByteBuffer or an AsyncSequence of
 /// ByteBuffers
-@available(SotoCore 8.0, *)
 public struct AWSHTTPBody: Sendable {
     enum Storage {
         case byteBuffer(ByteBuffer)
@@ -51,10 +50,12 @@ public struct AWSHTTPBody: Sendable {
         self.storage = .byteBuffer(byteBuffer)
     }
 
+    @available(SotoCore 8.0, *)
     public init<BufferSequence: AsyncSequence & Sendable>(asyncSequence: BufferSequence, length: Int?) where BufferSequence.Element == ByteBuffer {
         self.storage = .asyncSequence(sequence: .init(asyncSequence), length: length)
     }
 
+    @available(SotoCore 8.0, *)
     public init<BufferSequence: AsyncSequence & Sendable>(asyncSequence: BufferSequence, length: Int?)
     where BufferSequence.Element: Collection<UInt8> & Sendable {
         self.storage = .asyncSequence(sequence: .init(asyncSequence.map { .init(bytes: $0) }), length: length)
@@ -112,7 +113,6 @@ extension AWSHTTPBody: AsyncSequence {
     }
 }
 
-@available(SotoCore 8.0, *)
 extension AWSHTTPBody: AWSDecodableShape {
     public init(from decoder: any Decoder) throws {
         let responseContainer = decoder.awsResponseContainer
@@ -120,7 +120,6 @@ extension AWSHTTPBody: AWSDecodableShape {
     }
 }
 
-@available(SotoCore 8.0, *)
 extension AWSHTTPBody: AWSEncodableShape {
     public func encode(to encoder: any Encoder) throws {
         enum CodingKeys: CodingKey {}

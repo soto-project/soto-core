@@ -27,7 +27,6 @@ import Foundation
 #endif
 
 /// Object encapsulating all the information needed to generate a raw HTTP request to AWS
-@available(SotoCore 8.0, *)
 public struct AWSHTTPRequest: Sendable {
     public var request: HTTPRequest
     /// request body
@@ -47,6 +46,7 @@ public struct AWSHTTPRequest: Sendable {
     public var headers: HTTPFields { self.request.headerFields }
 
     /// Create signed headers for request
+    @available(SotoCore 8.0, *)
     mutating func signHeaders(signer: AWSSigner, serviceConfig: AWSServiceConfig) {
         guard !signer.credentials.isEmpty() else { return }
         let payload = self.body
@@ -76,7 +76,6 @@ public struct AWSHTTPRequest: Sendable {
     }
 }
 
-@available(SotoCore 8.0, *)
 extension AWSHTTPRequest {
     internal init(
         operation operationName: String,

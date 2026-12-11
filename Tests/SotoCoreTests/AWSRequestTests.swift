@@ -27,7 +27,6 @@ import FoundationEssentials
 import Foundation
 #endif
 
-@available(SotoCore 8.0, *)
 extension AWSHTTPBody {
     func asString() -> String? {
         switch self.storage {
@@ -40,7 +39,6 @@ extension AWSHTTPBody {
 }
 
 class AWSRequestTests {
-    @available(SotoCore 8.0, *)
     struct E: AWSEncodableShape & Decodable {
         let Member = ["memberKey": "memberValue", "memberKey2": "memberValue2"]
 

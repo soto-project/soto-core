@@ -21,7 +21,6 @@
 /// coder needs to carry them. Code that encodes or decodes a shape outside Soto's own calls must
 /// set them itself with `AWSCodingContext.$request.withValue(container) { ... }`, and must stay in the same
 /// task: a `Task.detached` or an unstructured `Task` started inside the scope does not see them.
-@available(SotoCore 8.0, *)
 public enum AWSCodingContext {
     /// Container the request shape writes headers, query items, path and body into
     @TaskLocal public static var request: RequestEncodingContainer?
@@ -31,7 +30,6 @@ public enum AWSCodingContext {
     @TaskLocal public static var event: EventDecodingContainer?
 }
 
-@available(SotoCore 8.0, *)
 extension Encoder {
     /// The request container of the request that is being encoded.
     ///
@@ -45,7 +43,6 @@ extension Encoder {
     }
 }
 
-@available(SotoCore 8.0, *)
 extension Decoder {
     /// The response container of the response that is being decoded.
     ///

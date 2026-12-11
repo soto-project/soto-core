@@ -21,7 +21,6 @@ import Synchronization
 import Testing
 
 struct WaiterTests {
-    @available(SotoCore 8.0, *)
     struct TestService: AWSService {
         var client: AWSClient
         var config: AWSServiceConfig
@@ -125,6 +124,7 @@ struct WaiterTests {
 
     @available(SotoCore 8.0, *)
     @Test func testJMESPathWaiterWithString() async throws {
+        @available(SotoCore 8.0, *)
         struct StringOutput: AWSDecodableShape & Encodable {
             let s: String
         }
@@ -170,6 +170,7 @@ struct WaiterTests {
             static var yes: Self { .init(rawValue: 1) }
             static var no: Self { .init(rawValue: 0) }
         }
+        @available(SotoCore 8.0, *)
         struct EnumOutput: AWSDecodableShape & Encodable {
             let e: YesNo
         }
@@ -264,6 +265,7 @@ struct WaiterTests {
         struct ArrayOutput: AWSDecodableShape & Encodable {
             @CustomCoding<StandardArrayCoder<Bool>> var array: [Bool]
         }
+        @available(SotoCore 8.0, *)
         struct Input: AWSEncodableShape & Decodable {
             let test: String
         }

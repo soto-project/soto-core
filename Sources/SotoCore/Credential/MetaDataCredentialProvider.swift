@@ -80,7 +80,6 @@ struct MetadataHTTPResponse {
     var headers: HTTPFields { self.response.headerFields }
 }
 
-@available(SotoCore 8.0, *)
 struct ECSMetaDataClient: MetadataClient {
     typealias MetaData = ECSMetaData
 
@@ -145,7 +144,6 @@ struct ECSMetaDataClient: MetadataClient {
 // MARK: InstanceMetaDataServiceProvider
 
 /// Provide AWS credentials for EC2 instances
-@available(SotoCore 8.0, *)
 struct InstanceMetaDataClient: MetadataClient {
     typealias MetaData = InstanceMetaData
 

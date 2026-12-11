@@ -19,7 +19,6 @@ import Testing
 @testable import SotoCore
 
 class QueryEncoderTests {
-    @available(SotoCore 8.0, *)
     func testQuery(_ value: some Encodable, query: String) {
         do {
             let query2 = try QueryEncoder().encode(value)
@@ -29,7 +28,6 @@ class QueryEncoderTests {
         }
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testSimpleStructureEncode() {
         struct Test: AWSEncodableShape {
             let a: String
@@ -44,7 +42,6 @@ class QueryEncoderTests {
         self.testQuery(test, query: "A=Testing&B=42")
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testContainingStructureEncode() {
         struct Test: AWSEncodableShape {
             let a: Int
@@ -66,7 +63,6 @@ class QueryEncoderTests {
         self.testQuery(test, query: "T.A=42&T.B=Life")
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testEnumEncode() {
         struct Test: AWSEncodableShape {
             enum TestEnum: String, Codable {
@@ -85,7 +81,6 @@ class QueryEncoderTests {
         self.testQuery(test, query: "A=second")
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testArrayEncode() {
         struct Test: AWSEncodableShape {
             let a: [Int]
@@ -98,7 +93,6 @@ class QueryEncoderTests {
         self.testQuery(test, query: "A.1=9&A.2=8&A.3=7&A.4=6")
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testArrayOfStructuresEncode() {
         struct ArrayM: ArrayCoderProperties { static let member = "m" }
         struct Test2: AWSEncodableShape {
@@ -119,7 +113,6 @@ class QueryEncoderTests {
         self.testQuery(test, query: "A.m.1.B=first&A.m.2.B=second")
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testDictionaryEncode() {
         struct Test: AWSEncodableShape {
             @CustomCoding<StandardDictionaryCoder> var a: [String: Int]
@@ -132,7 +125,6 @@ class QueryEncoderTests {
         self.testQuery(test, query: "A.entry.1.key=first&A.entry.1.value=1")
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testDictionaryEnumKeyEncode() {
         struct Test2: AWSEncodableShape {
             let b: String
@@ -157,7 +149,6 @@ class QueryEncoderTests {
         self.testQuery(test, query: "A.entry.1.key=first&A.entry.1.value.B=1st")
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testArrayEncodingEncode() {
         struct ArrayItem: ArrayCoderProperties { static let member = "item" }
         struct Test: AWSEncodableShape {
@@ -167,7 +158,6 @@ class QueryEncoderTests {
         self.testQuery(test, query: "a.item.1=9&a.item.2=8&a.item.3=7&a.item.4=6")
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testDictionaryEncodingEncode() {
         struct DictionaryItemKV: DictionaryCoderProperties {
             static let entry: String? = "item"
@@ -185,7 +175,6 @@ class QueryEncoderTests {
         self.testQuery(test, query: "A.item.1.k=first&A.item.1.v=1")
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testDictionaryEncodingEncode2() {
         struct DictionaryNameEntry: DictionaryCoderProperties {
             static let entry: String? = nil
@@ -203,7 +192,6 @@ class QueryEncoderTests {
         self.testQuery(test, query: "A.1.entry=1&A.1.name=first")
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testBase64DataEncode() {
         struct Test: AWSEncodableShape {
             let a: AWSBase64Data
@@ -213,7 +201,6 @@ class QueryEncoderTests {
         self.testQuery(test, query: "a=VGVzdGluZw%3D%3D")
     }
 
-    @available(SotoCore 8.0, *)
     @Test func testEC2Encode() {
         struct Test2: AWSEncodableShape {
             let data: String

@@ -31,7 +31,6 @@ import Foundation
 
 // MARK: - SSO Credential Provider
 
-@available(SotoCore 8.0, *)
 public struct SSOCredentialProvider: CredentialProvider {
     private let configuration: SSOConfiguration?
     private let profileName: String?
@@ -281,7 +280,6 @@ public struct SSOCredentialProvider: CredentialProvider {
 
 // MARK: - CredentialProviderFactory Extension
 
-@available(SotoCore 8.0, *)
 extension CredentialProviderFactory {
     /// Use AWS IAM Identity Center (SSO) credential provider
     ///
@@ -295,6 +293,7 @@ extension CredentialProviderFactory {
     /// - Parameters:
     ///   - profileName: Name of the profile in ~/.aws/config (defaults to "default")
     /// - Returns: A credential provider factory
+    @available(SotoCore 8.0, *)
     public static func sso(
         profileName: String? = nil
     ) -> CredentialProviderFactory {

@@ -23,7 +23,6 @@ import Synchronization
 import Testing
 
 struct EndpointDiscoveryTests {
-    @available(SotoCore 8.0, *)
     final class Service: AWSService {
         let client: AWSClient
         let config: AWSServiceConfig
@@ -36,6 +35,7 @@ struct EndpointDiscoveryTests {
         }
 
         /// init
+        @available(SotoCore 8.0, *)
         init(client: AWSClient, endpoint: String? = nil, endpointToDiscover: String = "") {
             self.client = client
             self.config = .init(

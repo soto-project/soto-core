@@ -18,9 +18,9 @@ import NIOCore
 import NIOPosix
 import SotoSignerV4
 
-@available(SotoCore 8.0, *)
 final class ConfigFileCredentialProvider: CredentialProviderSelector {
     private let getProviderTask: Task<any CredentialProvider, any Error>
+    @available(SotoCore 8.0, *)
     init(
         credentialsFilePath: String,
         configFilePath: String,
@@ -59,6 +59,7 @@ final class ConfigFileCredentialProvider: CredentialProviderSelector {
     ///   - context: credential provider factory context
     ///   - endpoint: STS Assume role endpoint (for unit testing)
     /// - Returns: Credential Provider (StaticCredentials or STSAssumeRole)
+    @available(SotoCore 8.0, *)
     static func credentialProvider(
         from credentialsFilePath: String,
         configFilePath: String,
@@ -91,6 +92,7 @@ final class ConfigFileCredentialProvider: CredentialProviderSelector {
     ///   - context: credential provider factory context
     ///   - endpoint: STS Assume role endpoint (for unit testing)
     /// - Returns: Credential Provider (StaticCredentials or STSAssumeRole)
+    @available(SotoCore 8.0, *)
     static func credentialProvider(
         from sharedCredentials: ConfigFileLoader.SharedCredentials,
         context: CredentialProviderFactory.Context,

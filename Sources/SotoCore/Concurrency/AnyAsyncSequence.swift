@@ -25,7 +25,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-@available(SotoCore 8.0, *)
 public struct AnyAsyncSequence<Element>: Sendable, AsyncSequence {
     public typealias AsyncIteratorNextCallback = () async throws -> Element?
 
@@ -43,6 +42,7 @@ public struct AnyAsyncSequence<Element>: Sendable, AsyncSequence {
 
     @usableFromInline var makeAsyncIteratorCallback: @Sendable () -> AsyncIteratorNextCallback
 
+    @available(SotoCore 8.0, *)
     @inlinable public init<SequenceOfBytes: AsyncSequence & Sendable>(
         _ asyncSequence: SequenceOfBytes
     ) where SequenceOfBytes.Element == Element {

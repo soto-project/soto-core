@@ -24,7 +24,6 @@ import Testing
 @testable import SotoCore
 
 struct CredentialProviderTests {
-    @available(SotoCore 8.0, *)
     @Test func testCredentialProvider() async throws {
         let provider = StaticCredentialProvider(accessKeyId: "abc", secretAccessKey: "123", sessionToken: "xyz")
 

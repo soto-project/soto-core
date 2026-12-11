@@ -41,7 +41,6 @@ import FoundationEssentials
 import Foundation
 #endif
 
-@available(SotoCore 8.0, *)
 struct SSOTokenManager {
     private let httpClient: any AWSHTTPClient
 

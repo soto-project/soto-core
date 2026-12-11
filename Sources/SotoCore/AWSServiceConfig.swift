@@ -21,7 +21,6 @@ import Foundation
 #endif
 
 /// Configuration class defining an AWS service
-@available(SotoCore 8.0, *)
 public final class AWSServiceConfig {
     /// Region where service is running
     public let region: Region
@@ -71,6 +70,7 @@ public final class AWSServiceConfig {
     ///   - timeout: Time out value for HTTP requests
     ///   - byteBufferAllocator: byte buffer allocator used throughout AWSClient
     ///   - options: options used by client when processing requests
+    @available(SotoCore 8.0, *)
     public init<each Providers: EndpointProvider>(
         region: Region?,
         serviceShapeName: String? = nil,
@@ -286,7 +286,5 @@ public final class AWSServiceConfig {
     }
 }
 
-@available(SotoCore 8.0, *)
 extension AWSServiceConfig: Sendable {}
-@available(SotoCore 8.0, *)
 extension AWSServiceConfig.Options: Sendable {}

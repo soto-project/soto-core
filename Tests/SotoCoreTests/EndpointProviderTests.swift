@@ -18,7 +18,6 @@ import Testing
 @testable import SotoCore
 
 struct EndpointProviderTests {
-    @available(SotoCore 8.0, *)
     struct TestService: AWSService {
         var client: AWSClient
         var config: AWSServiceConfig
@@ -46,14 +45,12 @@ struct EndpointProviderTests {
         }
     }
 
-    @available(SotoCore 8.0, *)
     @Test(arguments: [
         ("https://{service}.{region}.{dnsSuffix}", "https://s3.us-east-1.amazonaws.com"),
         ("https://{service}-fips.{region}.{dnsSuffix}", "https://s3-fips.us-east-1.amazonaws.com"),
         ("https://{service}-fips.{dnsSuffix}", "https://s3-fips.amazonaws.com"),
         ("https://{service}.{region}.{dualStackDnsSuffix}", "https://s3.us-east-1.api.aws"),
     ])
-    @available(SotoCore 8.0, *)
     func endpointPattern(patternString: String, result: String) {
         let pattern = EndpointPattern(patternString)
         let endpoint = pattern.getEndpoint(region: .useast1, service: "s3")
@@ -63,7 +60,6 @@ struct EndpointProviderTests {
     #if DEBUG
     // Android doesn't support #expect(processExitsWith:)
     #if !os(Android)
-    @available(SotoCore 8.0, *)
     @Test
     func invalidEndpointPattern() async {
         await #expect(processExitsWith: .failure) {
@@ -73,7 +69,6 @@ struct EndpointProviderTests {
     #endif
     #endif
 
-    @available(SotoCore 8.0, *)
     @Test(arguments: [
         (Region.useast2, "s3", AWSServiceConfig.Options(), "https://s3.us-east-2.amazonaws.com"),
         (.euwest1, "api-gateway", .init(), "https://api-gateway.eu-west-1.amazonaws.com"),
@@ -98,8 +93,8 @@ struct EndpointProviderTests {
         #expect(serviceConfig.endpoint == endpoint)
     }
 
-    @available(SotoCore 8.0, *)
     @Test
+    @available(SotoCore 8.0, *)
     func standardEndpointPartitionException() async throws {
         let serviceConfig = createServiceConfig(
             region: .useast2,
@@ -115,8 +110,8 @@ struct EndpointProviderTests {
         #expect(serviceConfig.endpoint == "https://s3-custom.us-east-2.amazonaws.com")
     }
 
-    @available(SotoCore 8.0, *)
     @Test
+    @available(SotoCore 8.0, *)
     func standardEndpointRegionException() async throws {
         let serviceConfig = createServiceConfig(
             region: .useast2,
@@ -133,7 +128,6 @@ struct EndpointProviderTests {
         #expect(serviceConfig.region == .useast1)
     }
 
-    @available(SotoCore 8.0, *)
     @Test(arguments: [
         (
             StandardPartitionEndpointProvider.EndpointPatternType.serviceDNSSuffix, Region.uswest1, AWSServiceConfig.Options(),
@@ -145,6 +139,7 @@ struct EndpointProviderTests {
         (.awsRecommended, .usgoveast1, .init(), "https://test.us-gov.amazonaws.com", .usgovwest1),
         (.awsRecommended, .usisoeast1, .useDualStackEndpoint, "https://test.global.api.aws.ic.gov", .usisoeast1),
     ])
+    @available(SotoCore 8.0, *)
     func standardPartitionEndpointDNSSuffix(
         endpointPatternType: StandardPartitionEndpointProvider.EndpointPatternType,
         region: Region,
@@ -163,8 +158,8 @@ struct EndpointProviderTests {
         #expect(serviceConfig.region == partitionRegion)
     }
 
-    @available(SotoCore 8.0, *)
     @Test
+    @available(SotoCore 8.0, *)
     func standardPartitionEndpointRegionException() async throws {
         let serviceConfig = createServiceConfig(
             region: .cnnorthwest1,
@@ -182,8 +177,8 @@ struct EndpointProviderTests {
         #expect(serviceConfig.region == .cnnorth1)
     }
 
-    @available(SotoCore 8.0, *)
     @Test
+    @available(SotoCore 8.0, *)
     func standardPartitionEndpointEndpointException() async throws {
         let serviceConfig = createServiceConfig(
             region: .cnnorthwest1,

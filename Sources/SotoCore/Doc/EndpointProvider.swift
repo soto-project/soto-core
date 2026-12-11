@@ -13,13 +13,11 @@
 //===----------------------------------------------------------------------===//
 
 /// Type that provides an endpoint and signing region given a region, service and endpoint type
-@available(SotoCore 8.0, *)
 public protocol EndpointProvider: Sendable {
     /// Return endpoint for given region, service and endpoint variant
     func getEndpoint(region: Region, service: String, variant: EndpointVariantType) -> (String, Region)?
 }
 
-@available(SotoCore 8.0, *)
 extension EndpointProvider {
     /// By default the signing region is the same as the region provided
     public func getSigningRegion(region: Region, variant: EndpointVariantType) -> Region { region }
@@ -28,7 +26,6 @@ extension EndpointProvider {
 /// Standard endpoint provider
 ///
 /// See https://smithy.io/2.0/aws/aws-endpoints-region.html#aws-endpoints-standardregionalendpoints-trait
-@available(SotoCore 8.0, *)
 public struct StandardEndpointProvider: EndpointProvider {
     public struct PartitionSpecialCase: Sendable {
         public init(endpoint: EndpointPattern, dualStack: Bool = false, fips: Bool = false) {
@@ -101,7 +98,6 @@ public struct StandardEndpointProvider: EndpointProvider {
 /// Standard partitional endpoint provider
 ///
 /// See https://smithy.io/2.0/aws/aws-endpoints-region.html#aws-endpoints-standardpartitionalendpoints-trait
-@available(SotoCore 8.0, *)
 public struct StandardPartitionEndpointProvider: EndpointProvider {
     public enum EndpointPatternType: Sendable {
         case serviceDNSSuffix
@@ -183,7 +179,6 @@ public struct StandardPartitionEndpointProvider: EndpointProvider {
 }
 
 /// Get endpoint from the environment
-@available(SotoCore 8.0, *)
 public struct EnvironmentEndpointProvider: EndpointProvider {
     @usableFromInline
     let serviceEnvironmentVar: String?
@@ -206,7 +201,6 @@ public struct EnvironmentEndpointProvider: EndpointProvider {
     }
 }
 
-@available(SotoCore 8.0, *)
 extension EndpointProvider where Self == EnvironmentEndpointProvider {
     public static func environment(sdkID: String?) -> Self {
         EnvironmentEndpointProvider(sdkID: sdkID)
@@ -214,7 +208,6 @@ extension EndpointProvider where Self == EnvironmentEndpointProvider {
 }
 
 /// Get endpoint from a statically defined value
-@available(SotoCore 8.0, *)
 public struct StaticEndpointProvider: EndpointProvider {
     @usableFromInline
     let endpoint: String
@@ -229,7 +222,6 @@ public struct StaticEndpointProvider: EndpointProvider {
     }
 }
 
-@available(SotoCore 8.0, *)
 extension EndpointProvider where Self == StaticEndpointProvider {
     public static func `static`(_ endpoint: String) -> Self {
         StaticEndpointProvider(endpoint)
@@ -238,7 +230,6 @@ extension EndpointProvider where Self == StaticEndpointProvider {
 
 /// Endpoint provider that always supplies a dual stack endpoint
 /// See https://smithy.io/2.0/aws/aws-endpoints-region.html#aws-endpoints-dualstackonlyendpoints-trait
-@available(SotoCore 8.0, *)
 public struct DualStackOnlyEndpointProvider<Base: EndpointProvider>: EndpointProvider {
     @usableFromInline
     let base: Base
@@ -275,7 +266,6 @@ public struct EndpointProviderList<each Providers: EndpointProvider>: EndpointPr
 }
 
 /// Endpoint provider using the decision making process that we have previously used
-@available(SotoCore 8.0, *)
 public struct ClassicEndpointProvider: EndpointProvider {
     /// Details about endpoint variants eg fips, dualstack
     public struct EndpointVariant: Sendable {

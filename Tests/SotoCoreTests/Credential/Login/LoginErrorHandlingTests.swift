@@ -35,7 +35,6 @@ import Foundation
 final class LoginErrorHandlingTests {
 
     // Helper to create a unique temp directory for each test
-    @available(SotoCore 8.0, *)
     func createTempDirectory() throws -> URL {
         let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
@@ -43,13 +42,12 @@ final class LoginErrorHandlingTests {
     }
 
     // Helper to clean up temp directory
-    @available(SotoCore 8.0, *)
     func removeTempDirectory(_ url: URL) {
         try? FileManager.default.removeItem(at: url)
     }
 
-    @available(SotoCore 8.0, *)
     @Test("Handle TOKEN_EXPIRED error correctly")
+    @available(SotoCore 8.0, *)
     func handleTokenExpiredError() async throws {
         let tempDirectory = try createTempDirectory()
         defer { removeTempDirectory(tempDirectory) }
@@ -112,8 +110,8 @@ final class LoginErrorHandlingTests {
         }
     }
 
-    @available(SotoCore 8.0, *)
     @Test("Handle USER_CREDENTIALS_CHANGED error correctly")
+    @available(SotoCore 8.0, *)
     func handleUserCredentialsChangedError() async throws {
         let tempDirectory = try createTempDirectory()
         defer { removeTempDirectory(tempDirectory) }
@@ -173,8 +171,8 @@ final class LoginErrorHandlingTests {
         }
     }
 
-    @available(SotoCore 8.0, *)
     @Test("Handle INSUFFICIENT_PERMISSIONS error correctly")
+    @available(SotoCore 8.0, *)
     func handleInsufficientPermissionsError() async throws {
         let tempDirectory = try createTempDirectory()
         defer { removeTempDirectory(tempDirectory) }

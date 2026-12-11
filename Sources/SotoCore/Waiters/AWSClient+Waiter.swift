@@ -121,7 +121,7 @@ extension AWSClient {
         _ input: Input,
         waiter: Waiter<Input, Output>,
         maxWaitTime: Duration? = nil,
-        logger: Logger = AWSClient.loggingDisabled
+        logger: Logger = .current
     ) async throws {
         let maxWaitTime = maxWaitTime ?? waiter.maxDelayTime
         let deadline: ContinuousClock.Instant = .now.advanced(by: maxWaitTime)

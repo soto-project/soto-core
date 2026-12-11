@@ -84,7 +84,7 @@ extension AWSService {
     public func signURL(
         request: HTTPRequest,
         expires: Duration,
-        logger: Logger = AWSClient.loggingDisabled
+        logger: Logger = .current
     ) async throws -> URL {
         try await self.client.signURL(
             request: request,
@@ -102,7 +102,7 @@ extension AWSService {
     public func signHeaders(
         request: inout HTTPRequest,
         body: AWSHTTPBody? = nil,
-        logger: Logger = AWSClient.loggingDisabled
+        logger: Logger = .current
     ) async throws {
         try await self.client.signHeaders(request: &request, body: body, serviceConfig: self.config, logger: logger)
     }

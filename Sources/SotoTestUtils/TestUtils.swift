@@ -134,7 +134,7 @@ public enum TestEnvironment {
                 return logger
             }
         }
-        return AWSClient.loggingDisabled
+        return .current
     }()
 }
 

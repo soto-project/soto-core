@@ -13,9 +13,9 @@
 //===----------------------------------------------------------------------===//
 
 import AsyncHTTPClient
-public import Logging
+package import Logging
 import NIOCore
-import SotoCore
+package import SotoCore
 
 #if canImport(FoundationEssentials)
 import FoundationEssentials
@@ -23,28 +23,28 @@ import FoundationEssentials
 import Foundation
 #endif
 
-@propertyWrapper public struct EnvironmentVariable<Value: LosslessStringConvertible> {
+@propertyWrapper package struct EnvironmentVariable<Value: LosslessStringConvertible> {
     var defaultValue: Value
     var variableName: String
 
-    public init(_ variableName: String, default: Value) {
+    package init(_ variableName: String, default: Value) {
         self.defaultValue = `default`
         self.variableName = variableName
     }
 
-    public var wrappedValue: Value {
+    package var wrappedValue: Value {
         guard let value = Environment[variableName] else { return self.defaultValue }
         return Value(value) ?? self.defaultValue
     }
 }
 
 @available(SotoCore 8.0, *)
-public func createAWSClient(
+package func createAWSClient(
     credentialProvider: CredentialProviderFactory = .default,
     retryPolicy: any RetryPolicy = .noRetry,
-    middlewares: AWSMiddlewareProtocol = TestEnvironment.middlewares,
+    middlewares: any AWSMiddlewareProtocol = TestEnvironment.middlewares,
     options: AWSClient.Options = .init(),
-    httpClient: AWSHTTPClient = HTTPClient.shared,
+    httpClient: any AWSHTTPClient = HTTPClient.shared,
     logger: Logger = TestEnvironment.logger
 ) -> AWSClient {
     AWSClient(
@@ -58,7 +58,7 @@ public func createAWSClient(
 }
 
 @available(SotoCore 8.0, *)
-public func createServiceConfig<each Provider: EndpointProvider>(
+package func createServiceConfig<each Provider: EndpointProvider>(
     region: Region? = nil,
     serviceShapeName: String? = nil,
     service: String = "test",
@@ -68,7 +68,7 @@ public func createServiceConfig<each Provider: EndpointProvider>(
     endpointProviders: EndpointProviderList<repeat each Provider> = .init(StandardEndpointProvider()),
     errorType: (any (AWSErrorType & Decodable).Type)? = nil,
     xmlNamespace: String? = nil,
-    middlewares: AWSMiddlewareProtocol? = nil,
+    middlewares: (any AWSMiddlewareProtocol)? = nil,
     timeout: Duration? = nil,
     options: AWSServiceConfig.Options = []
 ) -> AWSServiceConfig {
@@ -102,7 +102,7 @@ package func withClient<Value>(_ awsClient: AWSClient, operation: () async throw
 
 // create a buffer of random values. Will always create the same given you supply the same z and w values
 // Random number generator from https://www.codeproject.com/Articles/25172/Simple-Random-Number-Generation
-public func createRandomBuffer(_ w: UInt, _ z: UInt, size: Int) -> [UInt8] {
+package func createRandomBuffer(_ w: UInt, _ z: UInt, size: Int) -> [UInt8] {
     var z = z
     var w = w
     func getUInt8() -> UInt8 {
@@ -118,9 +118,9 @@ public func createRandomBuffer(_ w: UInt, _ z: UInt, size: Int) -> [UInt8] {
 }
 
 /// Provide various test environment variables
-public enum TestEnvironment {
+package enum TestEnvironment {
     /// current list of middleware
-    public static var middlewares: AWSMiddlewareProtocol {
+    public static var middlewares: any AWSMiddlewareProtocol {
         (Environment["AWS_ENABLE_LOGGING"] == "true")
             ? AWSLoggingMiddleware(logger: TestEnvironment.logger, logLevel: .info)
             : AWSMiddleware { request, context, next in

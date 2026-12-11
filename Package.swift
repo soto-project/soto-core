@@ -15,20 +15,14 @@
 
 import PackageDescription
 
-/// Minimum OS versions for the SotoCore API. Use `@available(SotoCore 8.0, *)` instead of
-/// repeating the version list.
-let availabilitySettings: [SwiftSetting] = [
-    .enableExperimentalFeature("AvailabilityMacro=SotoCore 8.0:macOS 15, iOS 18, tvOS 18, watchOS 11")
+let swiftSettings: [SwiftSetting] = [
+    .enableExperimentalFeature("AvailabilityMacro=SotoCore 8.0:macOS 15, iOS 18, tvOS 18, watchOS 11"),
+    .enableUpcomingFeature("ExistentialAny"),
+    .enableUpcomingFeature("MemberImportVisibility"),
+    .enableUpcomingFeature("InternalImportsByDefault"),
+    .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+    .enableExperimentalFeature("Lifetimes"),
 ]
-
-let swiftSettings: [SwiftSetting] =
-    availabilitySettings + [
-        .enableUpcomingFeature("ExistentialAny"),
-        .enableUpcomingFeature("MemberImportVisibility"),
-        .enableUpcomingFeature("InternalImportsByDefault"),
-        .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
-        .enableExperimentalFeature("Lifetimes"),
-    ]
 
 let package = Package(
     name: "soto-core",
@@ -137,7 +131,7 @@ let package = Package(
                 .product(name: "NIOPosix", package: "swift-nio"),
                 .product(name: "NIOTestUtils", package: "swift-nio"),
             ],
-            swiftSettings: availabilitySettings
+            swiftSettings: swiftSettings
         ),
         .target(
             name: "SotoXML",

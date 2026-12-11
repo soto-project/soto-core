@@ -68,7 +68,7 @@ package func createServiceConfig<each Provider: EndpointProvider>(
     endpointProviders: EndpointProviderList<repeat each Provider> = .init(StandardEndpointProvider()),
     errorType: (any (AWSErrorType & Decodable).Type)? = nil,
     xmlNamespace: String? = nil,
-    middlewares: any AWSMiddlewareProtocol? = nil,
+    middlewares: (any AWSMiddlewareProtocol)? = nil,
     timeout: Duration? = nil,
     options: AWSServiceConfig.Options = []
 ) -> AWSServiceConfig {

@@ -34,6 +34,7 @@ struct CredentialProviderTests {
     }
 
     // make sure getCredential in client CredentialProvider doesnt get called more than once
+    @available(SotoCore 8.0, *)
     @Test func testDeferredCredentialProvider() async throws {
         final class MyCredentialProvider: CredentialProvider {
             let credentialProviderCalled = ManagedAtomic(0)
@@ -55,6 +56,7 @@ struct CredentialProviderTests {
     }
 
     // Verify DeferredCredential provider handlers setup and immediate shutdown
+    @available(SotoCore 8.0, *)
     @Test func testDeferredCredentialProviderSetupShutdown() async throws {
         final class MyCredentialProvider: CredentialProvider {
             init() {}
@@ -71,6 +73,7 @@ struct CredentialProviderTests {
         try await deferredProvider.shutdown()
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testConfigFileSuccess() async throws {
         let credentials = """
             [default]
@@ -92,6 +95,7 @@ struct CredentialProviderTests {
         #expect(credential.secretAccessKey == "AWSSECRETACCESSKEY")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testConfigFileNotAvailable() async throws {
         let credentialsFilename = "credentials_not_existing"
         let credentialsFilenameURL = URL(fileURLWithPath: credentialsFilename)
@@ -115,6 +119,7 @@ struct CredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testCredentialSelectorShutdown() async throws {
         final class TestCredentialProvider: CredentialProvider {
             let hasShutdown = ManagedAtomic(false)

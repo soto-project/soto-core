@@ -54,7 +54,9 @@ class TimeStampTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEncodeJSON() async throws {
+        @available(SotoCore 8.0, *)
         struct A: AWSEncodableShape {
             var date: Date
         }
@@ -82,7 +84,9 @@ class TimeStampTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEncodeXML() async throws {
+        @available(SotoCore 8.0, *)
         struct A: AWSEncodableShape {
             var date: Date
         }
@@ -100,7 +104,9 @@ class TimeStampTests {
         #expect(request?.body.asString() == "<?xml version=\"1.0\" encoding=\"UTF-8\"?><A><date>2017-11-01T00:15:00.000Z</date></A>")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEncodeQuery() async throws {
+        @available(SotoCore 8.0, *)
         struct A: AWSEncodableShape {
             var date: Date
         }
@@ -193,7 +199,9 @@ class TimeStampTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEncodeISO8601ToXML() async throws {
+        @available(SotoCore 8.0, *)
         struct A: AWSEncodableShape {
             @CustomCoding<ISO8601DateCoder> var date: Date
         }
@@ -209,6 +217,7 @@ class TimeStampTests {
         #expect(request.body.asString() == "<?xml version=\"1.0\" encoding=\"UTF-8\"?><A><date>2019-05-01T00:00:00.052Z</date></A>")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEncodeHTTPHeaderToJSON() async throws {
         struct A: AWSEncodableShape {
             @CustomCoding<HTTPHeaderDateCoder> var date: Date
@@ -219,6 +228,7 @@ class TimeStampTests {
         #expect(request.body.asString() == "{\"date\":\"Wed, 01 May 2019 00:00:00 GMT\"}")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEncodeUnixEpochToJSON() async throws {
         struct A: AWSEncodableShape {
             @CustomCoding<UnixEpochDateCoder> var date: Date

@@ -46,6 +46,7 @@ public struct AWSHTTPRequest: Sendable {
     public var headers: HTTPFields { self.request.headerFields }
 
     /// Create signed headers for request
+    @available(SotoCore 8.0, *)
     mutating func signHeaders(signer: AWSSigner, serviceConfig: AWSServiceConfig) {
         guard !signer.credentials.isEmpty() else { return }
         let payload = self.body

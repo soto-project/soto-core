@@ -146,7 +146,6 @@ extension AWSEncodableShape {
         #endif
     }
 
-    @available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
     public func validate<Output>(_ value: String, name: String, parent: String, regex: Regex<Output>) throws {
         let match = value.firstMatch(of: regex)
         guard match != nil else {
@@ -210,7 +209,6 @@ extension AWSEncodableShape {
         try self.validate(value, name: name, parent: parent, pattern: pattern)
     }
 
-    @available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
     public func validate<Output>(_ value: String?, name: String, parent: String, regex: Regex<Output>) throws {
         guard let value else { return }
         try self.validate(value, name: name, parent: parent, regex: regex)

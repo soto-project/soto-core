@@ -47,6 +47,7 @@ class AWSRequestTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testPartitionEndpoints() {
         let config = createServiceConfig(
             region: .euwest1,
@@ -65,6 +66,7 @@ class AWSRequestTests {
         #expect(request?.request.url?.absoluteString == "https://service.aws.amazon.com/")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testCreateAwsRequestWithKeywordInHeader() {
         struct KeywordRequest: AWSEncodableShape {
             let `repeat`: String
@@ -86,6 +88,7 @@ class AWSRequestTests {
         #expect(awsRequest?.headers[HTTPField.Name("repeat")!] == "Repeat")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testCreateAwsRequestWithKeywordInQuery() {
         struct KeywordRequest: AWSEncodableShape {
             let `throw`: String
@@ -108,6 +111,7 @@ class AWSRequestTests {
         #expect(awsRequest?.request.url == URL(string: "https://s3.ca-central-1.amazonaws.com/?throw=KeywordRequest")!)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testCreateNIORequest() throws {
         let input2 = E()
 
@@ -133,6 +137,7 @@ class AWSRequestTests {
         #expect(awsRequest.headers[.contentType] == "application/x-amz-json-1.1")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testUnsignedClient() throws {
         let input = E()
         let config = createServiceConfig()
@@ -155,6 +160,7 @@ class AWSRequestTests {
         #expect(awsRequest.headers[.authorization] == nil)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSignedClient() throws {
         let input = E()
         let config = createServiceConfig()
@@ -179,6 +185,7 @@ class AWSRequestTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testProtocolContentType() throws {
         struct Object: AWSEncodableShape {
             let string: String
@@ -235,6 +242,7 @@ class AWSRequestTests {
         #expect(request5?.headers[.contentType] == "application/octet-stream")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testHeaderEncoding() {
         struct Input: AWSEncodableShape {
             let h: String
@@ -253,6 +261,7 @@ class AWSRequestTests {
         #expect(request?.headers[HTTPField.Name("header-member")!] == "TestHeader")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testHeaderDateEncoding() {
         struct Input: AWSEncodableShape {
             let httpDate: Date
@@ -279,6 +288,7 @@ class AWSRequestTests {
         #expect(request?.headers[HTTPField.Name("iso8601-date")!] == "1970-01-12T13:46:40.000Z")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testHeaderPrefix() {
         struct Input: AWSEncodableShape {
             let content: [String: String]
@@ -298,6 +308,7 @@ class AWSRequestTests {
         #expect(request?.headers[HTTPField.Name("x-aws-metadata-two")!] == "second")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testURIEncoding() {
         struct Input: AWSEncodableShape {
             let u: String
@@ -319,6 +330,7 @@ class AWSRequestTests {
     }
 
     struct QueryProtocol {
+        @available(SotoCore 8.0, *)
         @Test func testQueryEncoding() {
             struct Input: AWSEncodableShape {
                 let p: String?
@@ -343,6 +355,7 @@ class AWSRequestTests {
             #expect(request?.request.url?.absoluteString == "https://test.us-east-1.amazonaws.com/?puery=hmmm&query=%3D3%2B5897%5Esdfjh%26")
         }
 
+        @available(SotoCore 8.0, *)
         @Test func testQueryEncodedArray() {
             struct Input: AWSEncodableShape {
                 let q: [String]?
@@ -364,6 +377,7 @@ class AWSRequestTests {
             #expect(request?.request.url?.absoluteString == "https://test.us-east-1.amazonaws.com/?query=%3D3%2B5897%5Esdfjh%26&query=test")
         }
 
+        @available(SotoCore 8.0, *)
         @Test func testQueryEncodedDictionary() {
             struct Input: AWSEncodableShape {
                 let q: [String: Int]?
@@ -384,6 +398,7 @@ class AWSRequestTests {
             #expect(request?.request.url?.absoluteString == "https://myservice.us-east-2.amazonaws.com/?one=1&two=2")
         }
 
+        @available(SotoCore 8.0, *)
         @Test func testQueryDate() {
             struct Input: AWSEncodableShape {
                 let d: Date?
@@ -404,6 +419,7 @@ class AWSRequestTests {
             #expect(request?.request.url?.absoluteString == "https://myservice.us-east-2.amazonaws.com/?d=1000000")
         }
 
+        @available(SotoCore 8.0, *)
         @Test func testQueryInPath() {
             struct Input: AWSEncodableShape {
                 let q: String
@@ -424,6 +440,7 @@ class AWSRequestTests {
             #expect(request?.request.url?.absoluteString == "https://test.us-east-1.amazonaws.com/?query=path&test=true")
         }
 
+        @available(SotoCore 8.0, *)
         @Test func testQueryProtocolEmptyRequest() {
             let config = createServiceConfig(region: .useast2, service: "myservice", serviceProtocol: .query)
             var request: AWSHTTPRequest?
@@ -433,6 +450,7 @@ class AWSRequestTests {
     }
 
     struct XMLProtocol {
+        @available(SotoCore 8.0, *)
         @Test func testCreateWithXMLNamespace() throws {
             struct Input: AWSEncodableShape {
                 public static let _xmlNamespace: String? = "https://test.amazonaws.com/doc/2020-03-11/"
@@ -452,6 +470,7 @@ class AWSRequestTests {
             #expect(element?.xmlString == "<Input xmlns=\"https://test.amazonaws.com/doc/2020-03-11/\"><number>5</number></Input>")
         }
 
+        @available(SotoCore 8.0, *)
         @Test func testServiceXMLNamespace() throws {
             struct Input: AWSEncodableShape {
                 let number: Int
@@ -470,6 +489,7 @@ class AWSRequestTests {
             #expect(element?.xmlString == "<Input xmlns=\"https://test.amazonaws.com/doc/2020-03-11/\"><number>5</number></Input>")
         }
 
+        @available(SotoCore 8.0, *)
         @Test func testXMLPayload() throws {
             struct Payload: AWSEncodableShape {
                 let number: Int
@@ -497,6 +517,7 @@ class AWSRequestTests {
     }
 
     struct JsonProtocol {
+        @available(SotoCore 8.0, *)
         @Test func testDataInPayload() {
             struct DataContainer: AWSEncodableShape {
                 let data: Data
@@ -512,6 +533,7 @@ class AWSRequestTests {
             }
         }
 
+        @available(SotoCore 8.0, *)
         @Test func testJSONPayload() throws {
             struct Payload: AWSEncodableShape {
                 let number: Int
@@ -538,6 +560,7 @@ class AWSRequestTests {
         }
 
         /// JSON requests require a body even if there is no data if method isn't get, head, delete
+        @available(SotoCore 8.0, *)
         @Test(arguments: [
             (HTTPRequest.Method.get, true),
             (HTTPRequest.Method.head, true),
@@ -557,6 +580,7 @@ class AWSRequestTests {
         }
 
         /// Test JSON request body with an empty input. Different should not output a body if it is empty ie `{}`
+        @available(SotoCore 8.0, *)
         @Test(arguments: [
             (HTTPRequest.Method.get, true),
             (HTTPRequest.Method.head, true),
@@ -577,6 +601,7 @@ class AWSRequestTests {
             }
         }
 
+        @available(SotoCore 8.0, *)
         @Test func testJSONPayloadAndHeader() throws {
             struct Payload: AWSEncodableShape {
                 let number: Int
@@ -609,6 +634,7 @@ class AWSRequestTests {
 
     struct EC2Protocol {
         /// Verify EC2 variables start with a capital letter
+        @available(SotoCore 8.0, *)
         @Test func testEC2ClientRequest() {
             struct Input: AWSEncodableShape {
                 let array: [String]
@@ -622,6 +648,7 @@ class AWSRequestTests {
             #expect(request?.body.asString() == "Action=Test&Array.1=entry1&Array.2=entry2&Version=2013-12-02")
         }
     }
+    @available(SotoCore 8.0, *)
     @Test func testPercentEncodePath() {
         struct Input: AWSEncodableShape {
             let path: String
@@ -646,6 +673,7 @@ class AWSRequestTests {
         #expect(request?.request.url?.absoluteString == "https://test.com/Test%20me%2Fonce%2B%3F")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSortedArrayQuery() {
         struct Input: AWSEncodableShape {
             let items: [String]
@@ -664,6 +692,7 @@ class AWSRequestTests {
         #expect(request?.request.url == URL(string: "https://test.com/?item=apple&item=orange")!)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testCustomEncoderInQuery() {
         struct Input: AWSEncodableShape {
             @OptionalCustomCoding<HTTPHeaderDateCoder>
@@ -687,6 +716,7 @@ class AWSRequestTests {
     }
 
     /// Test host prefix
+    @available(SotoCore 8.0, *)
     @Test func testHostPrefix() throws {
         struct Input: AWSEncodableShape {}
         let input = Input()
@@ -703,6 +733,7 @@ class AWSRequestTests {
     }
 
     /// Test host prefix without input
+    @available(SotoCore 8.0, *)
     @Test func testHostPrefixWithoutInput() throws {
         struct Input: AWSEncodableShape {}
         let config = createServiceConfig(serviceProtocol: .json(version: "1.0"), endpointProviders: .init(.static("https://test.com")))
@@ -717,6 +748,7 @@ class AWSRequestTests {
     }
 
     /// Test host prefix
+    @available(SotoCore 8.0, *)
     @Test func testHostPrefixLabel() throws {
         struct Input: AWSEncodableShape {
             let accountId: String
@@ -743,6 +775,7 @@ class AWSRequestTests {
     }
 
     /// Test disable S3 chunked upload flag works
+    @available(SotoCore 8.0, *)
     @Test func testDisableS3ChunkedUpload() throws {
         struct Input: AWSEncodableShape {
             var _payload: AWSHTTPBody { self.payload }
@@ -773,6 +806,7 @@ class AWSRequestTests {
         #expect(awsRequest.headers[.xAmzDecodedContentLength] == nil)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testRequiredMD5Checksum() {
         struct Input: AWSEncodableShape {
             static let _options: AWSShapeOptions = .checksumRequired
@@ -785,6 +819,7 @@ class AWSRequestTests {
         #expect(request?.headers[.contentMD5] == "3W1MVcXgkODdv+m6VeZqdQ==")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testMD5ChecksumHeader() {
         struct Input: AWSEncodableShape {
             static let _options: AWSShapeOptions = .md5ChecksumHeader
@@ -804,6 +839,7 @@ class AWSRequestTests {
         #expect(request2?.headers[.contentMD5] == nil)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testMD5ChecksumSetAlready() {
         struct Input: AWSEncodableShape {
             static let _options: AWSShapeOptions = .checksumRequired
@@ -827,6 +863,7 @@ class AWSRequestTests {
         #expect(request?.headers[.contentMD5] == "Set already")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSHA1Checksum() {
         struct Input: AWSEncodableShape {
             static let _options: AWSShapeOptions = .checksumHeader
@@ -850,6 +887,7 @@ class AWSRequestTests {
         #expect(request?.headers[.xAmzChecksumSHA1] == "wVl5w+ffNcoxzbahfTthTZsuivs=")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testCRC32Checksum() {
         struct Input: AWSEncodableShape {
             static let _options: AWSShapeOptions = .checksumHeader
@@ -873,6 +911,7 @@ class AWSRequestTests {
         #expect(request?.headers[.xAmzChecksumCRC32] == "BNgzYg==")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testCRC32CChecksum() {
         struct Input: AWSEncodableShape {
             static let _options: AWSShapeOptions = .checksumHeader
@@ -896,6 +935,7 @@ class AWSRequestTests {
         #expect(request?.headers[.xAmzChecksumCRC32C] == "CJR8DA==")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSHA256Checksum() {
         struct Input: AWSEncodableShape {
             static let _options: AWSShapeOptions = .checksumHeader
@@ -919,6 +959,7 @@ class AWSRequestTests {
         #expect(request?.headers[.xAmzChecksumSHA256] == "QTQclc9fXffjuWqvYJnh/EUMgSdZcp1uOoUeq4SmiFY=")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testXXHASH64Checksum() {
         struct Input: AWSEncodableShape {
             static let _options: AWSShapeOptions = .checksumHeader
@@ -942,6 +983,7 @@ class AWSRequestTests {
         #expect(request?.headers[.xAmzChecksumXXHASH64] == "R+oh5RLZ6s8=")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testXXHASH3Checksum() {
         struct Input: AWSEncodableShape {
             static let _options: AWSShapeOptions = .checksumHeader
@@ -965,6 +1007,7 @@ class AWSRequestTests {
         #expect(request?.headers[.xAmzChecksumXXHASH3] == "u8DpeCCkx4M=")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testXXHASH128Checksum() {
         struct Input: AWSEncodableShape {
             static let _options: AWSShapeOptions = .checksumHeader
@@ -988,6 +1031,7 @@ class AWSRequestTests {
         #expect(request?.headers[.xAmzChecksumXXHASH128] == "y+v9w4D1PZYYVPN7Z7nUDg==")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testDocument() throws {
         struct Input: AWSEncodableShape {
             let doc: AWSDocument

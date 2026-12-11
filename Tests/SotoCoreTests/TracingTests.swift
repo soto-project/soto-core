@@ -25,6 +25,7 @@ import Tracing
 @testable import Instrumentation
 
 struct TracingTests {
+    @available(SotoCore 8.0, *)
     @Test func testTracingMiddleware() async throws {
         let tracer = InMemoryTracer()
 

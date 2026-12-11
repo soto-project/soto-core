@@ -121,6 +121,7 @@ struct EnvironmentCredentialProviderTests {
         #expect(cred?.sessionToken == nil)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testCredentialProviderSourceEnvironment() async throws {
         let accessKey = "AKIAIOSFODNN7EXAMPLE"
         let secretKey = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
@@ -166,6 +167,7 @@ struct EnvironmentCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testAWSProfileConfigFile() async throws {
         let credentials = """
             [test-profile]
@@ -190,6 +192,7 @@ struct EnvironmentCredentialProviderTests {
         #expect(credential.secretAccessKey == "TESTPROFILE-AWSSECRETACCESSKEY")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testFoundEnvironmentProvider() async throws {
         let accessKeyId = "AWSACCESSKEYID"
         let secretAccessKey = "AWSSECRETACCESSKEY"
@@ -214,6 +217,7 @@ struct EnvironmentCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEnvironmentProviderFail() async throws {
         Environment.unset(name: "AWS_ACCESS_KEY_ID")
 
@@ -229,6 +233,7 @@ struct EnvironmentCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testWebIdentityProviderIsRotating() async throws {
         Environment.unset(name: "AWS_ACCESS_KEY_ID")
         Environment.unset(name: "AWS_SECRET_ACCESS_KEY")
@@ -251,6 +256,7 @@ struct EnvironmentCredentialProviderTests {
         #expect(provider is RotatingCredentialProvider)
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testECSProvider() async throws {
         let path = "/" + UUID().uuidString
         Environment.set(path, for: ECSMetaDataClient.RelativeURIEnvironmentName)
@@ -276,6 +282,7 @@ struct EnvironmentCredentialProviderTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testECSProviderFail() async throws {
         Environment.unset(name: ECSMetaDataClient.RelativeURIEnvironmentName)
 

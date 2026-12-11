@@ -50,10 +50,12 @@ public struct AWSHTTPBody: Sendable {
         self.storage = .byteBuffer(byteBuffer)
     }
 
+    @available(SotoCore 8.0, *)
     public init<BufferSequence: AsyncSequence & Sendable>(asyncSequence: BufferSequence, length: Int?) where BufferSequence.Element == ByteBuffer {
         self.storage = .asyncSequence(sequence: .init(asyncSequence), length: length)
     }
 
+    @available(SotoCore 8.0, *)
     public init<BufferSequence: AsyncSequence & Sendable>(asyncSequence: BufferSequence, length: Int?)
     where BufferSequence.Element: Collection<UInt8> & Sendable {
         self.storage = .asyncSequence(sequence: .init(asyncSequence.map { .init(bytes: $0) }), length: length)
@@ -96,6 +98,7 @@ public struct AWSHTTPBody: Sendable {
     }
 }
 
+@available(SotoCore 8.0, *)
 extension AWSHTTPBody: AsyncSequence {
     public typealias Element = ByteBuffer
     public typealias AsyncIterator = AnyAsyncSequence<ByteBuffer>.AsyncIterator

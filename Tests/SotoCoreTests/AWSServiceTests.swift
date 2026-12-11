@@ -39,6 +39,7 @@ struct AWSServiceTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testRegion() async throws {
         let client = createAWSClient(credentialProvider: .empty)
         try await withClient(client) {
@@ -48,6 +49,7 @@ struct AWSServiceTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testWith() async throws {
         let client = createAWSClient(credentialProvider: .empty)
         try await withClient(client) {
@@ -59,7 +61,9 @@ struct AWSServiceTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testWithMiddleware() async throws {
+        @available(SotoCore 8.0, *)
         struct TestMiddleware: AWSMiddlewareProtocol {
             func handle(
                 _ request: AWSHTTPRequest,
@@ -89,6 +93,7 @@ struct AWSServiceTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testWithRegion() async throws {
         let client = createAWSClient(credentialProvider: .empty)
         try await withClient(client) {
@@ -99,6 +104,7 @@ struct AWSServiceTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testWithServiceIdentifier() async throws {
         let config = createServiceConfig(service: "foo")
         let config2 = config.with(serviceIdentifier: "bar")
@@ -106,6 +112,7 @@ struct AWSServiceTests {
         #expect(config2.serviceIdentifier == "bar")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testWithSigningName() async throws {
         let config = createServiceConfig(service: "foo")
         let config2 = config.with(signingName: "bar")
@@ -113,6 +120,7 @@ struct AWSServiceTests {
         #expect(config2.signingName == "bar")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSignURL() async throws {
         let client = createAWSClient(credentialProvider: .static(accessKeyId: "foo", secretAccessKey: "bar"))
         try await withClient(client) {
@@ -135,6 +143,7 @@ struct AWSServiceTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testSignHeaders() async throws {
         let client = createAWSClient(credentialProvider: .static(accessKeyId: "foo", secretAccessKey: "bar"))
         try await withClient(client) {

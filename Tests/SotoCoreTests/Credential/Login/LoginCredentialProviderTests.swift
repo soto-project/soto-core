@@ -47,6 +47,7 @@ final class LoginCredentialProviderTests {
     }
 
     @Test("Get credentials successfully with full flow")
+    @available(SotoCore 8.0, *)
     func getCredentialsSuccess() async throws {
         let tempDirectory = try createTempDirectory()
         defer { removeTempDirectory(tempDirectory) }
@@ -155,6 +156,7 @@ final class LoginCredentialProviderTests {
     }
 
     @Test("Get credentials with HTTP error returns proper error")
+    @available(SotoCore 8.0, *)
     func getCredentialsHTTPError() async throws {
         let tempDirectory = try createTempDirectory()
         defer { removeTempDirectory(tempDirectory) }
@@ -212,6 +214,7 @@ final class LoginCredentialProviderTests {
     }
 
     @Test("Get credentials with invalid response throws decoding error")
+    @available(SotoCore 8.0, *)
     func getCredentialsInvalidResponse() async throws {
         let tempDirectory = try createTempDirectory()
         defer { removeTempDirectory(tempDirectory) }
@@ -269,6 +272,7 @@ final class LoginCredentialProviderTests {
     }
 
     @Test("Get credentials with missing token file throws error")
+    @available(SotoCore 8.0, *)
     func getCredentialsTokenFileNotFound() async throws {
         let tempDirectory = try createTempDirectory()
         defer { removeTempDirectory(tempDirectory) }
@@ -295,6 +299,7 @@ final class LoginCredentialProviderTests {
     }
 
     @Test("Get credentials returns cached token when not expired")
+    @available(SotoCore 8.0, *)
     func getCredentialsCachedToken() async throws {
         let tempDirectory = try createTempDirectory()
         defer { removeTempDirectory(tempDirectory) }
@@ -358,6 +363,7 @@ final class LoginCredentialProviderTests {
     }
 
     @Test("Token validation fails when clientId is missing")
+    @available(SotoCore 8.0, *)
     func tokenValidationMissingClientId() async throws {
         let tempDirectory = try createTempDirectory()
         defer { removeTempDirectory(tempDirectory) }
@@ -411,6 +417,7 @@ final class LoginCredentialProviderTests {
     }
 
     @Test("Token validation fails when refreshToken is missing")
+    @available(SotoCore 8.0, *)
     func tokenValidationMissingRefreshToken() async throws {
         let tempDirectory = try createTempDirectory()
         defer { removeTempDirectory(tempDirectory) }
@@ -463,6 +470,7 @@ final class LoginCredentialProviderTests {
     }
 
     @Test("Token validation fails when dpopKey is missing")
+    @available(SotoCore 8.0, *)
     func tokenValidationMissingDpopKey() async throws {
         let tempDirectory = try createTempDirectory()
         defer { removeTempDirectory(tempDirectory) }
@@ -511,6 +519,7 @@ final class LoginCredentialProviderTests {
     }
 
     @Test("Get credentials succeeds when token file write fails (sandbox)")
+    @available(SotoCore 8.0, *)
     func getCredentialsDespiteWriteFailure() async throws {
         let tempDirectory = try createTempDirectory()
         defer {
@@ -587,6 +596,7 @@ final class LoginCredentialProviderTests {
     }
 
     @Test("Provider is immutable")
+    @available(SotoCore 8.0, *)
     func providerIsImmutable() throws {
         let tempDirectory = try createTempDirectory()
         defer { removeTempDirectory(tempDirectory) }
@@ -606,7 +616,6 @@ final class LoginCredentialProviderTests {
 
 // MARK: - Test Helpers
 
-@available(macOS 13.0, iOS 14.0, tvOS 14.0, watchOS 7.0, *)
 extension LoginCredentialProvider {
     /// Create a LoginCredentialsProvider with explicit configuration (for testing)
     /// - Parameters:

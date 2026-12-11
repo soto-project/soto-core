@@ -173,7 +173,9 @@ class AWSResponseTests {
         #expect(output?.contentType == "application/xml")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testValidateXMLRawPayloadResponse() async throws {
+        @available(SotoCore 8.0, *)
         struct Output: AWSDecodableShape {
             static let _options: AWSShapeOptions = .rawPayload
             let body: AWSHTTPBody
@@ -233,7 +235,9 @@ class AWSResponseTests {
         #expect(output?.output2.name == "hello")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testValidateJSONRawPayloadResponse() async throws {
+        @available(SotoCore 8.0, *)
         struct Output: AWSDecodableShape {
             static let _options: AWSShapeOptions = .rawPayload
             let body: AWSHTTPBody
@@ -257,6 +261,7 @@ class AWSResponseTests {
 
     // MARK: Error tests
 
+    @available(SotoCore 8.0, *)
     @Test func testJSONError() async throws {
         let response = AWSHTTPResponse(
             response: HTTPResponse(status: .notFound),
@@ -274,6 +279,7 @@ class AWSResponseTests {
         #expect(error?.message == "Donald Where's Your Troosers?")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testJSONErrorWithoutMessage() async throws {
         let response = AWSHTTPResponse(
             response: HTTPResponse(status: .notFound),
@@ -290,6 +296,7 @@ class AWSResponseTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testUnrecognisedJSONError() async throws {
         let response = AWSHTTPResponse(
             response: HTTPResponse(status: .notFound),
@@ -306,6 +313,7 @@ class AWSResponseTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testJSONErrorV2() async throws {
         let response = AWSHTTPResponse(
             response: HTTPResponse(status: .notFound),
@@ -328,6 +336,7 @@ class AWSResponseTests {
         #expect(error?.message == "Donald Where's Your Troosers?")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testRestJSONError() async throws {
         let response = AWSHTTPResponse(
             response: HTTPResponse(status: .notFound, headerFields: [.xAmznErrorType: "ResourceNotFoundException"]),
@@ -345,6 +354,7 @@ class AWSResponseTests {
         #expect(error?.message == "Donald Where's Your Troosers?")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testRestJSONErrorV2() async throws {
         // Capitalized "Message"
         let response = AWSHTTPResponse(
@@ -363,6 +373,7 @@ class AWSResponseTests {
         #expect(error?.message == "Donald Where's Your Troosers?")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testXMLError() async throws {
         let response = AWSHTTPResponse(
             response: HTTPResponse(status: .notFound),
@@ -380,6 +391,7 @@ class AWSResponseTests {
         #expect(error?.message == "It doesn't exist")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testQueryError() async throws {
         let response = AWSHTTPResponse(
             response: HTTPResponse(status: .notFound),
@@ -399,6 +411,7 @@ class AWSResponseTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEC2Error() async throws {
         let response = AWSHTTPResponse(
             response: HTTPResponse(status: .notFound),
@@ -616,6 +629,7 @@ class AWSResponseTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testEventStreamStreamer() async throws {
         var eventByteBuffer = ByteBuffer()
         let emptyHeaders = [":message-type": "event", ":event-type": "Empty"]

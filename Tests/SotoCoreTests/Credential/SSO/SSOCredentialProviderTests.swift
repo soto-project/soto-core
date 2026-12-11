@@ -43,6 +43,7 @@ final class SSOCredentialProviderTests: Sendable {
     // MARK: - Configuration Parsing Tests
 
     @Test("Parse modern SSO config with sso-session reference")
+    @available(SotoCore 8.0, *)
     func parseModernSSOConfig() async throws {
         try await withSSOEnvironment(cacheKey: "my-sso") { env in
             let mockHTTPClient = MockHTTPClient { request in
@@ -73,6 +74,7 @@ final class SSOCredentialProviderTests: Sendable {
     }
 
     @Test("Parse legacy SSO config with direct SSO fields")
+    @available(SotoCore 8.0, *)
     func parseLegacySSOConfig() async throws {
         let startUrl = "https://test.awsapps.com/start"
         try await withSSOEnvironment(cacheKey: startUrl, accessToken: "legacy-access-token") { env in
@@ -93,6 +95,7 @@ final class SSOCredentialProviderTests: Sendable {
     // MARK: - Config File Parsing Tests
 
     @Test("Load modern SSO config from config file")
+    @available(SotoCore 8.0, *)
     func loadModernConfigFromFile() async throws {
         let configContent = """
             [profile dev]
@@ -123,6 +126,7 @@ final class SSOCredentialProviderTests: Sendable {
     }
 
     @Test("Load legacy SSO config from config file")
+    @available(SotoCore 8.0, *)
     func loadLegacyConfigFromFile() async throws {
         let configContent = """
             [profile legacy]
@@ -152,6 +156,7 @@ final class SSOCredentialProviderTests: Sendable {
     }
 
     @Test("Default profile uses 'default' key without 'profile' prefix")
+    @available(SotoCore 8.0, *)
     func defaultProfileConfig() async throws {
         let configContent = """
             [default]
@@ -179,6 +184,7 @@ final class SSOCredentialProviderTests: Sendable {
     }
 
     @Test("Config file not found throws configFileNotFound error")
+    @available(SotoCore 8.0, *)
     func configFileNotFound() async throws {
         try await withTempDirectory { tempDirectory in
             let provider = SSOCredentialProvider(
@@ -196,6 +202,7 @@ final class SSOCredentialProviderTests: Sendable {
     }
 
     @Test("Profile not found throws profileNotFound error")
+    @available(SotoCore 8.0, *)
     func profileNotFound() async throws {
         try await withConfigFile(
             """
@@ -217,6 +224,7 @@ final class SSOCredentialProviderTests: Sendable {
     }
 
     @Test("Missing sso-session section throws ssoSessionNotFound error")
+    @available(SotoCore 8.0, *)
     func ssoSessionNotFound() async throws {
         try await withConfigFile(
             """
@@ -237,6 +245,7 @@ final class SSOCredentialProviderTests: Sendable {
     }
 
     @Test("Missing required SSO fields throws ssoConfigMissing error")
+    @available(SotoCore 8.0, *)
     func ssoConfigMissingFields() async throws {
         // Session section missing sso_start_url
         try await withConfigFile(
@@ -261,6 +270,7 @@ final class SSOCredentialProviderTests: Sendable {
     }
 
     @Test("Legacy profile missing required fields throws ssoConfigMissing error")
+    @available(SotoCore 8.0, *)
     func legacyConfigMissingFields() async throws {
         // Legacy profile missing sso_role_name
         try await withConfigFile(
@@ -284,6 +294,7 @@ final class SSOCredentialProviderTests: Sendable {
     // MARK: - GetRoleCredentials API Tests
 
     @Test("GetRoleCredentials HTTP error throws getRoleCredentialsFailed")
+    @available(SotoCore 8.0, *)
     func getRoleCredentialsHTTPError() async throws {
         let startUrl = "https://test.awsapps.com/start"
         try await withSSOEnvironment(cacheKey: startUrl) { env in
@@ -300,6 +311,7 @@ final class SSOCredentialProviderTests: Sendable {
     }
 
     @Test("Invalid GetRoleCredentials JSON throws decoding error")
+    @available(SotoCore 8.0, *)
     func invalidGetRoleCredentialsResponse() async throws {
         let startUrl = "https://test.awsapps.com/start"
         try await withSSOEnvironment(cacheKey: startUrl) { env in
@@ -315,6 +327,7 @@ final class SSOCredentialProviderTests: Sendable {
     // MARK: - Valid Token (No Refresh Needed) Tests
 
     @Test("Valid token does not trigger refresh or HTTP call for token")
+    @available(SotoCore 8.0, *)
     func validTokenNoRefresh() async throws {
         try await withSSOEnvironment(
             cacheKey: "my-sso",

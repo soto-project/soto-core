@@ -100,6 +100,7 @@ struct WaiterTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testJMESPathWaiter() async throws {
         let count = Atomic(0)
         let mockHTTPClient = MockHTTPClient { (input: TestService.Input) in
@@ -121,7 +122,9 @@ struct WaiterTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testJMESPathWaiterWithString() async throws {
+        @available(SotoCore 8.0, *)
         struct StringOutput: AWSDecodableShape & Encodable {
             let s: String
         }
@@ -159,6 +162,7 @@ struct WaiterTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testJMESPathWaiterWithRawRepresentable() async throws {
         struct YesNo: RawRepresentable, Sendable, Codable {
             let rawValue: Int
@@ -166,6 +170,7 @@ struct WaiterTests {
             static var yes: Self { .init(rawValue: 1) }
             static var no: Self { .init(rawValue: 0) }
         }
+        @available(SotoCore 8.0, *)
         struct EnumOutput: AWSDecodableShape & Encodable {
             let e: YesNo
         }
@@ -203,6 +208,7 @@ struct WaiterTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testJMESAnyPathWaiter() async throws {
         let count = Atomic(0)
         let mockHTTPClient = MockHTTPClient { (input: TestService.Input) in
@@ -228,6 +234,7 @@ struct WaiterTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testJMESAllPathWaiter() async throws {
         let count = Atomic(0)
         let mockHTTPClient = MockHTTPClient { (input: TestService.Input) in
@@ -253,10 +260,12 @@ struct WaiterTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testJMESPathPropertyValueWaiter() async throws {
         struct ArrayOutput: AWSDecodableShape & Encodable {
             @CustomCoding<StandardArrayCoder<Bool>> var array: [Bool]
         }
+        @available(SotoCore 8.0, *)
         struct Input: AWSEncodableShape & Decodable {
             let test: String
         }
@@ -293,6 +302,7 @@ struct WaiterTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testTimeoutWaiter() async throws {
         let count = Atomic(0)
         let mockHTTPClient = MockHTTPClient { (input: TestService.Input) in
@@ -322,6 +332,7 @@ struct WaiterTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testErrorWaiter() async throws {
         let count = Atomic(0)
         let mockHTTPClient = MockHTTPClient { (input: TestService.Input) in
@@ -347,6 +358,7 @@ struct WaiterTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func testErrorStatusWaiter() async throws {
         let count = Atomic(0)
         let mockHTTPClient = MockHTTPClient { (input: TestService.Input) in

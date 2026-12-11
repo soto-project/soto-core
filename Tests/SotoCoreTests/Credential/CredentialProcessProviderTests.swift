@@ -50,6 +50,7 @@ struct CredentialProcessProviderTests {
     // MARK: - Config Parsing
 
     @Test("credential_process in credentials file returns credentialProcess case")
+    @available(SotoCore 8.0, *)
     func credentialProcessInCredentialsFile() async throws {
         let profile = ConfigFileLoader.defaultProfile
         let credentialsFile = """
@@ -73,6 +74,7 @@ struct CredentialProcessProviderTests {
     }
 
     @Test("credential_process in config file only returns credentialProcess case")
+    @available(SotoCore 8.0, *)
     func credentialProcessInConfigFileOnly() async throws {
         let profile = "myprofile"
         let configFile = """
@@ -96,6 +98,7 @@ struct CredentialProcessProviderTests {
     }
 
     @Test("credential_process in both files uses credentials file value")
+    @available(SotoCore 8.0, *)
     func credentialProcessInBothFilesCredentialsTakesPrecedence() async throws {
         let profile = ConfigFileLoader.defaultProfile
         let credentialsFile = """
@@ -127,6 +130,7 @@ struct CredentialProcessProviderTests {
     }
 
     @Test("credential_process with role_arn returns assumeRole case")
+    @available(SotoCore 8.0, *)
     func credentialProcessWithRoleArn() async throws {
         let profile = ConfigFileLoader.defaultProfile
         let credentialsFile = """
@@ -151,6 +155,7 @@ struct CredentialProcessProviderTests {
     }
 
     @Test("credential_process takes precedence over static keys when both present")
+    @available(SotoCore 8.0, *)
     func credentialProcessTakesPrecedenceOverStaticKeys() async throws {
         let profile = ConfigFileLoader.defaultProfile
         let credentialsFile = """
@@ -176,6 +181,7 @@ struct CredentialProcessProviderTests {
     }
 
     @Test("ConfigFileCredentialProvider dispatches credentialProcess case to CredentialProcessProvider")
+    @available(SotoCore 8.0, *)
     func credentialProviderFactory() async throws {
         let httpClient = HTTPClient(eventLoopGroupProvider: .singleton)
 
@@ -290,6 +296,7 @@ struct CredentialProcessProviderTests {
     // MARK: - End-to-End
 
     @Test("End-to-end: config file with credential_process yields valid credentials")
+    @available(SotoCore 8.0, *)
     func endToEndWithConfigFile() async throws {
         let profile = ConfigFileLoader.defaultProfile
         let credentialsFile = """
@@ -319,6 +326,7 @@ struct CredentialProcessProviderTests {
     }
 
     @Test("End-to-end: credential_process with --expiring returns ExpiringCredential")
+    @available(SotoCore 8.0, *)
     func endToEndExpiringWithConfigFile() async throws {
         // The INI parser strips spaces from values, so we use a wrapper script
         // to pass arguments to the test helper.

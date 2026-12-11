@@ -70,6 +70,7 @@ public final class AWSServiceConfig {
     ///   - timeout: Time out value for HTTP requests
     ///   - byteBufferAllocator: byte buffer allocator used throughout AWSClient
     ///   - options: options used by client when processing requests
+    @available(SotoCore 8.0, *)
     public init<each Providers: EndpointProvider>(
         region: Region?,
         serviceShapeName: String? = nil,

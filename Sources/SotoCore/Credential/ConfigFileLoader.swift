@@ -114,6 +114,7 @@ enum ConfigFileLoader {
     ///   - profile: named profile to load
     ///   - context: credential provider factory context
     /// - Returns: Promise of SharedCredentials
+    @available(SotoCore 8.0, *)
     static func loadSharedCredentials(
         credentialsFilePath: String,
         configFilePath: String,
@@ -202,6 +203,7 @@ enum ConfigFileLoader {
     ///   - configByteBuffer: contents of AWS profile configuration file (usually `~/.aws/config`)
     ///   - profile: named profile to load (optional)
     /// - Returns: Parsed SharedCredentials
+    @available(SotoCore 8.0, *)
     static func parseSharedCredentials(
         from credentialsINIParser: INIParser?,
         configINIParser: INIParser?,

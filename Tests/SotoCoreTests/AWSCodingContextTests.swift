@@ -74,6 +74,7 @@ struct AWSCodingContextTests {
         return false
     }
 
+    @available(SotoCore 8.0, *)
     static func summary(_ serviceProtocol: ServiceProtocol) throws -> Summary {
         let config = createServiceConfig(region: .useast1, serviceShapeName: "TestService", service: "test", serviceProtocol: serviceProtocol)
         let request = try AWSHTTPRequest(
@@ -106,12 +107,14 @@ struct AWSCodingContextTests {
     /// A header member and a host label member on a nested shape reach the request for every protocol
     /// that has HTTP bindings, and are ignored by RPC v2 except for the host label.
     @Test(arguments: [ServiceProtocol.json(version: "1.1"), .restjson, .restxml, .query, .ec2])
+    @available(SotoCore 8.0, *)
     func nestedMembersReachTheRequest(_ serviceProtocol: ServiceProtocol) throws {
         let summary = try Self.summary(serviceProtocol)
         #expect(summary.nestedHeader == "h")
         #expect(summary.url == "https://42.test.us-east-1.amazonaws.com/thing")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func nestedMembersWithRPCv2() throws {
         let summary = try Self.summary(Self.cbor)
         #expect(summary.nestedHeader == nil)
@@ -122,6 +125,7 @@ struct AWSCodingContextTests {
 
     // MARK: Output of the existing protocols
 
+    @available(SotoCore 8.0, *)
     @Test func xmlOutputIsUnchanged() throws {
         let summary = try Self.summary(.restxml)
         #expect(summary.contentType == "application/octet-stream")
@@ -131,12 +135,14 @@ struct AWSCodingContextTests {
         )
     }
 
+    @available(SotoCore 8.0, *)
     @Test func queryOutputIsUnchanged() throws {
         let summary = try Self.summary(.query)
         #expect(summary.contentType == "application/x-www-form-urlencoded; charset=utf-8")
         #expect(summary.body == "Action=Op&Version=01-01-2001&name=a&nested.headerValue=h&nested.id=42")
     }
 
+    @available(SotoCore 8.0, *)
     @Test func ec2OutputIsUnchanged() throws {
         let summary = try Self.summary(.ec2)
         #expect(summary.contentType == "application/x-www-form-urlencoded; charset=utf-8")
@@ -144,6 +150,7 @@ struct AWSCodingContextTests {
     }
 
     @Test(arguments: [ServiceProtocol.json(version: "1.1"), .restjson])
+    @available(SotoCore 8.0, *)
     func jsonOutputIsUnchanged(_ serviceProtocol: ServiceProtocol) throws {
         let summary = try Self.summary(serviceProtocol)
         // JSONEncoder does not order keys, so compare the decoded body
@@ -186,6 +193,7 @@ struct AWSCodingContextTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     @Test func scopeEndsWhenTheCallReturns() throws {
         _ = try Self.summary(.restjson)
         #expect(AWSCodingContext.request == nil)
@@ -195,6 +203,7 @@ struct AWSCodingContextTests {
 
     // MARK: Concurrency
 
+    @available(SotoCore 8.0, *)
     @Test func concurrentEncodesKeepTheirContainersApart() async throws {
         let count = 64
         let results = try await withThrowingTaskGroup(of: (Int, String?, String?).self) { group in

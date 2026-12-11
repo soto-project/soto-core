@@ -46,14 +46,14 @@ extension AWSClient {
             inputKey: KeyPath<Input, Input.Token?>? = nil,
             outputKey: KeyPath<Output, Input.Token?>,
             moreResultsKey: KeyPath<Output, Bool?>? = nil,
-            logger: Logger = AWSClient.loggingDisabled
+            logger: Logger = .current
         ) {
             self.input = input
             self.command = command
             self.outputKey = outputKey
             self.inputKey = inputKey
             self.moreResultsKey = moreResultsKey
-            self.logger = AWSClient.loggingDisabled
+            self.logger = .current
         }
 
         /// Iterator for iterating over `PaginatorSequence`

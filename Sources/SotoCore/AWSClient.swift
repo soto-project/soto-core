@@ -39,9 +39,6 @@ public import Foundation
 public final class AWSClient: Sendable {
     // MARK: Member variables
 
-    /// Default logger that logs nothing
-    public static let loggingDisabled = Logger(label: "AWS-do-not-log", factory: { _ in SwiftLogNoOpLogHandler() })
-
     static let globalRequestID = ManagedAtomic<Int>(0)
 
     /// AWS credentials provider
@@ -75,7 +72,7 @@ public final class AWSClient: Sendable {
         middleware: some AWSMiddlewareProtocol,
         options: Options = Options(),
         httpClient: any AWSHTTPClient = HTTPClient.shared,
-        logger: Logger = AWSClient.loggingDisabled
+        logger: Logger = .current
     ) {
         self.httpClient = httpClient
         let credentialProvider = credentialProviderFactory.createProvider(
@@ -110,7 +107,7 @@ public final class AWSClient: Sendable {
         retryPolicy: some RetryPolicy = .default,
         options: Options = Options(),
         httpClient: any AWSHTTPClient = HTTPClient.shared,
-        logger: Logger = AWSClient.loggingDisabled
+        logger: Logger = .current
     ) {
         self.httpClient = httpClient
         let credentialProvider = credentialProviderFactory.createProvider(
@@ -231,7 +228,7 @@ extension AWSClient {
         serviceConfig: AWSServiceConfig,
         input: some AWSEncodableShape,
         hostPrefix: String? = nil,
-        logger: Logger = AWSClient.loggingDisabled
+        logger: Logger = .current
     ) async throws {
         try await self.execute(
             operation: operationName,
@@ -265,7 +262,7 @@ extension AWSClient {
         httpMethod: HTTPRequest.Method,
         serviceConfig: AWSServiceConfig,
         hostPrefix: String? = nil,
-        logger: Logger = AWSClient.loggingDisabled
+        logger: Logger = .current
     ) async throws {
         try await self.execute(
             operation: operationName,
@@ -300,7 +297,7 @@ extension AWSClient {
         httpMethod: HTTPRequest.Method,
         serviceConfig: AWSServiceConfig,
         hostPrefix: String? = nil,
-        logger: Logger = AWSClient.loggingDisabled
+        logger: Logger = .current
     ) async throws -> Output {
         try await self.execute(
             operation: operationName,
@@ -345,7 +342,7 @@ extension AWSClient {
         serviceConfig: AWSServiceConfig,
         input: some AWSEncodableShape,
         hostPrefix: String? = nil,
-        logger: Logger = AWSClient.loggingDisabled
+        logger: Logger = .current
     ) async throws -> Output {
         try await self.execute(
             operation: operationName,
@@ -375,7 +372,7 @@ extension AWSClient {
         processResponse: @escaping (AWSHTTPResponse) async throws -> Output,
         streaming: Bool,
         config: AWSServiceConfig,
-        logger: Logger = AWSClient.loggingDisabled
+        logger: Logger = .current
     ) async throws -> Output {
         let logger = logger.attachingRequestId(
             Self.globalRequestID.wrappingIncrementThenLoad(ordering: .relaxed),
@@ -440,7 +437,7 @@ extension AWSClient {
     /// - Parameters:
     ///   - logger: optional logger to use
     /// - Returns: Credential
-    public func getCredential(logger: Logger = AWSClient.loggingDisabled) async throws -> Credential {
+    public func getCredential(logger: Logger = .current) async throws -> Credential {
         try await self.credentialProvider.getCredential(logger: logger)
     }
 
@@ -456,7 +453,7 @@ extension AWSClient {
         request: HTTPRequest,
         expires: Duration,
         serviceConfig: AWSServiceConfig,
-        logger: Logger = AWSClient.loggingDisabled
+        logger: Logger = .current
     ) async throws -> URL {
         let logger = logger.attachingRequestId(
             Self.globalRequestID.wrappingIncrementThenLoad(ordering: .relaxed),
@@ -478,7 +475,7 @@ extension AWSClient {
         request: inout HTTPRequest,
         body: AWSHTTPBody?,
         serviceConfig: AWSServiceConfig,
-        logger: Logger = AWSClient.loggingDisabled
+        logger: Logger = .current
     ) async throws {
         let logger = logger.attachingRequestId(
             Self.globalRequestID.wrappingIncrementThenLoad(ordering: .relaxed),

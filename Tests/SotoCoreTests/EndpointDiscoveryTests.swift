@@ -79,7 +79,7 @@ struct EndpointDiscoveryTests {
             )
         }
 
-        public func test(_ input: TestRequest, logger: Logger = AWSClient.loggingDisabled) async throws {
+        public func test(_ input: TestRequest, logger: Logger = .current) async throws {
             try await self.client.execute(
                 operation: "Test",
                 path: "/test",
@@ -92,7 +92,7 @@ struct EndpointDiscoveryTests {
             )
         }
 
-        public func testNotRequired(_ input: TestRequest, logger: Logger = AWSClient.loggingDisabled) async throws {
+        public func testNotRequired(_ input: TestRequest, logger: Logger = .current) async throws {
             try await self.client.execute(
                 operation: "TestNotRequired",
                 path: "/testNotRequired",

@@ -12,15 +12,16 @@
 //
 //===----------------------------------------------------------------------===//
 
-import HTTPTypes
+package import HTTPTypes
 import Logging
 import NIOCore
-import SotoCore
+import NIOFoundationEssentialsCompat
+package import SotoCore
 
 #if canImport(FoundationEssentials)
-import FoundationEssentials
+package import FoundationEssentials
 #else
-import Foundation
+package import Foundation
 #endif
 
 @available(SotoCore 8.0, *)

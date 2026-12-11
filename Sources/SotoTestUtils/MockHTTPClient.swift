@@ -14,10 +14,11 @@
 
 // Mock AWS HTTP Client for testing
 
-import HTTPTypes
-import Logging
-import NIOCore
-import SotoCore
+package import HTTPTypes
+package import Logging
+package import NIOCore
+import NIOFoundationEssentialsCompat
+package import SotoCore
 import SotoXML
 
 #if canImport(FoundationEssentials)
@@ -161,6 +162,7 @@ package struct MockHTTPClient: AWSHTTPClient {
     }
 }
 
+@available(SotoCore 8.0, *)
 package struct AWSChunkedBufferStream<Base: AsyncSequence & Sendable>: AsyncSequence, Sendable where Base.Element == ByteBuffer {
     package typealias Element = ByteBuffer
 
@@ -181,7 +183,7 @@ package struct AWSChunkedBufferStream<Base: AsyncSequence & Sendable>: AsyncSequ
         var status: ReadChunkStatus = .none
 
         mutating package func next() async throws -> ByteBuffer? {
-            guard var buffer = try await baseIterator.next() else { return nil }
+            guard var buffer = try await baseIterator.next(isolation: #isolation) else { return nil }
             var outputBuffer = ByteBuffer()
             self.status = try readChunkedData(status: self.status, input: &buffer, output: &outputBuffer)
             return outputBuffer

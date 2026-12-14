@@ -47,7 +47,9 @@ public final class INIParser {
         for c in line {
             switch c {
             case " ", "\t":
-                if state == .SingleQuotation || state == .DoubleQuotation || state == .Title {
+                // Whitespace inside a value is kept (a `credential_process` command has arguments);
+                // the whitespace around it is trimmed when the assignment is returned.
+                if state == .SingleQuotation || state == .DoubleQuotation || state == .Title || state == .Value {
                     cache.append(c)
                 }
             case "[":
@@ -73,7 +75,7 @@ public final class INIParser {
             case "#", ";":
                 if state == .Value {
                     if let v = variable {
-                        return ContentType.Assignment(v, cache)
+                        return ContentType.Assignment(v, Self.trimmingWhitespace(cache))
                     } else {
                         throw Error.invalidSyntax
                     }
@@ -109,7 +111,18 @@ public final class INIParser {
         guard state == .Value, let v = variable else {
             throw Error.invalidSyntax
         }
-        return ContentType.Assignment(v, cache)
+        return ContentType.Assignment(v, Self.trimmingWhitespace(cache))
+    }
+
+    /// `value` without the spaces and tabs around it.
+    private static func trimmingWhitespace(_ value: String) -> String {
+        let isWhitespace: (Character) -> Bool = { $0 == " " || $0 == "\t" }
+        guard let first = value.firstIndex(where: { !isWhitespace($0) }),
+            let last = value.lastIndex(where: { !isWhitespace($0) })
+        else {
+            return ""
+        }
+        return String(value[first...last])
     }
 
     /// Constructor

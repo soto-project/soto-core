@@ -72,6 +72,29 @@ struct CredentialProcessProviderTests {
         #expect(command == "/usr/bin/my-credential-helper")
     }
 
+    @Test("credential_process keeps the spaces between the command and its arguments")
+    func credentialProcessWithArguments() async throws {
+        let profile = ConfigFileLoader.defaultProfile
+        let credentialsFile = """
+            [\(profile)]
+            credential_process = /opt/bin/awscreds-custom --username helen
+            """
+
+        let credentialsPath = try save(content: credentialsFile, prefix: "creds")
+        defer { try? FileManager.default.removeItem(atPath: credentialsPath) }
+
+        let sharedCredentials = try await ConfigFileLoader.loadSharedCredentials(
+            credentialsFilePath: credentialsPath,
+            configFilePath: "/dev/null",
+            profile: profile
+        )
+        guard case .credentialProcess(let command) = sharedCredentials else {
+            Issue.record("Expected .credentialProcess, got \(sharedCredentials)")
+            return
+        }
+        #expect(command == "/opt/bin/awscreds-custom --username helen")
+    }
+
     @Test("credential_process in config file only returns credentialProcess case")
     func credentialProcessInConfigFileOnly() async throws {
         let profile = "myprofile"

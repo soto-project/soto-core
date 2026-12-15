@@ -12,6 +12,7 @@
 //
 //===----------------------------------------------------------------------===//
 
+internal import CBOR
 import NIOCore
 import NIOFoundationEssentialsCompat
 internal import SotoXML
@@ -31,6 +32,12 @@ struct EventStreamDecoder {
         let decoder = try _EventStreamDecoder(buffer: &buffer)
         let value = try T(from: decoder)
         return value
+    }
+
+    /// Read one event stream message from a buffer and return its headers and payload.
+    /// Throws `InternalAWSEventStreamError.needMoreData` if the buffer doesn't hold a whole message.
+    static func readMessage(_ buffer: inout ByteBuffer) throws -> (headers: [String: String], payload: ByteBuffer) {
+        try _EventStreamDecoder.readEvent(&buffer)
     }
 }
 
@@ -95,10 +102,13 @@ private struct _EventStreamDecoder: Decoder {
         func decode<T>(_ type: T.Type, forKey key: Key) throws -> T where T: Decodable {
             try AWSCodingContext.$event.withValue(EventDecodingContainer(headers: self.headers, payload: self.payload)) {
                 switch self.headers[":content-type"] {
-                case "application/json":
+                case "application/json", "application/x-amz-json-1.0", "application/x-amz-json-1.1":
                     let jsonDecoder = JSONDecoder()
                     jsonDecoder.dateDecodingStrategy = .secondsSince1970
                     return try jsonDecoder.decode(T.self, from: self.payload)
+
+                case "application/cbor":
+                    return try CBORDecoder().decode(T.self, from: Array(self.payload.readableBytesView))
 
                 case "text/xml", "application/xml":
                     let xmlDocument = try XML.Document(buffer: self.payload)

@@ -519,7 +519,16 @@ extension AWSClient {
         serviceConfig: AWSServiceConfig,
         logger: Logger
     ) async throws -> Output {
-        try response.generateOutputShape(operation: operationName, serviceProtocol: serviceConfig.serviceProtocol)
+        if Output._options.contains(.eventStreamInitialResponse), #available(SotoCore 8.0, *) {
+            var response = response
+            let initialResponse = try await response.readEventStreamInitialResponse()
+            return try response.generateOutputShape(
+                operation: operationName,
+                serviceProtocol: serviceConfig.serviceProtocol,
+                payload: initialResponse
+            )
+        }
+        return try response.generateOutputShape(operation: operationName, serviceProtocol: serviceConfig.serviceProtocol)
     }
 }
 

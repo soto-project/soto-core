@@ -53,9 +53,18 @@ public struct AWSHTTPResponse: Sendable {
     }
 
     /// Generate AWSShape from AWSResponse
-    func generateOutputShape<Output: AWSDecodableShape>(operation: String, serviceProtocol: ServiceProtocol) throws -> Output {
-        var payload: ByteBuffer? = nil
-        if case .byteBuffer(let buffer) = self.body.storage, !Output._options.contains(.rawPayload) {
+    /// - Parameters:
+    ///   - operation: Operation name
+    ///   - serviceProtocol: Service protocol
+    ///   - payload: Payload to decode the output from. If nil the response body is used,
+    ///     unless the output is a raw payload or event stream.
+    func generateOutputShape<Output: AWSDecodableShape>(
+        operation: String,
+        serviceProtocol: ServiceProtocol,
+        payload: ByteBuffer? = nil
+    ) throws -> Output {
+        var payload = payload
+        if payload == nil, case .byteBuffer(let buffer) = self.body.storage, !Output._options.contains(.rawPayload) {
             payload = buffer
         }
 

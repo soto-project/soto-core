@@ -140,6 +140,19 @@ class ValidationTests {
         self.testValidationSuccess(a4)
     }
 
+    @Test func testUnsupportedPatternIsSkipped() {
+        // Lambda's S3Bucket pattern. Swift Regex does not support lookbehind.
+        struct A: AWSEncodableShape {
+            let bucket: String?
+
+            public func validate(name: String) throws {
+                try self.validate(self.bucket, name: "bucket", parent: name, pattern: "^[0-9A-Za-z\\.\\-_]*(?<!\\.)$")
+            }
+        }
+        let a1 = A(bucket: "my-bucket")
+        self.testValidationSuccess(a1)
+    }
+
     @Test func testRegexValidation() {
         struct A: AWSEncodableShape {
             let string: String?

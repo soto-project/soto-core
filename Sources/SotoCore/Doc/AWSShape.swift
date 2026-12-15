@@ -125,13 +125,18 @@ extension AWSEncodableShape {
         }
     }
 
+    /// Validate `value` against a pattern from the AWS service model.
+    ///
+    /// Some model patterns use syntax the regex engine cannot compile, for example
+    /// lookbehind, which Swift `Regex` does not support. Those patterns are skipped
+    /// rather than failing the request, and the service still validates the value.
     public func validate(_ value: String, name: String, parent: String, pattern: String) throws {
         #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS)
         if #available(macOS 13, iOS 16, tvOS 16, watchOS 9, *) {
-            let regex = try Regex(pattern)
+            guard let regex = try? Regex(pattern) else { return }
             try self.validate(value, name: name, parent: parent, regex: regex)
         } else {
-            let regularExpression = try NSRegularExpression(pattern: pattern, options: [])
+            guard let regularExpression = try? NSRegularExpression(pattern: pattern, options: []) else { return }
             let nsRange = NSRange(value.startIndex..<value.endIndex, in: value)
             let firstMatch = regularExpression.rangeOfFirstMatch(in: value, options: .anchored, range: nsRange)
             guard firstMatch.location != NSNotFound, firstMatch.length > 0 else {
@@ -139,7 +144,7 @@ extension AWSEncodableShape {
             }
         }
         #else
-        let regex = try Regex(pattern)
+        guard let regex = try? Regex(pattern) else { return }
         try self.validate(value, name: name, parent: parent, regex: regex)
         #endif
     }

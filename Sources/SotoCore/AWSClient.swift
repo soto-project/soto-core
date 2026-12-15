@@ -521,7 +521,8 @@ extension AWSClient {
     ) async throws -> Output {
         if Output._options.contains(.eventStreamInitialResponse), #available(SotoCore 8.0, *) {
             var response = response
-            let initialResponse = try await response.readEventStreamInitialResponse()
+            let (initialResponse, body) = try await EventStreamDecoder.readInitialResponse(from: response.body)
+            response.body = body
             return try response.generateOutputShape(
                 operation: operationName,
                 serviceProtocol: serviceConfig.serviceProtocol,

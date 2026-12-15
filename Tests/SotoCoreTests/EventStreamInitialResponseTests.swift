@@ -188,4 +188,44 @@ extension AWSResponseTests {
         }
         #expect(try await iterator.next() == nil)
     }
+
+    @available(SotoCore 8.0, *)
+    @Test func testExceptionAsFirstMessageThrows() async throws {
+        var buffer = ByteBuffer()
+        self.writeEvent(
+            headers: [":message-type": "exception", ":exception-type": "throttlingException", ":content-type": "application/json"],
+            payload: ByteBuffer(string: #"{"message":"slow down"}"#),
+            to: &buffer
+        )
+        await #expect(throws: AWSEventStreamError.self) {
+            let _: InitialResponseOutput = try await self.processResponse(buffer, serviceProtocol: .json(version: "1.1"))
+        }
+    }
+
+    @available(SotoCore 8.0, *)
+    @Test func testErrorAsFirstMessageThrows() async throws {
+        var buffer = ByteBuffer()
+        self.writeEvent(
+            headers: [":message-type": "error", ":error-code": "InternalFailure", ":error-message": "oops"],
+            payload: ByteBuffer(),
+            to: &buffer
+        )
+        await #expect(throws: AWSEventStreamError.self) {
+            let _: InitialResponseOutput = try await self.processResponse(buffer, serviceProtocol: .rpcv2Cbor)
+        }
+    }
+
+    @available(SotoCore 8.0, *)
+    @Test func testTruncatedFirstMessageThrows() async throws {
+        var buffer = ByteBuffer()
+        self.writeEvent(
+            headers: [":message-type": "event", ":event-type": "initial-response", ":content-type": "application/cbor"],
+            payload: ByteBuffer(bytes: try CBOREncoder().encode(InitialResponse(sessionId: "session1", sequenceNumber: 3))),
+            to: &buffer
+        )
+        buffer = buffer.getSlice(at: 0, length: buffer.readableBytes - 3)!
+        await #expect(throws: AWSEventStreamError.self) {
+            let _: InitialResponseOutput = try await self.processResponse(buffer, serviceProtocol: .rpcv2Cbor)
+        }
+    }
 }

@@ -54,4 +54,19 @@ struct INIParserTests {
         #expect(ini?.sections["汉化"]?["变量2"] ?? "" == "加拿大。")
         #expect(ini?.sections[" 乱死了 "] != nil)
     }
+
+    @Test func testValueKeepsInnerWhitespace() throws {
+        let raw = """
+            [profile]
+            credential_process = /opt/bin/awscreds-custom --username helen
+            role_session_name =  my session\t
+            region = us-east-1 ; a comment
+            """
+
+        let ini = try INIParser(raw)
+
+        #expect(ini.sections["profile"]?["credential_process"] == "/opt/bin/awscreds-custom --username helen")
+        #expect(ini.sections["profile"]?["role_session_name"] == "my session")
+        #expect(ini.sections["profile"]?["region"] == "us-east-1")
+    }
 }

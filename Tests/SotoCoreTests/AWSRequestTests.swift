@@ -303,7 +303,7 @@ class AWSRequestTests {
 
             func encode(to encoder: any Encoder) throws {
                 _ = encoder.container(keyedBy: CodingKeys.self)
-                let requestContainer = encoder.userInfo[.awsRequest]! as! RequestEncodingContainer
+                let requestContainer = encoder.awsRequestContainer
                 requestContainer.encodeHeader(self.list, key: "list")
                 requestContainer.encodeHeader(self.optionalList, key: "optional-list")
                 requestContainer.encodeHeader(self.emptyList, key: "empty-list")

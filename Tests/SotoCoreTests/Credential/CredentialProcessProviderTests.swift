@@ -73,6 +73,7 @@ struct CredentialProcessProviderTests {
         #expect(command == "/usr/bin/my-credential-helper")
     }
 
+    @available(SotoCore 8.0, *)
     @Test("credential_process keeps the spaces between the command and its arguments")
     func credentialProcessWithArguments() async throws {
         let profile = ConfigFileLoader.defaultProfile

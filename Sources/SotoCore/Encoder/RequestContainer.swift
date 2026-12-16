@@ -200,6 +200,27 @@ public final class RequestEncodingContainer: Sendable {
         }
     }
 
+    /// Encode list into a single header as comma separated values. An empty list does not add a header
+    /// - Parameters:
+    ///   - value: list to encode
+    ///   - key: header name
+    @inlinable
+    public func encodeHeader(_ value: [some Any], key: String) {
+        guard value.count > 0 else { return }
+        self.headers.replaceOrAdd(name: key, value: value.map { "\($0)" }.joined(separator: ","))
+    }
+
+    /// Encode optional list into a single header as comma separated values
+    /// - Parameters:
+    ///   - value: optional list to encode
+    ///   - key: header name
+    @inlinable
+    public func encodeHeader(_ value: [some Any]?, key: String) {
+        if let value {
+            self.encodeHeader(value, key: key)
+        }
+    }
+
     // MARK: Query encoding
 
     /// Write value to query

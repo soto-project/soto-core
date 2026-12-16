@@ -104,6 +104,15 @@ final class AWSSignerTests {
         #expect(
             headers["Authorization"].first == headersWithWhitespace["Authorization"].first
         )
+        let headersWithMultipleWhitespace = signer.signHeaders(
+            url: URL(string: "https://sns.eu-west-1.amazonaws.com/")!,
+            method: .GET,
+            headers: ["Header1": "  value1", "Header2": "value2  ", "Header3": " \t value3 \t "],
+            date: Date(timeIntervalSinceReferenceDate: 200)
+        )
+        #expect(
+            headers["Authorization"].first == headersWithMultipleWhitespace["Authorization"].first
+        )
     }
 
     @Test func testSignS3GetURL() {

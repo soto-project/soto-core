@@ -610,8 +610,7 @@ extension StringProtocol {
     /// Version of String.trimmingCharacters which returns a SubSequence
     fileprivate func _trimming(while predicate: (Element) throws -> Bool) rethrows -> SubSequence {
         guard let startIndex = try self.firstIndex(where: { try !predicate($0) }) else { return self[self.startIndex..<self.startIndex] }
-        guard try self.last.map(predicate) == true else { return self[startIndex...] }
-        guard let endIndex = try self.lastIndex(where: predicate) else { return self[self.startIndex..<self.startIndex] }
-        return self[startIndex..<endIndex]
+        guard let endIndex = try self.lastIndex(where: { try !predicate($0) }) else { return self[self.startIndex..<self.startIndex] }
+        return self[startIndex...endIndex]
     }
 }

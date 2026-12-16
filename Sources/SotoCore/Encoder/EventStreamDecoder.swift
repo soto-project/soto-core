@@ -16,7 +16,6 @@ internal import CBOR
 import NIOCore
 import NIOFoundationEssentialsCompat
 internal import SotoXML
-import Synchronization
 
 #if canImport(FoundationEssentials)
 public import FoundationEssentials
@@ -47,80 +46,42 @@ struct EventStreamDecoder {
     static func readInitialResponse(from body: AWSHTTPBody) async throws -> (payload: ByteBuffer?, body: AWSHTTPBody) {
         var iterator = body.makeAsyncIterator()
         var accumulated = ByteBuffer()
+        guard let (message, remaining) = try await self.readFirstMessage(from: &iterator, accumulated: &accumulated) else {
+            // The stream ended. Leftover bytes mean the first message was cut short.
+            guard accumulated.readableBytes == 0 else { throw AWSEventStreamError.corruptPayload }
+            return (nil, .init(buffer: accumulated))
+        }
+        switch (message.headers[":message-type"], message.headers[":event-type"]) {
+        case ("event", "initial-response"):
+            return (message.payload, .init(asyncSequence: RemainingBodySequence(buffer: remaining, iterator: iterator), length: nil))
+        case ("error", _):
+            throw AWSEventStreamError.errorMessage(message.headers[":error-code"] ?? "unknown", message.headers[":error-message"])
+        case ("exception", _):
+            throw AWSEventStreamError.errorMessage(message.headers[":exception-type"] ?? "unknown", String(buffer: message.payload))
+        default:
+            // Not an initial-response. Leave the whole message in the body for the event stream to read.
+            return (nil, .init(asyncSequence: RemainingBodySequence(buffer: accumulated, iterator: iterator), length: nil))
+        }
+    }
+
+    /// Read bytes from the iterator until `accumulated` holds one whole message. Returns that message
+    /// and the bytes after it, or nil if the stream ends first.
+    @available(SotoCore 8.0, *)
+    private static func readFirstMessage(
+        from iterator: inout AnyAsyncSequence<ByteBuffer>.AsyncIterator,
+        accumulated: inout ByteBuffer
+    ) async throws -> (message: (headers: [String: String], payload: ByteBuffer), remaining: ByteBuffer)? {
         while var buffer = try await iterator.next() {
             accumulated.writeBuffer(&buffer)
             var remaining = accumulated
-            let message: (headers: [String: String], payload: ByteBuffer)
             do {
-                message = try _EventStreamDecoder.readEvent(&remaining)
+                let message = try _EventStreamDecoder.readEvent(&remaining)
+                return (message, remaining)
             } catch InternalAWSEventStreamError.needMoreData {
                 continue
             }
-            switch message.headers[":message-type"] {
-            case "error":
-                throw AWSEventStreamError.errorMessage(message.headers[":error-code"] ?? "unknown", message.headers[":error-message"])
-            case "exception":
-                throw AWSEventStreamError.errorMessage(message.headers[":exception-type"] ?? "unknown", String(buffer: message.payload))
-            default:
-                break
-            }
-            if message.headers[":message-type"] == "event", message.headers[":event-type"] == "initial-response" {
-                return (message.payload, .init(asyncSequence: RemainingBodySequence(buffer: remaining, iterator: iterator), length: nil))
-            }
-            return (nil, .init(asyncSequence: RemainingBodySequence(buffer: accumulated, iterator: iterator), length: nil))
         }
-        // The stream ended. Leftover bytes mean the first message was cut short.
-        guard accumulated.readableBytes == 0 else { throw AWSEventStreamError.corruptPayload }
-        return (nil, .init(buffer: accumulated))
-    }
-}
-
-/// AsyncSequence of ByteBuffers that returns a buffer already read from a body and then
-/// the rest of that body.
-///
-/// The body iterator has already been created, and HTTP response bodies can only be read
-/// once, so this sequence can only be iterated once.
-@available(SotoCore 8.0, *)
-struct RemainingBodySequence: AsyncSequence, Sendable {
-    typealias Element = ByteBuffer
-    typealias BaseIterator = AnyAsyncSequence<ByteBuffer>.AsyncIterator
-
-    final class Storage: Sendable {
-        let iterator: Mutex<BaseIterator?>
-
-        init(_ iterator: sending BaseIterator) {
-            self.iterator = .init(iterator)
-        }
-    }
-
-    let buffer: ByteBuffer
-    let storage: Storage
-
-    init(buffer: ByteBuffer, iterator: sending BaseIterator) {
-        self.buffer = buffer
-        self.storage = .init(iterator)
-    }
-
-    struct AsyncIterator: AsyncIteratorProtocol {
-        var buffer: ByteBuffer?
-        var base: BaseIterator
-
-        mutating func next() async throws -> ByteBuffer? {
-            if let buffer = self.buffer {
-                self.buffer = nil
-                if buffer.readableBytes > 0 {
-                    return buffer
-                }
-            }
-            return try await self.base.next()
-        }
-    }
-
-    func makeAsyncIterator() -> AsyncIterator {
-        guard let base = self.storage.iterator.withLock({ $0.take() }) else {
-            preconditionFailure("Response body can only be iterated once")
-        }
-        return .init(buffer: self.buffer, base: base)
+        return nil
     }
 }
 

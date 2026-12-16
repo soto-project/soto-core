@@ -18,7 +18,7 @@ env:
 jobs:
   macos:
     name: macOS unit tests
-    runs-on: macOS-latest
+    runs-on: xcode-27
     timeout-minutes: 15
     steps:
     - name: Checkout
@@ -27,21 +27,14 @@ jobs:
       run: |
         swift --version
         swift test --enable-code-coverage --parallel
-    - name: Convert coverage files
-      run: |
-        xcrun llvm-cov export -format "lcov" \
-          .build/debug/soto-corePackageTests.xctest/Contents/MacOs/soto-corePackageTests \
-          -ignore-filename-regex="\/Tests\/" \
-          -instr-profile=.build/debug/codecov/default.profdata > info.lcov
-    - name: Upload to codecov.io
-      uses: codecov/codecov-action@v4
+    - name: Upload coverage data
+      uses: vapor/swift-codecov-action@v0.3.7
       with:
-        files: info.lcov
-        token: ${{ secrets.CODECOV_TOKEN }}
+        codecov_token: ${{ secrets.CODECOV_TOKEN }}
 
   ios:
     name: iOS Build
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 15
     steps:
     - name: Select appropriate Xcode version

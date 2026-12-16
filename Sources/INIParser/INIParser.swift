@@ -131,7 +131,8 @@ public final class INIParser {
     /// - throws:
     ///   Exception
     public init(_ content: String) throws {
-        let lines: [String] = content.split(separator: "\n").map { String($0) }
+        // `\r\n` is a single `Character`, so splitting on "\n" alone would leave a CRLF file as one line.
+        let lines: [String] = content.split(whereSeparator: \.isNewline).map { String($0) }
         var title: String?
         for line in lines {
             if let content = try parse(line: line) {

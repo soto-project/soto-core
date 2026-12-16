@@ -17,6 +17,16 @@ import Testing
 @testable import INIParser
 
 struct INIParserTests {
+    @Test func testWindowsLineEndings() throws {
+        let raw = "[default]\r\naws_access_key_id = AKIDEXAMPLE\r\naws_secret_access_key = SECRET\r\n\r\n[other]\r\nregion = eu-west-1\r\n"
+
+        let ini = try INIParser(raw)
+
+        #expect(ini.sections["default"]?["aws_access_key_id"] == "AKIDEXAMPLE")
+        #expect(ini.sections["default"]?["aws_secret_access_key"] == "SECRET")
+        #expect(ini.sections["other"]?["region"] == "eu-west-1")
+    }
+
     @Test func testExample() {
         let raw = """
             ; last modified 1 April 2017 by Rockford Wei

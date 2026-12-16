@@ -274,6 +274,39 @@ class AWSRequestTests {
         #expect(request?.headers["iso8601-date"].first == "1970-01-12T13:46:40.000Z")
     }
 
+    @Test func testHeaderEncodedArray() {
+        enum Attribute: String, CustomStringConvertible {
+            case eTag = "ETag"
+            case objectSize = "ObjectSize"
+            var description: String { self.rawValue }
+        }
+        struct Input: AWSEncodableShape {
+            let list: [Attribute]
+            let optionalList: [String]?
+            let emptyList: [Int]
+            let nilList: [String]?
+
+            func encode(to encoder: Encoder) throws {
+                _ = encoder.container(keyedBy: CodingKeys.self)
+                let requestContainer = encoder.userInfo[.awsRequest]! as! RequestEncodingContainer
+                requestContainer.encodeHeader(self.list, key: "list")
+                requestContainer.encodeHeader(self.optionalList, key: "optional-list")
+                requestContainer.encodeHeader(self.emptyList, key: "empty-list")
+                requestContainer.encodeHeader(self.nilList, key: "nil-list")
+            }
+
+            private enum CodingKeys: CodingKey {}
+        }
+        let input = Input(list: [.eTag, .objectSize], optionalList: ["a", "b", "c"], emptyList: [], nilList: nil)
+        let config = createServiceConfig()
+        var request: AWSHTTPRequest?
+        #expect(throws: Never.self) { request = try AWSHTTPRequest(operation: "Test", path: "/", method: .GET, input: input, configuration: config) }
+        #expect(request?.headers["list"] == ["ETag,ObjectSize"])
+        #expect(request?.headers["optional-list"] == ["a,b,c"])
+        #expect(request?.headers["empty-list"] == [])
+        #expect(request?.headers["nil-list"] == [])
+    }
+
     @Test func testQueryEncoding() {
         struct Input: AWSEncodableShape {
             let p: String?

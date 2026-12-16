@@ -12,6 +12,7 @@
 //
 //===----------------------------------------------------------------------===//
 
+internal import CBOR
 import NIOCore
 import NIOFoundationEssentialsCompat
 internal import SotoXML
@@ -31,6 +32,56 @@ struct EventStreamDecoder {
         let decoder = try _EventStreamDecoder(buffer: &buffer)
         let value = try T(from: decoder)
         return value
+    }
+
+    /// Read the `initial-response` message from the start of an event stream body.
+    ///
+    /// In RPC protocols (AWS JSON and Smithy RPC v2 CBOR) the members of an output that are not
+    /// the event stream are sent in an `initial-response` message at the start of the stream.
+    /// This reads that message and returns its payload along with a body holding the rest of the
+    /// stream. If the first message is not an `initial-response`, it stays in the returned body and the
+    /// payload is nil. Throws if the first message is an error or exception, or if the stream ends in the
+    /// middle of it.
+    @available(SotoCore 8.0, *)
+    static func readInitialResponse(from body: AWSHTTPBody) async throws -> (payload: ByteBuffer?, body: AWSHTTPBody) {
+        var iterator = body.makeAsyncIterator()
+        var accumulated = ByteBuffer()
+        guard let (message, remaining) = try await self.readFirstMessage(from: &iterator, accumulated: &accumulated) else {
+            // The stream ended. Leftover bytes mean the first message was cut short.
+            guard accumulated.readableBytes == 0 else { throw AWSEventStreamError.corruptPayload }
+            return (nil, .init(buffer: accumulated))
+        }
+        switch (message.headers[":message-type"], message.headers[":event-type"]) {
+        case ("event", "initial-response"):
+            return (message.payload, .init(asyncSequence: RemainingBodySequence(buffer: remaining, iterator: iterator), length: nil))
+        case ("error", _):
+            throw AWSEventStreamError.errorMessage(message.headers[":error-code"] ?? "unknown", message.headers[":error-message"])
+        case ("exception", _):
+            throw AWSEventStreamError.errorMessage(message.headers[":exception-type"] ?? "unknown", String(buffer: message.payload))
+        default:
+            // Not an initial-response. Leave the whole message in the body for the event stream to read.
+            return (nil, .init(asyncSequence: RemainingBodySequence(buffer: accumulated, iterator: iterator), length: nil))
+        }
+    }
+
+    /// Read bytes from the iterator until `accumulated` holds one whole message. Returns that message
+    /// and the bytes after it, or nil if the stream ends first.
+    @available(SotoCore 8.0, *)
+    private static func readFirstMessage(
+        from iterator: inout AnyAsyncSequence<ByteBuffer>.AsyncIterator,
+        accumulated: inout ByteBuffer
+    ) async throws -> (message: (headers: [String: String], payload: ByteBuffer), remaining: ByteBuffer)? {
+        while var buffer = try await iterator.next() {
+            accumulated.writeBuffer(&buffer)
+            var remaining = accumulated
+            do {
+                let message = try _EventStreamDecoder.readEvent(&remaining)
+                return (message, remaining)
+            } catch InternalAWSEventStreamError.needMoreData {
+                continue
+            }
+        }
+        return nil
     }
 }
 
@@ -95,10 +146,13 @@ private struct _EventStreamDecoder: Decoder {
         func decode<T>(_ type: T.Type, forKey key: Key) throws -> T where T: Decodable {
             try AWSCodingContext.$event.withValue(EventDecodingContainer(headers: self.headers, payload: self.payload)) {
                 switch self.headers[":content-type"] {
-                case "application/json":
+                case "application/json", "application/x-amz-json-1.0", "application/x-amz-json-1.1":
                     let jsonDecoder = JSONDecoder()
                     jsonDecoder.dateDecodingStrategy = .secondsSince1970
                     return try jsonDecoder.decode(T.self, from: self.payload)
+
+                case "application/cbor":
+                    return try CBORDecoder().decode(T.self, from: Array(self.payload.readableBytesView))
 
                 case "text/xml", "application/xml":
                     let xmlDocument = try XML.Document(buffer: self.payload)

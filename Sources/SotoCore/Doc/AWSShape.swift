@@ -246,4 +246,7 @@ public struct AWSShapeOptions: OptionSet, Sendable {
     public static let checksumRequired = AWSShapeOptions(rawValue: 1 << 4)
     /// Request includes a MD5 checksum
     public static let md5ChecksumHeader = AWSShapeOptions(rawValue: 1 << 5)
+    /// Response is an event stream from an RPC protocol (AWS JSON or Smithy RPC v2 CBOR). The output
+    /// members that are not the event stream are in the initial-response message at the start of the stream
+    public static let eventStreamInitialResponse = AWSShapeOptions(rawValue: 1 << 6)
 }

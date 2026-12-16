@@ -18,7 +18,7 @@ env:
 jobs:
   macos:
     name: macOS unit tests
-    runs-on: macOS-latest
+    runs-on: xcode-27
     timeout-minutes: 15
     steps:
     - name: Checkout
@@ -41,7 +41,7 @@ jobs:
 
   ios:
     name: iOS Build
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 15
     steps:
     - name: Select appropriate Xcode version

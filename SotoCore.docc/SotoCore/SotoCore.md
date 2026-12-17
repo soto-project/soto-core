@@ -80,7 +80,6 @@ SotoCore is the underlying driver for executing requests for the Soto Swift SDK 
 - ``AWSShape``
 - ``AWSEncodableShape``
 - ``AWSDecodableShape``
-- ``AWSErrorShape``
 - ``AWSShapeOptions``
 - ``AWSBase64Data``
 - ``AWSDocument``

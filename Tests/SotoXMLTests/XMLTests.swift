@@ -128,6 +128,13 @@ class XMLTests {
         #expect(throws: Never.self) { try self.testDecodeEncode(xml: xml) }
     }
 
+    @Test func testCarriageReturn() throws {
+        let element = XML.Element(name: "test", stringValue: "a\rb\r\nc")
+        #expect(element.xmlString == "<test>a&#13;b&#13;\nc</test>")
+        let xmlDocument = try XML.Document(string: element.xmlString)
+        #expect(xmlDocument.rootElement()?.stringValue == "a\rb\r\nc")
+    }
+
     @Test func testDecodeRubbish() {
         let xml = "{}"
         #expect(throws: XMLError.self) { try XML.Document(data: Data(xml.utf8)) }

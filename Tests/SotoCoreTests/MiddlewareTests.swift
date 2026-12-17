@@ -225,6 +225,38 @@ class MiddlewareTests: XCTestCase {
         }
     }
 
+    func testS3MiddlewareAccessPointArnWithColonsInKey() async throws {
+        let client = createAWSClient(credentialProvider: .empty)
+        let config = createServiceConfig(
+            region: .useast1,
+            service: "s3",
+            middlewares: AWSMiddlewareStack {
+                S3Middleware()
+                CatchRequestMiddleware()
+            }
+        )
+        do {
+            _ = try await client.execute(
+                operation: "test",
+                path: "/arn:aws:s3:us-west-2:111122223333:accesspoint/test-accesspoint/logs/2026-12-17T10:30:00.json",
+                httpMethod: .GET,
+                serviceConfig: config,
+                logger: TestEnvironment.logger
+            )
+            XCTFail("Should not get here")
+        } catch let error as CatchRequestError {
+            XCTAssertEqual(
+                error.request.url.absoluteString,
+                "https://test-accesspoint-111122223333.s3-accesspoint.us-west-2.amazonaws.com/logs/2026-12-17T10%3A30%3A00.json"
+            )
+            XCTAssertEqual(error.context.serviceConfig.serviceIdentifier, "s3-accesspoint")
+            XCTAssertEqual(error.context.serviceConfig.region, .uswest2)
+        } catch {
+            XCTFail("Unexpected error: \(error)")
+        }
+        try await client.shutdown()
+    }
+
     func testS3MiddlewareS3ExpressEndpoint() async throws {
         // Test virual address
         try await self.testMiddleware(

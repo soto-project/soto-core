@@ -275,6 +275,12 @@ class WaiterTests: XCTestCase {
         try await responseTask
     }
 
+    func testJMESAllPathMatcherEmptyArray() throws {
+        let matcher = try JMESAllPathMatcher("array[*].status", expected: true)
+        XCTAssertFalse(matcher.match(result: .success(TestService.ArrayOutput(array: []))))
+        XCTAssertTrue(matcher.match(result: .success(TestService.ArrayOutput(array: [true, true]))))
+    }
+
     func testJMESPathPropertyValueWaiter() async throws {
         struct ArrayOutput: AWSDecodableShape & Encodable {
             @CustomCoding<StandardArrayCoder<Bool>> var array: [Bool]

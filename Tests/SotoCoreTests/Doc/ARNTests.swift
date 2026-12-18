@@ -63,4 +63,34 @@ struct ARNTests {
         #expect(arn.resourceType == "my_corporate_bucket")
     }
 
+    @Test(arguments: [
+        "arn:aws:s3:us-west-2:111122223333:accesspoint/test-accesspoint/logs/2026-12-17T10:30.json",
+        "arn:aws:s3:us-west-2:111122223333:accesspoint:test-accesspoint/logs/2026-12-17T10:30.json",
+    ])
+    func testValidARNWithColonsInResourceID(arnString: String) throws {
+        let arn = try #require(ARN(string: arnString))
+        #expect(arn.service == "s3")
+        #expect(arn.region == .uswest2)
+        #expect(arn.accountId == "111122223333")
+        #expect(arn.resourceType == "accesspoint")
+        #expect(arn.resourceId == "test-accesspoint/logs/2026-12-17T10:30.json")
+    }
+
+    @Test
+    func testValidARNWithQualifier() throws {
+        let arn = try #require(ARN(string: "arn:aws:lambda:us-west-2:123456789012:function:my-function:1"))
+        #expect(arn.service == "lambda")
+        #expect(arn.resourceType == "function")
+        #expect(arn.resourceId == "my-function:1")
+    }
+
+    @Test
+    func testValidARNWithResourcePath() throws {
+        let arn = try #require(ARN(string: "arn:aws:apigateway:us-east-1::/restapis/abc123/stages/prod"))
+        #expect(arn.service == "apigateway")
+        #expect(arn.accountId == nil)
+        #expect(arn.resourceType == "restapis")
+        #expect(arn.resourceId == "abc123/stages/prod")
+    }
+
 }

@@ -20,8 +20,9 @@
 /// - arn:partition:service:region:account-id:resource-type:resource-id
 public struct ARN {
     public init?<S: StringProtocol>(string: S) where S.SubSequence == Substring {
-        let split = string.split(separator: ":", omittingEmptySubsequences: false)
-        guard split.count >= 6 else { return nil }
+        // the resource can contain colons, e.g. `function:my-function:1` or an S3 object key
+        let split = string.split(separator: ":", maxSplits: 5, omittingEmptySubsequences: false)
+        guard split.count == 6 else { return nil }
         guard split[0] == "arn" else { return nil }
         guard let partition = AWSPartition(rawValue: String(split[1])) else { return nil }
         self.partition = partition
@@ -32,8 +33,14 @@ public struct ARN {
         }
         self.accountId = split[4].count > 0 ? split[4] : nil
         guard self.accountId?.first(where: { !$0.isNumber }) == nil else { return nil }
-        if split.count == 6 {
-            let resourceSplit = split[5].split(separator: "/", maxSplits: 1)
+        let resource = split[5]
+        if let colon = resource.firstIndex(of: ":"), !resource[..<colon].contains("/") {
+            // resource-type:resource-id, where the resource id can contain more colons
+            self.resourceType = resource[..<colon]
+            self.resourceId = resource[resource.index(after: colon)...]
+        } else {
+            // resource-id or resource-type/resource-id
+            let resourceSplit = resource.split(separator: "/", maxSplits: 1)
             if resourceSplit.count == 1 {
                 self.resourceType = nil
                 self.resourceId = resourceSplit[0]
@@ -41,11 +48,6 @@ public struct ARN {
                 self.resourceType = resourceSplit[0]
                 self.resourceId = resourceSplit[1]
             }
-        } else if split.count == 7 {
-            self.resourceType = split[5]
-            self.resourceId = split[6]
-        } else {
-            return nil
         }
     }
 

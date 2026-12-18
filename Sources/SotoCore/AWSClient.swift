@@ -473,7 +473,7 @@ extension AWSClient {
     ///     - logger: Logger to output to
     public func signHeaders(
         request: inout HTTPRequest,
-        body: AWSHTTPBody?,
+        body: AWSHTTPRequestBody?,
         serviceConfig: AWSServiceConfig,
         logger: Logger = .current
     ) async throws {

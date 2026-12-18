@@ -31,7 +31,7 @@ import Foundation
 public struct AWSHTTPResponse: Sendable {
     public let response: HTTPResponse
     /// response body
-    public var body: AWSHTTPBody
+    public var body: AWSHTTPResponseBody
 
     /// Response status code
     @inlinable
@@ -43,7 +43,7 @@ public struct AWSHTTPResponse: Sendable {
 
     /// Initialize AWSResponse
     @inlinable
-    public init(response: HTTPResponse, body: AWSHTTPBody = .init()) {
+    public init(response: HTTPResponse, body: AWSHTTPResponseBody = .init()) {
         self.response = response
         self.body = body
     }

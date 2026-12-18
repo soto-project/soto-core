@@ -43,7 +43,7 @@ struct EventStreamDecoder {
     /// payload is nil. Throws if the first message is an error or exception, or if the stream ends in the
     /// middle of it.
     @available(SotoCore 8.0, *)
-    static func readInitialResponse(from body: AWSHTTPBody) async throws -> (payload: ByteBuffer?, body: AWSHTTPBody) {
+    static func readInitialResponse(from body: AWSHTTPResponseBody) async throws -> (payload: ByteBuffer?, body: AWSHTTPResponseBody) {
         var iterator = body.makeAsyncIterator()
         var accumulated = ByteBuffer()
         guard let (message, remaining) = try await self.readFirstMessage(from: &iterator, accumulated: &accumulated) else {

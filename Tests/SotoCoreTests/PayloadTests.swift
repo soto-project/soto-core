@@ -23,11 +23,11 @@ import Testing
 
 struct PayloadTests {
     @available(SotoCore 8.0, *)
-    func testRequestPayload(_ payload: AWSHTTPBody, expectedResult: String) async throws {
+    func testRequestPayload(_ payload: AWSHTTPRequestBody, expectedResult: String) async throws {
         @available(SotoCore 8.0, *)
         struct DataPayload: AWSEncodableShape {
-            var _payload: AWSHTTPBody { self.data }
-            let data: AWSHTTPBody
+            var _payload: AWSHTTPRequestBody { self.data }
+            let data: AWSHTTPRequestBody
             func encode(to encoder: any Encoder) throws {
                 try self.data.encode(to: encoder)
             }
@@ -80,11 +80,11 @@ struct PayloadTests {
         @available(SotoCore 8.0, *)
         struct Output: AWSDecodableShape {
             static let _options: AWSShapeOptions = .rawPayload
-            let payload: AWSHTTPBody
+            let payload: AWSHTTPResponseBody
 
             init(from decoder: any Decoder) throws {
                 let container = try decoder.singleValueContainer()
-                self.payload = try container.decode(AWSHTTPBody.self)
+                self.payload = try container.decode(AWSHTTPResponseBody.self)
             }
         }
         let mockHTTPClient = MockHTTPClient { request in

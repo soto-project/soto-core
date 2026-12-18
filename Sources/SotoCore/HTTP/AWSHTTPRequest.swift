@@ -30,9 +30,9 @@ import Foundation
 public struct AWSHTTPRequest: Sendable {
     public var request: HTTPRequest
     /// request body
-    public var body: AWSHTTPBody
+    public var body: AWSHTTPRequestBody
 
-    public init(request: HTTPRequest, body: AWSHTTPBody = .init()) {
+    public init(request: HTTPRequest, body: AWSHTTPRequestBody = .init()) {
         self.request = request
         self.body = body
     }
@@ -64,7 +64,7 @@ public struct AWSHTTPRequest: Sendable {
                 // create s3 signed Sequence
                 let s3Signed = sequence.s3Signed(signer: signer, seedSigningData: seedSigningData)
                 // create new payload and return request
-                let payload = AWSHTTPBody(asyncSequence: s3Signed, length: s3Signed.contentSize(from: length!))
+                let payload = AWSHTTPRequestBody(asyncSequence: s3Signed, length: s3Signed.contentSize(from: length!))
 
                 self.body = payload
                 return
@@ -148,7 +148,7 @@ extension AWSHTTPRequest {
         let path = Self.requestPath(path, operation: operationName, configuration: configuration)
         let requestEncoderContainer = RequestEncodingContainer(path: path, hostPrefix: hostPrefix)
 
-        var body: AWSHTTPBody = try AWSCodingContext.$request.withValue(requestEncoderContainer) {
+        var body: AWSHTTPRequestBody = try AWSCodingContext.$request.withValue(requestEncoderContainer) {
             switch configuration.serviceProtocol {
             case .json, .restjson:
                 let encoder = JSONEncoder()
@@ -164,7 +164,7 @@ extension AWSHTTPRequest {
             case .rpcv2Cbor:
                 // RPC v2 ignores HTTP binding traits: the whole shape is sent in the body. Generated shapes
                 // never write to headers, query, path or a raw body, so a shape that does is a programmer error.
-                let body = AWSHTTPBody(buffer: configuration.byteBufferAllocator.buffer(bytes: try CBOREncoder().encode(input)))
+                let body = AWSHTTPRequestBody(buffer: configuration.byteBufferAllocator.buffer(bytes: try CBOREncoder().encode(input)))
                 precondition(
                     requestEncoderContainer.usesNoHTTPBindings(path: path),
                     "\(Input.self) writes to the headers, query, path or body of an RPC v2 request, which only has a body"
@@ -246,7 +246,7 @@ extension AWSHTTPRequest {
     /// - Returns: New set of headers
     private static func calculateChecksumHeader<Input: AWSEncodableShape>(
         headers: inout HTTPFields,
-        body: AWSHTTPBody,
+        body: AWSHTTPRequestBody,
         shapeType: Input.Type,
         configuration: AWSServiceConfig
     ) {
@@ -332,7 +332,7 @@ extension AWSHTTPRequest {
     }
 
     /// verify  streaming is allowed for this operation
-    internal static func verifyStream(operation: String, payload: AWSHTTPBody, input: any AWSEncodableShape.Type) {
+    internal static func verifyStream(operation: String, payload: AWSHTTPRequestBody, input: any AWSEncodableShape.Type) {
         guard case .asyncSequence(_, let length) = payload.storage else { return }
         precondition(input._options.contains(.allowStreaming), "\(operation) does not allow streaming of data")
         precondition(

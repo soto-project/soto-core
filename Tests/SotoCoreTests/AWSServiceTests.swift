@@ -87,7 +87,7 @@ struct AWSServiceTests {
                 logger: TestEnvironment.logger
             )
             let response = try await service2.config.middleware!.handle(request, context: context) { request, _ in
-                .init(response: HTTPResponse(status: .ok, headerFields: request.headers), body: request.body)
+                .init(response: HTTPResponse(status: .ok, headerFields: request.headers), body: .init())
             }
             #expect(response.headers[HTTPField.Name("Test")!] == "testWithMiddleware")
         }

@@ -178,11 +178,11 @@ class AWSResponseTests {
         @available(SotoCore 8.0, *)
         struct Output: AWSDecodableShape {
             static let _options: AWSShapeOptions = .rawPayload
-            let body: AWSHTTPBody
+            let body: AWSHTTPResponseBody
 
             init(from decoder: any Decoder) throws {
                 let container = try decoder.singleValueContainer()
-                self.body = try container.decode(AWSHTTPBody.self)
+                self.body = try container.decode(AWSHTTPResponseBody.self)
             }
         }
         let byteBuffer = ByteBuffer(string: "{\"name\":\"hello\"}")
@@ -240,10 +240,10 @@ class AWSResponseTests {
         @available(SotoCore 8.0, *)
         struct Output: AWSDecodableShape {
             static let _options: AWSShapeOptions = .rawPayload
-            let body: AWSHTTPBody
+            let body: AWSHTTPResponseBody
             init(from decoder: any Decoder) throws {
                 let container = try decoder.singleValueContainer()
-                self.body = try container.decode(AWSHTTPBody.self)
+                self.body = try container.decode(AWSHTTPResponseBody.self)
             }
         }
         let byteBuffer = ByteBuffer(string: "{\"name\":\"hello\"}")

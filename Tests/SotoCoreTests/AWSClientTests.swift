@@ -215,7 +215,7 @@ class AWSClientTests {
         @available(SotoCore 8.0, *)
         struct Input: AWSEncodableShape {
             static var _options: AWSShapeOptions { [.allowStreaming] }
-            let payload: AWSHTTPBody
+            let payload: AWSHTTPRequestBody
             func encode(to encoder: any Encoder) throws {
                 try self.payload.encode(to: encoder)
             }
@@ -237,7 +237,7 @@ class AWSClientTests {
             httpClient: mockHTTPClient
         )
         try await withClient(client) {
-            let payload = AWSHTTPBody(asyncSequence: byteBuffer.asyncSequence(chunkSize: blockSize), length: bufferSize)
+            let payload = AWSHTTPRequestBody(asyncSequence: byteBuffer.asyncSequence(chunkSize: blockSize), length: bufferSize)
             let input = Input(payload: payload)
             let _: Void = try await client.execute(
                 operation: "test",
@@ -275,7 +275,7 @@ class AWSClientTests {
         @available(SotoCore 8.0, *)
         struct Input: AWSEncodableShape {
             static let _options: AWSShapeOptions = [.allowStreaming, .allowChunkedStreaming, .rawPayload]
-            let payload: AWSHTTPBody
+            let payload: AWSHTTPRequestBody
             func encode(to encoder: any Encoder) throws {
                 try self.payload.encode(to: encoder)
             }
@@ -295,7 +295,7 @@ class AWSClientTests {
         let client = createAWSClient(credentialProvider: .empty, httpClient: mockHTTPClient)
         let config = createServiceConfig()
         try await withClient(client) {
-            let payload = AWSHTTPBody(asyncSequence: byteBuffer.asyncSequence(chunkSize: blockSize), length: nil)
+            let payload = AWSHTTPRequestBody(asyncSequence: byteBuffer.asyncSequence(chunkSize: blockSize), length: nil)
             let input = Input(payload: payload)
             _ = try await client.execute(
                 operation: "test",
@@ -433,14 +433,14 @@ class AWSClientTests {
         struct Input: AWSEncodableShape {}
         struct Output: AWSDecodableShape {
             static let _options: AWSShapeOptions = .rawPayload
-            let payload: AWSHTTPBody
+            let payload: AWSHTTPResponseBody
             let test: String
 
             @available(SotoCore 8.0, *)
             public init(from decoder: any Decoder) throws {
                 let response = decoder.awsResponseContainer
                 let container = try decoder.singleValueContainer()
-                self.payload = try container.decode(AWSHTTPBody.self)
+                self.payload = try container.decode(AWSHTTPResponseBody.self)
                 self.test = try response.decodeHeader(String.self, key: "test")
             }
         }

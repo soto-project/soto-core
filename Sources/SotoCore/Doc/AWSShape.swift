@@ -111,7 +111,7 @@ extension AWSEncodableShape {
         }
     }
 
-    public func validate(_ value: AWSHTTPBody, name: String, parent: String, min: Int) throws {
+    public func validate(_ value: AWSHTTPRequestBody, name: String, parent: String, min: Int) throws {
         if let size = value.length {
             guard size >= min else {
                 throw Self.validationError("Length of \(parent).\(name) (\(size)) is less than minimum allowed value \(min).")
@@ -119,7 +119,7 @@ extension AWSEncodableShape {
         }
     }
 
-    public func validate(_ value: AWSHTTPBody, name: String, parent: String, max: Int) throws {
+    public func validate(_ value: AWSHTTPRequestBody, name: String, parent: String, max: Int) throws {
         if let size = value.length {
             guard size <= max else {
                 throw Self.validationError("Length of \(parent).\(name) (\(size)) is greater than the maximum allowed value \(max).")
@@ -199,12 +199,12 @@ extension AWSEncodableShape {
         try self.validate(value, name: name, parent: parent, max: max)
     }
 
-    public func validate(_ value: AWSHTTPBody?, name: String, parent: String, min: Int) throws {
+    public func validate(_ value: AWSHTTPRequestBody?, name: String, parent: String, min: Int) throws {
         guard let value else { return }
         try self.validate(value, name: name, parent: parent, min: min)
     }
 
-    public func validate(_ value: AWSHTTPBody?, name: String, parent: String, max: Int) throws {
+    public func validate(_ value: AWSHTTPRequestBody?, name: String, parent: String, max: Int) throws {
         guard let value else { return }
         try self.validate(value, name: name, parent: parent, max: max)
     }

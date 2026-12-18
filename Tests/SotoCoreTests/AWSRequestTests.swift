@@ -27,7 +27,7 @@ import FoundationEssentials
 import Foundation
 #endif
 
-extension AWSHTTPBody {
+extension AWSHTTPRequestBody {
     func asString() -> String? {
         switch self.storage {
         case .byteBuffer(let buffer):
@@ -192,7 +192,7 @@ class AWSRequestTests {
         }
         struct Object2: AWSEncodableShape {
             var _payload: any AWSEncodableShape { self.payload }
-            let payload: AWSHTTPBody
+            let payload: AWSHTTPRequestBody
 
             func encode(to encoder: any Encoder) throws {
                 try self.payload.encode(to: encoder)
@@ -812,10 +812,10 @@ class AWSRequestTests {
     @available(SotoCore 8.0, *)
     @Test func testDisableS3ChunkedUpload() throws {
         struct Input: AWSEncodableShape {
-            var _payload: AWSHTTPBody { self.payload }
+            var _payload: AWSHTTPRequestBody { self.payload }
             public static let _options: AWSShapeOptions = [.rawPayload, .allowStreaming]
             public static let _payloadPath: String = "payload"
-            let payload: AWSHTTPBody
+            let payload: AWSHTTPRequestBody
             let member: String
 
             private enum CodingKeys: String, CodingKey {
@@ -829,7 +829,7 @@ class AWSRequestTests {
             region: config.region.rawValue
         )
         let buffer = ByteBuffer(string: "This is a test")
-        let stream = AWSHTTPBody(asyncSequence: buffer.asyncSequence(chunkSize: 16), length: buffer.readableBytes)
+        let stream = AWSHTTPRequestBody(asyncSequence: buffer.asyncSequence(chunkSize: 16), length: buffer.readableBytes)
         let input = Input(payload: stream, member: "test")
         var optionalAWSRequest: AWSHTTPRequest?
         #expect(throws: Never.self) {

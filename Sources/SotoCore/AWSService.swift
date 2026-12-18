@@ -101,7 +101,7 @@ extension AWSService {
     ///     - logger: Logger to output to
     public func signHeaders(
         request: inout HTTPRequest,
-        body: AWSHTTPBody? = nil,
+        body: AWSHTTPRequestBody? = nil,
         logger: Logger = .current
     ) async throws {
         try await self.client.signHeaders(request: &request, body: body, serviceConfig: self.config, logger: logger)

@@ -74,7 +74,7 @@ struct RPCv2CBORProtocolTests {
 
     /// Shape whose payload is a raw body, which the CBOR protocol cannot carry
     struct RawPayloadInput: AWSEncodableShape {
-        let payload: AWSHTTPBody
+        let payload: AWSHTTPRequestBody
 
         func encode(to encoder: any Encoder) throws {
             try self.payload.encode(to: encoder)
@@ -83,7 +83,7 @@ struct RPCv2CBORProtocolTests {
 
     /// Shape with a raw body nested as a member, as opposed to the shape's own payload
     struct NestedRawPayloadInput: AWSEncodableShape {
-        let payload: AWSHTTPBody
+        let payload: AWSHTTPRequestBody
 
         private enum CodingKeys: String, CodingKey {
             case payload
@@ -150,7 +150,7 @@ struct RPCv2CBORProtocolTests {
         return createServiceConfig(region: .useast1, serviceShapeName: "TestService", service: "test", serviceProtocol: Self.serviceProtocol)
     }
 
-    static func cborBody<T: Encodable>(_ value: T) throws -> AWSHTTPBody {
+    static func cborBody<T: Encodable>(_ value: T) throws -> AWSHTTPResponseBody {
         .init(buffer: ByteBuffer(bytes: try CBOREncoder().encode(value)))
     }
 

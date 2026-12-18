@@ -103,19 +103,22 @@ public enum XML {
             self.children?.compactMap { $0.kind == kind ? $0 : nil }
         }
 
-        private static let xmlEncodedCharacters: [String.Element: String] = [
+        private static let xmlEncodedCharacters: [Unicode.Scalar: String] = [
             "&": "&amp;",
             "<": "&lt;",
             ">": "&gt;",
+            // XML parsers turn "\r" and "\r\n" into "\n", so a carriage return is written as a character reference
+            "\r": "&#13;",
         ]
         /// encode text with XML markup
         private static func xmlEncode(string: String) -> String {
             var newString = ""
-            for c in string {
+            // Unicode scalars, as "\r\n" is a single `Character`
+            for c in string.unicodeScalars {
                 if let replacement = XML.Node.xmlEncodedCharacters[c] {
                     newString.append(contentsOf: replacement)
                 } else {
-                    newString.append(c)
+                    newString.unicodeScalars.append(c)
                 }
             }
             return newString

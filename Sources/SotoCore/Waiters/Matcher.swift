@@ -94,7 +94,8 @@ public struct JMESAllPathMatcher<Value: CustomStringConvertible>: AWSWaiterMatch
         case .success(let output):
             do {
                 if let searchResult = try expression.search(object: output, as: [CustomStringConvertible].self) {
-                    return searchResult.first { self.expected != $0.description } == nil
+                    // an empty list doesn't match, there has to be at least one value
+                    return !searchResult.isEmpty && searchResult.first { self.expected != $0.description } == nil
                 } else {
                     return false
                 }

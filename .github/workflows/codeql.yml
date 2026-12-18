@@ -1,17 +1,15 @@
 name: "CodeQL"
 
 on:
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+  schedule:
+    - cron: '0 1 * * 2'
   workflow_dispatch:
 
 jobs:
   analyze:
     name: Analyze
     runs-on: macos-latest
-    timeout-minutes: 15
+    timeout-minutes: 60
     permissions:
       security-events: write
 

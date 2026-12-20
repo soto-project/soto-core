@@ -130,7 +130,8 @@ SotoCore is the underlying driver for executing requests for the Soto Swift SDK 
 - ``AWSHTTPClient``
 - ``AWSHTTPRequest``
 - ``AWSHTTPResponse``
-- ``AWSHTTPBody``
+- ``AWSHTTPRequestBody``
+- ``AWSHTTPResponseBody``
 
 ### Event streams
 

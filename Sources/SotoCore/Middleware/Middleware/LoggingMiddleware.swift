@@ -70,7 +70,19 @@ public struct AWSLoggingMiddleware: AWSMiddlewareProtocol {
     }
 
     @usableFromInline
-    func getBodyOutput(_ body: AWSHTTPBody) -> String {
+    func getBodyOutput(_ body: AWSHTTPRequestBody) -> String {
+        var output = ""
+        switch body.storage {
+        case .byteBuffer(let buffer):
+            output += "\(String(buffer: buffer))"
+        default:
+            output += "binary data"
+        }
+        return output
+    }
+
+    @usableFromInline
+    func getBodyOutput(_ body: AWSHTTPResponseBody) -> String {
         var output = ""
         switch body.storage {
         case .byteBuffer(let buffer):

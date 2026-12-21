@@ -22,7 +22,7 @@ import Foundation
 
 /// Storage for HTTP body which can be either a ByteBuffer or an AsyncSequence of
 /// ByteBuffers
-public struct AWSHTTPBody: Sendable {
+public struct AWSHTTPResponseBody: Sendable {
     enum Storage {
         case byteBuffer(ByteBuffer)
         case asyncSequence(sequence: AnyAsyncSequence<ByteBuffer>, length: Int?)
@@ -99,7 +99,7 @@ public struct AWSHTTPBody: Sendable {
 }
 
 @available(SotoCore 8.0, *)
-extension AWSHTTPBody: AsyncSequence {
+extension AWSHTTPResponseBody: AsyncSequence {
     public typealias Element = ByteBuffer
     public typealias AsyncIterator = AnyAsyncSequence<ByteBuffer>.AsyncIterator
 
@@ -113,17 +113,9 @@ extension AWSHTTPBody: AsyncSequence {
     }
 }
 
-extension AWSHTTPBody: AWSDecodableShape {
+extension AWSHTTPResponseBody: AWSDecodableShape {
     public init(from decoder: any Decoder) throws {
         let responseContainer = decoder.awsResponseContainer
         self = responseContainer.response.body
-    }
-}
-
-extension AWSHTTPBody: AWSEncodableShape {
-    public func encode(to encoder: any Encoder) throws {
-        enum CodingKeys: CodingKey {}
-        _ = encoder.container(keyedBy: CodingKeys.self)
-        encoder.awsRequestContainer.body = self
     }
 }

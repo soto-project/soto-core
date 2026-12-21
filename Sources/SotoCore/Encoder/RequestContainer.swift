@@ -35,7 +35,7 @@ public final class RequestEncodingContainer: Sendable {
         @usableFromInline
         var queryParams: [(key: String, value: String)] = []
         @usableFromInline
-        var body: AWSHTTPBody?
+        var body: AWSHTTPRequestBody?
 
         init(headers: HTTPFields, queryParams: [(key: String, value: String)], path: String, hostPrefix: String?) {
             self.headers = headers
@@ -84,7 +84,7 @@ public final class RequestEncodingContainer: Sendable {
         }
     }
     @usableFromInline
-    var body: AWSHTTPBody? {
+    var body: AWSHTTPRequestBody? {
         get {
             self._internal.withLockedValue { $0.body }
         }

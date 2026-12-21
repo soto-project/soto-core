@@ -221,6 +221,7 @@ extension AWSClient {
     ///     - input: Input object
     ///     - hostPrefix: String to prefix host name with
     ///     - logger: Logger to log request details to
+    @available(SotoCore 8.0, *)
     public func execute(
         operation operationName: String,
         path: String,
@@ -335,6 +336,7 @@ extension AWSClient {
     ///     - logger: Logger to log request details to
     /// - returns:
     ///     Output object that completes when response is received
+    @available(SotoCore 8.0, *)
     public func execute<Output: AWSDecodableShape>(
         operation operationName: String,
         path: String,

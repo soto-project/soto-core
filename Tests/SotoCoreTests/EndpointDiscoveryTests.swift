@@ -23,6 +23,7 @@ import Synchronization
 import Testing
 
 struct EndpointDiscoveryTests {
+    @available(SotoCore 8.0, *)
     final class Service: AWSService {
         let client: AWSClient
         let config: AWSServiceConfig

@@ -21,6 +21,7 @@ import Synchronization
 import Testing
 
 struct WaiterTests {
+    @available(SotoCore 8.0, *)
     struct TestService: AWSService {
         var client: AWSClient
         var config: AWSServiceConfig

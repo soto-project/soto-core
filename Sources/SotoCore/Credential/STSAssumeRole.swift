@@ -153,6 +153,7 @@ extension CredentialProviderWithClient {
 }
 
 /// Internal version of AssumeRole credential provider used by ConfigFileCredentialProvider
+@available(SotoCore 8.0, *)
 struct STSAssumeRoleCredentialProvider: CredentialProviderWithClient {
     enum Request {
         case assumeRole(arn: String, sessionName: String)
@@ -281,8 +282,8 @@ struct STSAssumeRoleCredentialProvider: CredentialProviderWithClient {
     }
 }
 
+@available(SotoCore 8.0, *)
 extension STSAssumeRoleCredentialProvider {
-    @available(SotoCore 8.0, *)
     static func fromEnvironment(
         context: CredentialProviderFactory.Context,
         endpoint: String? = nil,

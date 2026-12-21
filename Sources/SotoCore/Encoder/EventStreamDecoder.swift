@@ -144,7 +144,7 @@ private struct _EventStreamDecoder: Decoder {
         }
 
         func decode<T>(_ type: T.Type, forKey key: Key) throws -> T where T: Decodable {
-            try AWSCodingContext.$event.withValue(EventDecodingContainer(headers: self.headers, payload: self.payload)) {
+            try EventDecodingContainer.$current.withValue(EventDecodingContainer(headers: self.headers, payload: self.payload)) {
                 switch self.headers[":content-type"] {
                 case "application/json", "application/x-amz-json-1.0", "application/x-amz-json-1.1":
                     let jsonDecoder = JSONDecoder()
@@ -263,6 +263,8 @@ private struct _EventStreamDecoder: Decoder {
 
 /// Container used for passed event payload to decoders
 public struct EventDecodingContainer: Sendable {
+    @TaskLocal public static var current: EventDecodingContainer?
+
     /// Event headers
     @usableFromInline
     let headers: [String: String]

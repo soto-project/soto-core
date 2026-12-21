@@ -25,6 +25,8 @@ public import Foundation
 /// Request container used during Codable `encode(to:)` that allows for encoding data into
 /// the request that is not part of standard Codable output
 public final class RequestEncodingContainer: Sendable {
+    @TaskLocal public static var current: RequestEncodingContainer?
+
     struct _Internal {
         @usableFromInline
         var path: String

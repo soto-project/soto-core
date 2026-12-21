@@ -196,9 +196,9 @@ struct AWSCodingContextTests {
     @available(SotoCore 8.0, *)
     @Test func scopeEndsWhenTheCallReturns() throws {
         _ = try Self.summary(.restjson)
-        #expect(AWSCodingContext.request == nil)
-        #expect(AWSCodingContext.response == nil)
-        #expect(AWSCodingContext.event == nil)
+        #expect(RequestEncodingContainer.current == nil)
+        #expect(ResponseDecodingContainer.current == nil)
+        #expect(EventDecodingContainer.current == nil)
     }
 
     // MARK: Concurrency

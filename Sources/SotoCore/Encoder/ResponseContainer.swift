@@ -35,6 +35,8 @@ public struct HeaderDecodingError: Error {
 /// Response container used during Codable `init(from:)` that allows for extracting data from
 /// the full response and not only its body
 public struct ResponseDecodingContainer: Sendable {
+    @TaskLocal public static var current: ResponseDecodingContainer?
+
     public let response: AWSHTTPResponse
     /// Protocol of the service the response came from
     public let serviceProtocol: ServiceProtocol

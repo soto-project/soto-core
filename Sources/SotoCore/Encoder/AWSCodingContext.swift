@@ -15,7 +15,7 @@
 extension Encoder {
     /// The request container of the request that is being encoded.
     ///
-    /// Encoding a shape outside of ``AWSCodingContext/request`` is a programmer error and stops the program.
+    /// Encoding a shape without ``RequestEncodingContainer/current`` set is a programmer error and stops the program.
     @inlinable
     public var awsRequestContainer: RequestEncodingContainer {
         guard let container = RequestEncodingContainer.current else {
@@ -28,7 +28,7 @@ extension Encoder {
 extension Decoder {
     /// The response container of the response that is being decoded.
     ///
-    /// Decoding a shape outside of ``AWSCodingContext/response`` is a programmer error and stops the program.
+    /// Decoding a shape without ``ResponseDecodingContainer/current`` set is a programmer error and stops the program.
     @inlinable
     public var awsResponseContainer: ResponseDecodingContainer {
         guard let container = ResponseDecodingContainer.current else {
@@ -39,7 +39,7 @@ extension Decoder {
 
     /// The event container of the event that is being decoded.
     ///
-    /// Decoding an event outside of ``AWSCodingContext/event`` is a programmer error and stops the program.
+    /// Decoding an event without ``EventDecodingContainer/current`` set is a programmer error and stops the program.
     @inlinable
     public var awsEventContainer: EventDecodingContainer {
         guard let container = EventDecodingContainer.current else {

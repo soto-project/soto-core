@@ -26,8 +26,8 @@ import FoundationEssentials
 import Foundation
 #endif
 
-@Suite("AWSCodingContext")
-struct AWSCodingContextTests {
+@Suite("Coding Container TaskLocal Tests")
+struct AWSCodingContainerTaskLocalTests {
     /// Member shape that writes a header and a host label, as a generated shape does. The code generator
     /// drops the header binding for RPC v2 services, which `bindHeader` stands in for.
     struct Nested: AWSEncodableShape, Decodable {
@@ -196,9 +196,9 @@ struct AWSCodingContextTests {
     @available(SotoCore 8.0, *)
     @Test func scopeEndsWhenTheCallReturns() throws {
         _ = try Self.summary(.restjson)
-        #expect(AWSCodingContext.request == nil)
-        #expect(AWSCodingContext.response == nil)
-        #expect(AWSCodingContext.event == nil)
+        #expect(RequestEncodingContainer.current == nil)
+        #expect(ResponseDecodingContainer.current == nil)
+        #expect(EventDecodingContainer.current == nil)
     }
 
     // MARK: Concurrency

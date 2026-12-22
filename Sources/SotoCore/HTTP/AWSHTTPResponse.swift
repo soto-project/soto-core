@@ -68,7 +68,7 @@ public struct AWSHTTPResponse: Sendable {
             payload = buffer
         }
 
-        return try AWSCodingContext.$response.withValue(ResponseDecodingContainer(response: self, serviceProtocol: serviceProtocol)) {
+        return try ResponseDecodingContainer.$current.withValue(ResponseDecodingContainer(response: self, serviceProtocol: serviceProtocol)) {
             switch serviceProtocol {
             case .json, .restjson:
                 let payloadData: Data
@@ -156,7 +156,7 @@ public struct AWSHTTPResponse: Sendable {
             return nil
 
         case .byteBuffer(let buffer):
-            return try AWSCodingContext.$response.withValue(
+            return try ResponseDecodingContainer.$current.withValue(
                 ResponseDecodingContainer(response: self, serviceProtocol: serviceConfig.serviceProtocol)
             ) {
                 switch serviceConfig.serviceProtocol {

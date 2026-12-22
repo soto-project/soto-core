@@ -148,7 +148,7 @@ extension AWSHTTPRequest {
         let path = Self.requestPath(path, operation: operationName, configuration: configuration)
         let requestEncoderContainer = RequestEncodingContainer(path: path, hostPrefix: hostPrefix)
 
-        var body: AWSHTTPRequestBody = try AWSCodingContext.$request.withValue(requestEncoderContainer) {
+        var body: AWSHTTPRequestBody = try RequestEncodingContainer.$current.withValue(requestEncoderContainer) {
             switch configuration.serviceProtocol {
             case .json, .restjson:
                 let encoder = JSONEncoder()

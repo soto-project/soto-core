@@ -245,7 +245,7 @@ public struct SSOCredentialProvider: CredentialProvider {
 
         // Build query string manually (cross-platform safe)
         let query =
-            "role_name=\(RequestEncodingContainer.urlEncodeQueryParam(roleName))&account_id=\(RequestEncodingContainer.urlEncodeQueryParam(accountId))"
+            "role_name=\(roleName.addingAWSPercentEncoding(forURLComponent: .uriEncode))&account_id=\(accountId.addingAWSPercentEncoding(forURLComponent: .uriEncode))"
         let urlString = "https://\(endpoint)/federation/credentials?\(query)"
 
         guard let url = URL(string: urlString) else {

@@ -134,6 +134,7 @@ extension AWSHTTPRequest {
         self.addStandardHeaders(serviceProtocol: configuration.serviceProtocol, raw: false)
     }
 
+    @available(SotoCore 8.0, *)
     internal init<Input: AWSEncodableShape>(
         operation operationName: String,
         path: String,

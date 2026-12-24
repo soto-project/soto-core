@@ -17,6 +17,7 @@ extension Encoder {
     ///
     /// Encoding a shape without ``RequestEncodingContainer/current`` set is a programmer error and stops the program.
     @inlinable
+    @available(SotoCore 8.0, *)
     public var awsRequestContainer: RequestEncodingContainer {
         guard let container = RequestEncodingContainer.current else {
             fatalError("Encoding an AWS shape requires Task Local RequestEncodingContainer.current to be set")

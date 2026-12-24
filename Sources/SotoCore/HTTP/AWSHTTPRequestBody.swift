@@ -113,6 +113,7 @@ extension AWSHTTPRequestBody: AsyncSequence {
     }
 }
 
+@available(SotoCore 8.0, *)
 extension AWSHTTPRequestBody: AWSEncodableShape {
     public func encode(to encoder: any Encoder) throws {
         enum CodingKeys: CodingKey {}

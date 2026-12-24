@@ -13,8 +13,8 @@
 //===----------------------------------------------------------------------===//
 
 public import HTTPTypes
-import NIOConcurrencyHelpers
 import SotoSignerV4
+import Synchronization
 
 #if canImport(FoundationEssentials)
 public import FoundationEssentials
@@ -24,10 +24,11 @@ public import Foundation
 
 /// Request container used during Codable `encode(to:)` that allows for encoding data into
 /// the request that is not part of standard Codable output
+@available(SotoCore 8.0, *)
 public final class RequestEncodingContainer: Sendable {
     @TaskLocal public static var current: RequestEncodingContainer?
 
-    struct _Internal {
+    struct _Internal: ~Copyable {
         @usableFromInline
         var path: String
         @usableFromInline
@@ -47,51 +48,51 @@ public final class RequestEncodingContainer: Sendable {
             self.body = nil
         }
     }
-    let _internal: NIOLockedValueBox<_Internal>
+    let _internal: Mutex<_Internal>
 
     @usableFromInline
     var path: String {
         get {
-            self._internal.withLockedValue { $0.path }
+            self._internal.withLock { $0.path }
         }
         set {
-            self._internal.withLockedValue { $0.path = newValue }
+            self._internal.withLock { $0.path = newValue }
         }
     }
     @usableFromInline
     var hostPrefix: String? {
         get {
-            self._internal.withLockedValue { $0.hostPrefix }
+            self._internal.withLock { $0.hostPrefix }
         }
         set {
-            self._internal.withLockedValue { $0.hostPrefix = newValue }
+            self._internal.withLock { $0.hostPrefix = newValue }
         }
     }
     @usableFromInline
     var headers: HTTPFields {
         get {
-            self._internal.withLockedValue { $0.headers }
+            self._internal.withLock { $0.headers }
         }
         set {
-            self._internal.withLockedValue { $0.headers = newValue }
+            self._internal.withLock { $0.headers = newValue }
         }
     }
     @usableFromInline
     var queryParams: [(key: String, value: String)] {
         get {
-            self._internal.withLockedValue { $0.queryParams }
+            self._internal.withLock { $0.queryParams }
         }
         set {
-            self._internal.withLockedValue { $0.queryParams = newValue }
+            self._internal.withLock { $0.queryParams = newValue }
         }
     }
     @usableFromInline
     var body: AWSHTTPRequestBody? {
         get {
-            self._internal.withLockedValue { $0.body }
+            self._internal.withLock { $0.body }
         }
         set {
-            self._internal.withLockedValue { $0.body = newValue }
+            self._internal.withLock { $0.body = newValue }
         }
     }
 
@@ -338,6 +339,6 @@ public final class RequestEncodingContainer: Sendable {
 
     /// Has nothing been written to the headers, query, path or body since the container was created with `path`
     func usesNoHTTPBindings(path: String) -> Bool {
-        self._internal.withLockedValue { $0.headers.isEmpty && $0.queryParams.isEmpty && $0.path == path && $0.body == nil }
+        self._internal.withLock { $0.headers.isEmpty && $0.queryParams.isEmpty && $0.path == path && $0.body == nil }
     }
 }

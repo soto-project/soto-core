@@ -34,6 +34,7 @@ struct RPCv2CBORProtocolTests {
     }
 
     /// Shape that would normally pull members out of the body into headers, query and path
+    @available(SotoCore 8.0, *)
     struct BoundInput: AWSEncodableShape, Decodable {
         let name: String
         let headerMember: String
@@ -57,6 +58,7 @@ struct RPCv2CBORProtocolTests {
     }
 
     /// Shape with a host label member, which fills in the endpoint prefix and is also sent in the body
+    @available(SotoCore 8.0, *)
     struct HostLabelInput: AWSEncodableShape {
         let accountId: String
 
@@ -73,6 +75,7 @@ struct RPCv2CBORProtocolTests {
     }
 
     /// Shape whose payload is a raw body, which the CBOR protocol cannot carry
+    @available(SotoCore 8.0, *)
     struct RawPayloadInput: AWSEncodableShape {
         let payload: AWSHTTPRequestBody
 
@@ -82,6 +85,7 @@ struct RPCv2CBORProtocolTests {
     }
 
     /// Shape with a raw body nested as a member, as opposed to the shape's own payload
+    @available(SotoCore 8.0, *)
     struct NestedRawPayloadInput: AWSEncodableShape {
         let payload: AWSHTTPRequestBody
 

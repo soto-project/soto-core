@@ -25,6 +25,7 @@ import Testing
 @testable import SotoCore
 
 struct PaginateTests {
+    @available(SotoCore 8.0, *)
     struct PaginateService: AWSService {
         let client: AWSClient
         let config: AWSServiceConfig

@@ -30,6 +30,7 @@ import Foundation
 struct AWSCodingContainerTaskLocalTests {
     /// Member shape that writes a header and a host label, as a generated shape does. The code generator
     /// drops the header binding for RPC v2 services, which `bindHeader` stands in for.
+    @available(SotoCore 8.0, *)
     struct Nested: AWSEncodableShape, Decodable {
         let id: String
         let headerValue: String
@@ -52,6 +53,7 @@ struct AWSCodingContainerTaskLocalTests {
         }
     }
 
+    @available(SotoCore 8.0, *)
     struct Root: AWSEncodableShape, Decodable {
         let name: String
         let nested: Nested
@@ -165,6 +167,7 @@ struct AWSCodingContainerTaskLocalTests {
 
     // exit tests are not available on every platform the package builds for
     #if os(macOS) || os(Linux) || os(Windows)
+    @available(SotoCore 8.0, *)
     @Test func encodingOutsideAScopeIsAProgrammerError() async {
         await #expect(processExitsWith: .failure) {
             _ = try? CBOREncoder().encode(Nested(id: "1", headerValue: "h"))

@@ -103,7 +103,8 @@ public struct AWSHTTPResponse: Sendable {
                 jsonDecoder.userInfo[.awsErrorMap] = serviceConfig.errorType
                 apiError = try? jsonDecoder.decode(RESTJSONError.self, from: buffer)
                 if apiError?.code == nil {
-                    apiError?.code = self.headers["x-amzn-errortype"].first
+                    // the header can have a URI after the code: `code:http://internal.amazon.com/...`
+                    apiError?.code = self.headers["x-amzn-errortype"].first?.split(separator: ":").first.map { String($0) }
                 }
 
             case .json:

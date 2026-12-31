@@ -339,6 +339,24 @@ class AWSResponseTests {
         #expect(error?.context?.responseCode == .notFound)
     }
 
+    @Test(arguments: [
+        "ResourceNotFoundException:http://internal.amazon.com/coral/com.amazon.coral.service/",
+        "com.amazon.coral.service#ResourceNotFoundException",
+        "com.amazon.coral.service#ResourceNotFoundException:http://internal.amazon.com/coral/com.amazon.coral.service/",
+    ])
+    func testRestJSONErrorTypeHeader(errorType: String) async throws {
+        let response = AWSHTTPResponse(
+            status: .notFound,
+            headers: ["x-amzn-errortype": errorType],
+            body: .init(string: #"{"message": "Donald Where's Your Troosers?"}"#)
+        )
+        let service = createServiceConfig(serviceProtocol: .restjson, errorType: ServiceErrorType.self)
+
+        let error = response.generateError(serviceConfig: service, logger: TestEnvironment.logger) as? ServiceErrorType
+        #expect(error == ServiceErrorType.resourceNotFoundException)
+        #expect(error?.message == "Donald Where's Your Troosers?")
+    }
+
     @Test func testXMLError() async throws {
         let response = AWSHTTPResponse(
             status: .notFound,

@@ -135,6 +135,12 @@ class XMLTests {
         #expect(xmlDocument.rootElement()?.stringValue == "a\rb\r\nc")
     }
 
+    @Test func testWhitespaceNextToEntities() throws {
+        let element = XML.Element(name: "test", stringValue: "<b>Hello</b> <i>World</i>\n  &")
+        let xmlDocument = try XML.Document(string: element.xmlString)
+        #expect(xmlDocument.rootElement()?.stringValue == "<b>Hello</b> <i>World</i>\n  &")
+    }
+
     @Test func testDecodeRubbish() {
         let xml = "{}"
         #expect(throws: XMLError.self) { try XML.Document(data: Data(xml.utf8)) }

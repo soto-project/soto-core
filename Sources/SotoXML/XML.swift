@@ -253,9 +253,20 @@ public enum XML {
             var rootElement: XML.Element?
             var currentElement: XML.Element?
             var currentNamespace: XML.Node?
+            var currentText = ""
+
+            // Expat splits text at entities and newlines, so it is only added once all of it has been read
+            func addText() {
+                // if string with white space removed still has characters, add text node
+                if currentText.contains(where: { !$0.isWhitespace || $0.isNewline }) {
+                    currentElement?.addChild(XML.Node.text(stringValue: currentText))
+                }
+                currentText = ""
+            }
 
             let parser = try Expat()
                 .onStartElement { name, attrs in
+                    addText()
                     let element = XML.Element(name: name)
                     for attribute in attrs {
                         element.addAttribute(XML.Node(.attribute, name: attribute.key, stringValue: attribute.value))
@@ -271,16 +282,15 @@ public enum XML {
                     }
                 }
                 .onEndElement { name in
+                    addText()
                     assert(currentElement?.name == name)
                     currentElement = currentElement?.parent as? XML.Element
                 }
                 .onCharacterData { characters in
-                    // if string with white space removed still has characters, add text node
-                    if characters.split(omittingEmptySubsequences: true, whereSeparator: { $0.isWhitespace && !$0.isNewline }).joined().count > 0 {
-                        currentElement?.addChild(XML.Node.text(stringValue: characters))
-                    }
+                    currentText += characters
                 }
                 .onComment { comment in
+                    addText()
                     currentElement?.addChild(.comment(stringValue: comment))
                 }
 

@@ -135,6 +135,29 @@ class XMLTests {
         #expect(xmlDocument.rootElement()?.stringValue == "a\rb\r\nc")
     }
 
+    @Test func testWhitespaceNextToEntities() throws {
+        let element = XML.Element(name: "test", stringValue: "<b>Hello</b> <i>World</i>\n  &")
+        let xmlDocument = try XML.Document(string: element.xmlString)
+        #expect(xmlDocument.rootElement()?.stringValue == "<b>Hello</b> <i>World</i>\n  &")
+    }
+
+    @Test func testTextAroundElements() {
+        let xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><test>one<a>two<b>three</b>four</a>five<c>six</c>seven</test>"
+        #expect(throws: Never.self) { try self.testDecodeEncode(xml: xml) }
+    }
+
+    @Test func testTextAroundComments() {
+        let xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><test>one<!--first-->two<!--second--><a>three<!--third--></a>four</test>"
+        #expect(throws: Never.self) { try self.testDecodeEncode(xml: xml) }
+    }
+
+    @Test func testWhitespaceIsNotAddedToNextText() throws {
+        // spaces before a start tag, an end tag and a comment, each followed by text
+        let xml = "<test> <a>one</a><b> </b>two<!--first--> <!--second-->three</test>"
+        let xmlDocument = try XML.Document(string: xml)
+        #expect(xmlDocument.rootElement()?.xmlString == "<test><a>one</a><b></b>two<!--first--><!--second-->three</test>")
+    }
+
     @Test func testDecodeRubbish() {
         let xml = "{}"
         #expect(throws: XMLError.self) { try XML.Document(data: Data(xml.utf8)) }

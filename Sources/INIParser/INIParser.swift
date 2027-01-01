@@ -72,6 +72,10 @@ public final class INIParser {
                 } else {
                     cache.append(c)
                 }
+            case "#" where variable != nil && cache.last.map { $0 != " " && $0 != "\t" } == true:
+                // A comment after a value starts with whitespace. Any other `#` is part of the value, as in the
+                // `sso_start_url` "https://my-sso-portal.awsapps.com/start#/".
+                cache.append(c)
             case "#", ";":
                 if state == .Value {
                     if let v = variable {

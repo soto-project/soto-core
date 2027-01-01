@@ -79,4 +79,21 @@ struct INIParserTests {
         #expect(ini.sections["profile"]?["role_session_name"] == "my session")
         #expect(ini.sections["profile"]?["region"] == "us-east-1")
     }
+
+    @Test func testValueKeepsHashThatIsNotAComment() throws {
+        let raw = """
+            [profile dev]
+            sso_start_url = https://my-sso-portal.awsapps.com/start#/
+            credential_process = /opt/bin/awscreds --account "team#prod" # a comment
+            region = us-east-1\t# another comment
+            output =# no value
+            """
+
+        let ini = try INIParser(raw)
+
+        #expect(ini.sections["profile dev"]?["sso_start_url"] == "https://my-sso-portal.awsapps.com/start#/")
+        #expect(ini.sections["profile dev"]?["credential_process"] == "/opt/bin/awscreds --account \"team#prod\"")
+        #expect(ini.sections["profile dev"]?["region"] == "us-east-1")
+        #expect(ini.sections["profile dev"]?["output"] == "")
+    }
 }
